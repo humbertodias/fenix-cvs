@@ -16,6 +16,8 @@
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 
+INST_DIR := $(DESTDIR)/usr/bin
+
 ifndef target
 error:
 	@echo "ERROR: Debe compilar con make target=N"
@@ -190,3 +192,6 @@ f_sort.o : f_sort.c $(HEADERS)
 clean:
 	rm -f *.o core ../../common/*.o
 
+install:
+	mkdir -p $(INST_DIR)
+	install -m 0755 $(TARGET) $(INST_DIR)

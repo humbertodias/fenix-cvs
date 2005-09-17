@@ -16,6 +16,8 @@
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 
+INST_DIR := $(DESTDIR)/usr/bin
+
 debug = true
 target = linux
 
@@ -44,10 +46,10 @@ endif
 # Usar target=win32 para compilar el .EXE de Windows
 
 ifeq ($(target), win32)
-    EXE = .exe
+    TARGET = ../bin/map.exe
     CFLAGS += -I/win32/include
 else
-    EXE = 
+    TARGET = ../bin/map
 endif
 
 HEADERS = ../include/files.h ../include/xctype.h ../include/pslang.h 
@@ -55,9 +57,9 @@ CFLAGS += -DTARGET_$(target) -I../include -I/sw/include
 
 # Utilidades
 
-all: ../bin/map$(EXE)
+all: $(TARGET)
 
-../bin/map$(EXE):	map.o
+$(TARGET):	map.o
 	$(CC) $^ -o $@ $(LDFLAGS) -L/sw/lib -lungif -lpng -lz $(LIBS)
 
 
@@ -66,5 +68,10 @@ map.o:	map.c $(HEADERS)
 # Limpieza/empaquetado/etc.
 
 clean:
-	rm -f *.o core  ../bin/map
+	rm -f *.o core  $(TARGET)
+
+install:
+	mkdir -p $(INST_DIR)
+	install -m 0755 $(TARGET) $(INST_DIR)
+
 

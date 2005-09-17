@@ -16,6 +16,8 @@
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 
+INST_DIR := $(DESTDIR)/usr/bin
+
 debug = true
 target = mac
 
@@ -44,11 +46,12 @@ endif
 # Usar target=win32 para compilar el .EXE de Windows
 
 ifeq ($(target), win32)
-    EXE = .exe
+    TARGET = ../bin/fpg.exe
     CFLAGS += -I/win32/include
 else
-    EXE = 
+    TARGET = ../bin/fpg
 endif
+
 ifeq ($(target), mac)
     LIBS += -framework Fenix
     CC = gcc
@@ -61,9 +64,9 @@ CFLAGS += -DTARGET_$(target) -I../include -I/sw/include
 
 # Utilidades
 
-all: ../bin/fpg$(EXE) 
+all: $(TARGET) 
 
-../bin/fpg$(EXE):	fpg.o
+$(TARGET):	fpg.o
 	$(CC) $^ -o $@ $(LDFLAGS) -lz $(LIBS)
 
 fpg.o:	fpg.c $(HEADERS)
@@ -71,5 +74,10 @@ fpg.o:	fpg.c $(HEADERS)
 # Limpieza/empaquetado/etc.
 
 clean:
-	rm -f *.o core ../bin/fpg
+	rm -f *.o core $(TARGET)
+
+install:
+	mkdir -p $(INST_DIR)
+	install -m 0755 $(TARGET) $(INST_DIR)
+
 
