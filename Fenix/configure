@@ -857,7 +857,7 @@ Optional Features:
   --disable-mmx           disable MMX assembly routines
   --disable-fxc         build fxc (compilador) (default: yes)
   --disable-fxi         build fxi (interprete) (default: yes)
-  --with-map         build map 			   (default: no)
+  --enable-map         build map 			   (default: no)
   --disable-dependency-tracking Speeds up one-time builds
   --enable-dependency-tracking  Do not reject slow dependency extractors
   --disable-sdltest       Do not try to compile and run a test SDL program

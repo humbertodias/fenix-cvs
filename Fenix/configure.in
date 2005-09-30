@@ -24,7 +24,7 @@ AC_ARG_ENABLE(fxi,
         fxi=$enableval, fxi=yes)
 
 AC_ARG_ENABLE(map,
-[  --with-map         build map 			   (default: no)],
+[  --enable-map         build map 			   (default: no)],
         map=$enableval, map=no)
 	
 AM_CONDITIONAL(DO_FXC, test "x$fxc" = "xyes")
