@@ -55,5 +55,6 @@ extern char *	dir_current(void) ;
 extern int		dir_change(const char *dir) ;
 extern int		dir_create(const char *dir) ;
 extern int		dir_delete(const char *dir) ;
+extern int		dir_deletefile(const char *filename) ;
 
 #endif

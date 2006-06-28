@@ -330,6 +330,8 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
 	{ 0x19F,"SAVE_FPL"              , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_save_fpl) },	
 	{ 0x142,"SET_CHANNEL_VOLUME"    , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_set_channel_volume) },
 
+	{ 0x187,"RM"					, "S"	  , TYPE_DWORD  , 1 , SYSMACRO(fxi_rm) } ,
+
 	{ 0x55 ,"JOY_NAME"              , "I"     , TYPE_STRING , 1 , SYSMACRO(fxi_joy_name) },
 	{ 0x56 ,"JOY_BUTTONS"           , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_buttons) },
 	{ 0x57 ,"JOY_AXES"              , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_axes) },

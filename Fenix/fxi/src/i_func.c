@@ -4474,6 +4474,18 @@ fxi_rmdir(INSTANCE * my, int * params) {
 
 }
 
+static int
+fxi_rm(INSTANCE * my, int * params) {
+
+	
+	const char *d = string_get(params[0]) ;
+	int r = dir_deletefile(d) ;
+
+	return r ;
+
+}
+
+
 /*  string GLOB (STRING path)
  *
  *  Given a path with wildcards ('*' or '?' characters), returns the first

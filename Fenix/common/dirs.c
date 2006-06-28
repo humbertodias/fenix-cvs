@@ -187,3 +187,31 @@ int dir_delete(const char * dir) {
 	return r ;
 
 }
+
+/*
+ *  FUNCTION : dir_deletefile
+ *
+ *  Remove a given file
+ *
+ *  PARAMS : 
+ *		char * filename: the file to delete
+ *
+ *  RETURN VALUE : 
+ *		0			- FAILURE
+ *		NON_ZERO	- SUCCESS
+ *
+ */
+
+int dir_deletefile(const char * filename) {
+	
+	char *c ;
+	int r ;
+
+	c = dir_path_convert(filename) ;	
+	r = unlink(c) ;
+
+	free(c) ;
+
+	return r ;
+
+}
