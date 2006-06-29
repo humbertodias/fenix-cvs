@@ -212,7 +212,7 @@ int dir_deletefile(const char * filename) {
 
 	free(c) ;
 
-	if (r==-1) return 0
+	if (r==-1) return 0 ;
 	else return 1 ;
 	
 
