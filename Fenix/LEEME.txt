@@ -32,7 +32,11 @@ cualquier versión de estos paquetes debería funcionar correctamente.
     Si tenemos instalado MSVC, en la consola MSYS aseguranos de eliminar
 el seteo de las variables de compilación del MSVC (INCLUDE, LIB, etc.).
     
-    Solo en windows, la linea de configure ejecutarla de la siguiente manera:
+    Solo en windows:
+    
+    copiar la SDL.dll en el directorio raiz del fenix.
+    
+    La linea de configure ejecutarla de la siguiente manera:
     
     ./configure CPPFLAGS="-I/usr/local/include -L/usr/local/include"
 
