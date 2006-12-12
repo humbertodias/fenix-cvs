@@ -157,7 +157,7 @@ void mnemonic_dump (int i, int param)
 	int n = 0 ;
 	while (mnemonics[n].name)
 	{
-		if (mnemonics[n].code == (i & 0xFF))
+		if (mnemonics[n].code == (i & MN_MASK))
 		{
 			switch (MN_TYPEOF(i))
 			{
@@ -182,7 +182,7 @@ void mnemonic_dump (int i, int param)
 				printf ("%-8f", *(float *)&param) ;
 			else if (i & MN_1_PARAMS)
 				printf ("%-8d", param) ;
-			printf ("\n") ;
+/*            printf ("\n") ; */
 		}
 		n++ ;
 	}
@@ -207,30 +207,32 @@ void instance_dump(INSTANCE * father, int indent)
 {
 	INSTANCE * i, * next ;
 	PROCDEF * proc ;
-        DCB_PROC * dcbproc ;
+    DCB_PROC * dcbproc ;
 	char buffer[128] ;
-        char line[128] ;
+    char line[128] ;
 	int n, nid ;
 
 	i = father ;
 	if (!father) i = first_instance ;
 
 	proc = i->proc ;
-        dcbproc = &dcb.proc[proc->type] ;
+    dcbproc = &dcb.proc[proc->type] ;
 
-        nid = LOCDWORD(i,PROCESS_ID) ;
-        if (dcb.NID && dcbproc->ID)
-                sprintf (buffer, "%s", getid(dcbproc->ID)) ;
-        else
-                sprintf (buffer, "%s", proc->type == 0 ? "MAIN":"PROC") ;
+    nid = LOCDWORD(i,PROCESS_ID) ;
+    if (dcb.data.NID && dcbproc->data.ID) {
+        sprintf (buffer, "%s", getid(dcbproc->data.ID)) ;
+    } else {
+        sprintf (buffer, "%s", proc->type == 0 ? "MAIN":"PROC") ;
+    }
 
-        line[0] = 0 ;
-	for (n = 0 ; n < indent*3-3 ; n+=3) 
-                strcat (line, " \x03 ") ;
+    line[0] = 0 ;
+	for (n = 0 ; n < indent*3-3 ; n+=3)
+        strcat (line, " \x03 ") ;
 	sprintf (line+strlen(line), " \x01\x02 %-12s ", buffer) ;
 
 	while (n++ < 8) strcat (line, " ") ;
         sprintf (line+strlen(line), "%7d", nid) ;
+
 	switch (LOCDWORD(i, STATUS))
 	{
 		case 0:	strcat (line, "[?] ") ; break ;
@@ -239,36 +241,40 @@ void instance_dump(INSTANCE * father, int indent)
 		case 3:	strcat (line, "[S] ") ; break ;
 		case 4:	strcat (line, "[F] ") ; break ;
 		default:
-			sprintf (line+strlen(line), "%-4d", 
-                                LOCDWORD(i, STATUS)) ;
-			break; 
+			sprintf (line+strlen(line), "%-4d", LOCDWORD(i, STATUS)) ;
+			break;
 	}
 
-        gr_con_printf (line) ;
+    gr_con_printf (line) ;
 
 	if (!LOCDWORD(i,SON)) return ;
 
 	next = instance_get (LOCDWORD(i,SON)) ;
-	if (!next) gr_con_printf ("[FXI] ¬12**PANIC**¬7 SON %d does not exist\n", LOCDWORD(i,SON)) ;
+	if (!next) gr_con_printf ("[FXI] \12**PANIC**\7 SON %d does not exist\n", LOCDWORD(i,SON)) ;
 	i = next ;
 
 	while (i)
 	{
 		proc = i->proc ;
-                dcbproc = &dcb.proc[proc->type] ;
+        dcbproc = &dcb.proc[proc->type] ;
 
-                nid = LOCDWORD(i,PROCESS_ID) ;
-                if (dcb.NID && dcbproc->ID)
-                        sprintf (buffer, "%s", getid(dcbproc->ID)) ;
-                else
-                        sprintf (buffer, "%s", proc->type == 0 ? "MAIN":"PROC") ;
+        nid = LOCDWORD(i,PROCESS_ID) ;
+        if (dcb.data.NID && dcbproc->data.ID) {
+            sprintf (buffer, "%s", getid(dcbproc->data.ID)) ;
+        } else {
+            sprintf (buffer, "%s", proc->type == 0 ? "MAIN":"PROC") ;
+        }
 
-                line[0] = 0 ;
-		for (n = 0 ; n < indent*3 ; n+=3) 
-                        strcat (line, " \x03 ") ;
+        line[0] = 0 ;
+		for (n = 0 ; n < indent*3 ; n+=3)
+            strcat (line, " \x03 ") ;
+
 		sprintf (line+strlen(line), " \x01\x02 %-12s ", buffer) ;
+
 		while (n++ < 8) strcat (line, " ") ;
-                sprintf (line+strlen(line), "%7d", nid) ;
+
+        sprintf (line+strlen(line), "%7d", nid) ;
+
 		switch (LOCDWORD(i, STATUS))
 		{
 			case 0:	strcat (line, "[?] ") ; break ;
@@ -277,14 +283,13 @@ void instance_dump(INSTANCE * father, int indent)
 			case 3:	strcat (line, "[S] ") ; break ;
 			case 4:	strcat (line, "[F] ") ; break ;
 			default:
-				sprintf (line+strlen(line), "%-4d", 
-                                        LOCDWORD(i, STATUS)) ;
-				break; 
+				sprintf (line+strlen(line), "%-4d", LOCDWORD(i, STATUS)) ;
+				break;
 		}
                 gr_con_printf (line) ;
 
                 /*
-		printf ("FAT: %-5d SON: %-5d BIG: %-5d SMA: %-5d\n", 
+		printf ("FAT: %-5d SON: %-5d BIG: %-5d SMA: %-5d\n",
 			LOCDWORD(i, FATHER), LOCDWORD(i, SON),
 			LOCDWORD(i, BIGBRO), LOCDWORD(i, SMALLBRO)) ;
                         */
@@ -293,8 +298,8 @@ void instance_dump(INSTANCE * father, int indent)
 		if (LOCDWORD(i, BIGBRO))
 		{
 			next = instance_get (LOCDWORD(i, BIGBRO)) ;
-			if (!next) 
-                                gr_con_printf ("[FXI] ¬12**PANIC**¬7 BIGBRO %d does not exist\n", LOCDWORD(i, BIGBRO)) ;
+			if (!next)
+                gr_con_printf ("[FXI] \12**PANIC**\7 BIGBRO %d does not exist\n", LOCDWORD(i, BIGBRO)) ;
 			i = next ;
 		}
 		else

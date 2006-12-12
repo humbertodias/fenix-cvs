@@ -104,7 +104,7 @@ int string_new (const char * text)
 	return string_count++ ;
 }
 
-int string_compile (const char * * source)
+int string_compile (const char ** source)
 {
 	char c = *(*source)++, conv ;
 	const char * ptr ;
@@ -112,8 +112,7 @@ int string_compile (const char * * source)
 	if (string_count == string_max)
 	{
 		string_max += 1024 ;
-		string_offset = (int *) realloc (string_offset, 
-			string_max * sizeof(int)) ;
+		string_offset = (int *) realloc (string_offset, string_max * sizeof(int)) ;
 		if (string_offset == 0)
 		{
 			fprintf (stdout, "Demasiadas cadenas\n") ;
@@ -125,23 +124,30 @@ int string_compile (const char * * source)
 
 	while (*(*source))
 	{
-		if (*(*source) == c)
+		if (*(*source) == c)  // Termina la string?
 		{
 			(*source)++ ;
-			if (*(*source) == c) 
+			if (*(*source) == c) // Comienza una nueva? (esto es para strings divididas)
 			{
 				string_mem[string_used++] = c ;
 				(*source)++ ;
 			}
 			else
 			{
+			    // Elimino todos los espacios para buscar si hay otra string, esto es para strings divididas
 				ptr = (*source) ;
 				while (ISSPACE(*ptr))
 				{
 					if (*ptr == '\n') line_count++ ;
 					ptr++ ;
 				}
-				if (*ptr != c) break ;
+				// Si despues de saltar todos los espacios, no tengo un delimitador de string, salgo
+				if (*ptr != c) {
+				    (*source) = ptr; // Fix: Splinter, por problema con numeracion de lineas
+				    break ;
+				}
+
+				// Obtengo delimitador de string, me posiciono en el caracter siguiente, dentro de la string
 				(*source) = ptr+1 ;
 				continue ;
 			}
@@ -171,12 +177,13 @@ int string_compile (const char * * source)
 
 	/* Hack: añade el posible fichero al DCB */
 
-	if (autoinclude)
-	if (strchr(string_mem + string_offset[string_count], '\\') ||
-	    strchr(string_mem + string_offset[string_count], '.'))
-	{
-		dcb_add_file (string_mem + string_offset[string_count]) ;
-	}
+	if (autoinclude) {
+    	if (strchr(string_mem + string_offset[string_count], '\\') ||
+	        strchr(string_mem + string_offset[string_count], '.'))
+	    {
+    		dcb_add_file (string_mem + string_offset[string_count]) ;
+    	}
+    }
 
 	return string_count++ ;
 }

@@ -46,6 +46,7 @@ extern struct _token
 extern void token_init (const char * source, int file) ;
 extern void token_next () ;
 extern void token_back () ;
+extern void token_dump ();
 
 #ifdef TARGET_MAC
 extern int path_file ;
@@ -54,5 +55,10 @@ extern int line_count ;
 extern int current_file ;
 extern int n_files ;
 extern char files[][256] ;
+
+/* Se exportan todos los token */
+extern struct _token token ;
+extern struct _token token_prev ;
+extern struct _token token_saved ;
 
 #endif

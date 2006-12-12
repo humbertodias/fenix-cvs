@@ -24,6 +24,8 @@
  *
  */
 
+#undef DEBUG
+
 /* AIX requires this to be the first thing in the file. */
 
 #if defined(_MSC_VER)

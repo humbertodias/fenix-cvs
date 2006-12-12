@@ -56,16 +56,16 @@
 	#define OS_ID 0
 #endif
 #ifdef TARGET_linux
-	#define OS_ID 1 
+	#define OS_ID 1
 #endif
 #ifdef TARGET_BEOS
-	#define OS_ID 2 
+	#define OS_ID 2
 #endif
 #ifdef TARGET_MAC
-	#define OS_ID 3 
+	#define OS_ID 3
 #endif
 #ifdef TARGET_GP32
-	#define OS_ID 4 
+	#define OS_ID 4
 #endif
 #ifdef TARGET_DC
 	#define OS_ID 5
@@ -100,7 +100,7 @@ extern char *apptitle;
  *  PARAMS:
  *      INT n: ERROR LEVEL to return to OS
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      No value
  *
  */
@@ -108,7 +108,7 @@ extern char *apptitle;
 void
 do_exit(int n)
 {
-	if (keytab_initialized) keytab_free() ;	
+	if (keytab_initialized) keytab_free() ;
 	if (selected_joystick!=NULL) SDL_JoystickClose(selected_joystick) ;
 	SDL_Quit() ;
 	exit(n) ;
@@ -122,7 +122,7 @@ do_exit(int n)
  *  PARAMS:
  *      INT n: ERROR LEVEL to return to OS
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      No value
  *
  */
@@ -148,17 +148,17 @@ main (int argc, char **argv)
 	/* Find out if we are calling fxi.exe or whatever.exe */
 
  	ptr = argv[0] + strlen(argv[0]) ;
- 	while (ptr > argv[0] && ptr[-1] != '\\' && ptr[-1] != '/') 
+ 	while (ptr > argv[0] && ptr[-1] != '\\' && ptr[-1] != '/')
  		ptr-- ;
  	fxi = (strncmp(ptr,"fxi",3) == 0) || (strncmp(ptr,"FXI",3) == 0) ;
- 
+
 	/* Init RAND generator */
 
 	srand (time(NULL)) ;
 
 	/* Init SDL */
 
-	if ( SDL_Init (SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_CDROM) < 0 ) 
+	if ( SDL_Init (SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_CDROM) < 0 )
 	{
 		printf ("SDL Init Error: %s\n", SDL_GetError()) ;
 		do_exit(1) ;
@@ -168,12 +168,12 @@ main (int argc, char **argv)
 
     gr_con_printf ("¬15" VERSION) ;
 
-	if (fxi) 
+	if (fxi)
 	{
 		/* Standalone interpreter, dump some info */
 
 		sdl_version = SDL_Linked_Version();
-		gr_con_printf ("¬14SDL: %d.%d.%d (DLL loaded: %d.%d.%d)", 
+		gr_con_printf ("¬14SDL: %d.%d.%d (DLL loaded: %d.%d.%d)",
 				SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_PATCHLEVEL,
 				sdl_version->major, sdl_version->minor, sdl_version->patch) ;
 	}
@@ -201,7 +201,7 @@ main (int argc, char **argv)
 			if (strcmp(dcb_signature.magic, DCB_MAGIC) == 0)
 			{
 				ARRANGE_DWORD (dcb_signature.dcb_offset);
-				
+
 				filename = argv[0];
 				embedded = 1;
 			}
@@ -210,7 +210,7 @@ main (int argc, char **argv)
 		if (!embedded)
 		{
 			/* No embedded DCB; search for a DCB with similar name */
-	 		
+
 			filename = ptr ;
 	 		while (*ptr && *ptr != '.') ptr++ ;
 	 		*ptr = 0 ;
@@ -218,25 +218,25 @@ main (int argc, char **argv)
 	}
 
 
- 	if (fxi) 
+ 	if (fxi)
 	{
 		/* Calling FXI.EXE so we must get all command line params */
-		
-		for (i = 1 ; i < argc ; i++) 
+
+		for (i = 1 ; i < argc ; i++)
 		{
-			if (argv[i][0] == '-') 
+			if (argv[i][0] == '-')
 			{
 				j = 1 ;
-				while (argv[i][j]) 
+				while (argv[i][j])
 				{
 					if (argv[i][j] == 'd') debug = 1 ;
 					if (argv[i][j] == 'r') norun = 1 ;
 					//if (argv[i][j] == 'b') double_buffer = 1 ;
 					if (argv[i][j] == 'f') enable_filtering = 1 ;
-					
-					if (argv[i][j] == 'i') 
+
+					if (argv[i][j] == 'i')
 					{
-						if (argv[i][j+1] == 0) 
+						if (argv[i][j+1] == 0)
 						{
 							if (i == argc-1)
 								gr_error ("You must provide a directory") ;
@@ -249,10 +249,10 @@ main (int argc, char **argv)
 					}
 					j++ ;
 				}
-			} 
-			else 
+			}
+			else
 			{
-				if (!filename) 
+				if (!filename)
 				{
 					filename = argv[i] ;
 					if (i < argc-1)
@@ -264,7 +264,7 @@ main (int argc, char **argv)
 			}
 		}
 
-		if (!filename) 
+		if (!filename)
 		{
 			gr_error (VERSION "\nCopyright(C) 2002 Fenix Team\nCopyright (C)1999 Jose Luis Cebrian\n"
 				"Fenix comes with ABSOLUTELY NO WARRANTY; see COPYING for details\n\n"
@@ -286,7 +286,7 @@ main (int argc, char **argv)
 	gprof_init () ;
 	string_init () ;
 	init_c_type() ;
-	
+
 	/* Init application title for windowed modes */
 
 	strcpy (dcbname, filename) ;
@@ -299,20 +299,20 @@ main (int argc, char **argv)
 	if (!embedded)
 	{
 		/* First try to load directly (we expect fxi myfile.dcb) */
-		if (!dcb_load(dcbname)) 
+		if (!dcb_load(dcbname))
 		{
-			/* not successful... try for DCB */	
+			/* not successful... try for DCB */
 
 			strcat (dcbname, ".dcb") ;
 
-			if (!dcb_load(dcbname)) 
+			if (!dcb_load(dcbname))
 			{
-				/* not successful... try for DAT */	
+				/* not successful... try for DAT */
 
 				strcpy (dcbname, filename) ;
  				strcat (dcbname, ".dat") ;
-				
-				if (!dcb_load(dcbname)) 
+
+				if (!dcb_load(dcbname))
 				{
 					gr_error ("%s: no existe o no es un DCB version %d o compatible",
 					filename, DCB_VERSION >> 8) ;
@@ -327,17 +327,17 @@ main (int argc, char **argv)
 		file_close (fp);
 	}
 
-		
+
 	/* If the dcb is not in debug mode, switch off the profiler */
 
-	if (dcb.NID == 0)
+	if (dcb.data.NID == 0)
 	{
 		gprof_toggle();
 		debug = 0;
 	}
 
 	/* Initialization (modules needed after dcb_load) */
-	
+
 	fnc_init();
 	#ifdef MMX_FUNCTIONS
 		MMX_init();

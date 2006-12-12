@@ -34,11 +34,21 @@
 typedef struct _procdef
 {
 	int * pridata ;
+	int * pubdata ;
+
 	int * code ;
+
 	int * strings ;
+	int * pubstrings ;
+
 	int private_size ;
+	int public_size ;
+
 	int code_size ;
+
 	int string_count ;
+	int pubstring_count ;
+
 	int params ;
 	int id ;
 	int type ;
@@ -49,6 +59,7 @@ PROCDEF ;
 #define PROC_USES_FRAME 	0x01
 #define PROC_USES_LOCALS	0x02
 #define PROC_FUNCTION   	0x04
+#define PROC_USES_PUBLICS   0x08
 
 /* Funciones del sistema */
 

@@ -61,9 +61,9 @@
 /* Estructura del fichero .dcb */
 
 /* Please update the version's high-number between Fenix versions */
-#define DCB_VERSION 0x0300
+#define DCB_VERSION 0x0400
 
-#define DCB_ID_SIZE 64
+#define DCB_ID_SIZE sizeof(DCB_ID)
 
 typedef struct
 {
@@ -73,7 +73,7 @@ typedef struct
 __PACKED
 DCB_ID ;
 
-#define DCB_FILE_SIZE 64
+#define DCB_FILE_SIZE       sizeof(DCB_FILE)
 
 #define DCB_FILE_COMPRESSED 1
 
@@ -133,7 +133,7 @@ typedef struct
 __PACKED
 DCB_VARSPACE ;
 
-#define DCB_PROC_SIZE 52
+#define DCB_PROC_SIZE  sizeof(DCB_PROC_DATA)
 
 typedef struct          /* Cabecera de cada proceso     */
 {
@@ -144,26 +144,40 @@ typedef struct          /* Cabecera de cada proceso     */
     Uint32  NParams ;
     Uint32  NPriVars ;
     Uint32  NPriStrings ;
+    Uint32  NPubVars ;
+    Uint32  NPubStrings ;
     Uint32  NSentences ;
 
     Uint32  SPrivate ;
+    Uint32  SPublic ;
     Uint32  SCode ;
 
     Uint32  OPrivate ;
     Uint32  OPriVars ;
     Uint32  OPriStrings ;
+
+    Uint32  OPublic ;
+    Uint32  OPubVars ;
+    Uint32  OPubStrings ;
+
     Uint32  OCode ;
     Uint32  OSentences ;
+}
+__PACKED
+DCB_PROC_DATA ;
 
-    /* - Aquí acaba la parte que se carga desde el fichero - */
+typedef struct          /* Cabecera de cada proceso     */
+{
+    DCB_PROC_DATA   data; /* Estructura que se carga desde el fichero */
 
     DCB_SENTENCE    * sentence ;
     DCB_VAR         * privar ;
+    DCB_VAR         * pubvar ;
 }
 __PACKED
 DCB_PROC ;
 
-#define DCB_HEADER_SIZE 140
+#define DCB_HEADER_SIZE     sizeof(DCB_HEADER_DATA)
 
 typedef struct          /* Cabecera general del fichero */
 {
@@ -201,8 +215,13 @@ typedef struct          /* Cabecera general del fichero */
     Uint32          OImports ;
     Uint32          OSourceFiles ;
     Uint32          __reserved2[3] ;
+}
+__PACKED
+DCB_HEADER_DATA ;
 
-    /* - Aquí acaba la parte que se carga del fichero */
+typedef struct          /* Cabecera general del fichero */
+{
+    DCB_HEADER_DATA data;   /* Estructura que se carga desde el fichero */
 
     DCB_ID          * id ;
     DCB_VAR         * glovar ;

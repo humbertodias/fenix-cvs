@@ -45,86 +45,96 @@ PROCDEF * mainproc = 0 ;
 int procdef_count = 0 ;
 
 int procdef_maxid = -1 ;
-PROCDEF * * procs = 0 ;
+PROCDEF ** procs = 0 ;
 int procs_allocated = 0 ;
 
 int procdef_getid()
 {
-	return ++procdef_maxid ;
+    return ++procdef_maxid ;
 }
 
 PROCDEF * procdef_new (int typeid, int id)
 {
-	PROCDEF * proc = (PROCDEF *) malloc (sizeof(PROCDEF)) ;
-	int n ;
+    PROCDEF * proc = (PROCDEF *) malloc (sizeof(PROCDEF)) ;
+    int n ;
 
-	if (!proc)
-	{
-		fprintf (stdout, "procdef_new: sin memoria\n") ;
-		exit (1) ;
-	}
+    if (!proc)
+    {
+        fprintf (stdout, "procdef_new: sin memoria\n") ;
+        exit (1) ;
+    }
 
-	proc->pridata = segment_new() ;
-	proc->privars = varspace_new() ;
-	proc->params  = -1 ;
-	proc->defined = 0 ;
-	proc->type    = TYPE_DWORD ;
-	proc->flags   = 0 ;
+    proc->pridata = segment_new() ;
+    proc->privars = varspace_new() ;
 
-	proc->sentence_count = 0 ;
-	proc->sentences      = 0 ;
+    /* (2006/11/19 23:15 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+    proc->pubdata = segment_new() ;
+    proc->pubvars = varspace_new() ;
+    /* (2006/11/19 23:15 GMT-03:00, Splinter - jj_arg@yahoo.com) */
 
-	if (typeid >= procs_allocated)
-	{
-		procs_allocated = typeid + 15 ;
-		procs = (PROCDEF **) realloc (procs, sizeof(PROCDEF **) * procs_allocated) ;
-		if (!procs)
-		{
-			fprintf (stdout, "procdef_new: sin memoria\n") ;
-			exit (1) ;
-		}
-	}
-	proc->typeid     = typeid ;
-	proc->identifier = id ;
-	procs[typeid]    = proc ;
+    proc->params  = -1 ;
+    proc->defined = 0 ;
+    proc->type    = TYPE_DWORD ;
+    proc->flags   = 0 ;
 
-	for (n = 0 ; n < MAX_PARAMS ; n++) 
-		proc->paramtype[n] = TYPE_UNDEFINED ;
+    proc->sentence_count = 0 ;
+    proc->sentences      = 0 ;
 
-	codeblock_init (&proc->code) ;
-	procdef_count++ ;
-	return proc ;
+    if (typeid >= procs_allocated)
+    {
+        procs_allocated = typeid + 15 ;
+        procs = (PROCDEF **) realloc (procs, sizeof(PROCDEF **) * procs_allocated) ;
+        if (!procs)
+        {
+            fprintf (stdout, "procdef_new: sin memoria\n") ;
+            exit (1) ;
+        }
+    }
+    proc->typeid     = typeid ;
+    proc->identifier = id ;
+    procs[typeid]    = proc ;
+
+    for (n = 0 ; n < MAX_PARAMS ; n++)
+        proc->paramtype[n] = TYPE_UNDEFINED ;
+
+    codeblock_init (&proc->code) ;
+    procdef_count++ ;
+    return proc ;
 }
 
 PROCDEF * procdef_search (int id)
 {
-	int n ;
+    int n ;
 
-	for (n = 0 ; n <= procdef_maxid; n++)
-	{
-		if (procs[n]->identifier == id)
-			return procs[n] ;
-	}
-	return 0 ;
+    for (n = 0 ; n <= procdef_maxid; n++)
+    {
+        if (procs[n]->identifier == id)
+            return procs[n] ;
+    }
+    return 0 ;
 }
 
 PROCDEF * procdef_get (int typeid)
 {
-	return procs_allocated > typeid ? procs[typeid] : 0 ;
+    return procs_allocated > typeid ? procs[typeid] : 0 ;
 }
 
 void procdef_destroy (PROCDEF * proc)
 {
-	varspace_destroy (proc->privars) ;
-	segment_destroy  (proc->pridata) ;
+    varspace_destroy (proc->privars) ;
+    segment_destroy  (proc->pridata) ;
 
-	procs[proc->typeid] = 0 ;
-	free (proc->code.data) ;
-	free (proc->code.loops) ;
-	free (proc->code.labels) ;
-	free (proc) ;
+    /* (2006/11/20 01:09 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+    varspace_destroy (proc->pubvars);
+    segment_destroy  (proc->pubdata) ;
 
-	procdef_count-- ;
+    procs[proc->typeid] = 0 ;
+    free (proc->code.data) ;
+    free (proc->code.loops) ;
+    free (proc->code.labels) ;
+    free (proc) ;
+
+    procdef_count-- ;
 }
 
 
@@ -134,8 +144,8 @@ void procdef_destroy (PROCDEF * proc)
 
 void program_postprocess ()
 {
-	int n ;
+    int n ;
 
-	for (n = 0 ; n <= procdef_maxid ; n++)
-		codeblock_postprocess (&procs[n]->code) ;
+    for (n = 0 ; n <= procdef_maxid ; n++)
+        codeblock_postprocess (&procs[n]->code) ;
 }

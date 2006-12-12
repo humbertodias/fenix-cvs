@@ -34,11 +34,11 @@
 	#include <windef.h>
 	#include <winnls.h>
 	#include "Shlwapi.h"
-#endif 
+#endif
 
 #include "fxc.h"
 
-#define VERSION "FXC 0.84 (" __DATE__ " " __TIME__ ")"
+#define VERSION "FXC 0.86e (" __DATE__ " " __TIME__ ")"
 
 #include "messages.c"
 #include "errors.h"
@@ -129,7 +129,7 @@ main (int argc, char **argv)
 		 strcpy(langinfo,getenv("LANG")) ;
 #endif
 	langinfo[2] = 0 ;
-	
+
 	/* Get command line parameters */
 
 	for (i = 1 ; i < argc ; i++)
@@ -138,17 +138,17 @@ main (int argc, char **argv)
 		{
 			j = 1 ;
 			while (argv[i][j])
-			{	
-				if (argv[i][j] == 'd') 
+			{
+				if (argv[i][j] == 'd')
 					debug = 1 ;
 
-				if (argv[i][j] == 'c') 
+				if (argv[i][j] == 'c')
 					dos_chars = 1 ;
 
-				if (argv[i][j] == 'a') 
+				if (argv[i][j] == 'a')
 					autoinclude = 1 ;
 
-				if (argv[i][j] == 'g') 
+				if (argv[i][j] == 'g')
 					dcb_options |= DCB_DEBUG ;
 
 				if (argv[i][j] == 's')
@@ -166,7 +166,7 @@ main (int argc, char **argv)
                 {
 					// -f "filename": Embed a file to the DCB
 
-                    if (argv[i][j+1]) 
+                    if (argv[i][j+1])
                            dcb_add_file (argv[i+j]+1) ;
                     else while (argv[i+1])
                     {
@@ -204,7 +204,7 @@ main (int argc, char **argv)
 					if (argv[i][j+1] == 0)
 					{
 						if (i != argc-1)
-						{	
+						{
 							strcpy(langinfo,argv[i+1]) ;
 						}
 						i++ ;
@@ -227,24 +227,24 @@ main (int argc, char **argv)
 			filename = argv[i] ;
 		}
 	}
-	
+
 	if (!filename)
-	{				
+	{
 		printf (MSG_USING MSG_OPTION_D MSG_OPTIONS, argv[0]) ;
 		return 0 ;
 	}
 
 	strcpy (dcbname, filename) ;
-	if (strrchr(dcbname, '.')) 
+	if (strrchr(dcbname, '.'))
 		*strrchr(dcbname, '.') = 0 ;
 	strcat (dcbname, ".dcb") ;
 
 	memset (&dcb, 0, sizeof(dcb));
-	
+
 	/* build error messages list */
 	err_buildErrorTable() ;
 
-	init_c_type() ;	
+	init_c_type() ;
 	identifier_init() ;
 	constants_init() ;
 	string_init () ;

@@ -40,7 +40,7 @@ struct
 {
 	char * name ;
 	int    code ;
-} 
+}
 keys[] =
 {
 	{ "_ESC",			1 },
@@ -155,7 +155,7 @@ keys[] =
 	{ 0, 0 }
 } ;
 
-char * locals_def = 
+char * locals_def =
 "   id; \n"
 "	STRUCT reserved \n"
 "		id_scan ; \n"
@@ -212,7 +212,7 @@ char * locals_def =
 "   END \n"
  ;
 
-char * globals_def = 
+char * globals_def =
 "	STRUCT mouse \n"
 "		x, y ; \n"
 "		graph ; \n"
@@ -302,7 +302,7 @@ char * globals_def =
 "	reverb = 0 ; \n"
 "	volume = 128 ; \n"
 "	sound_freq = 22050; \n"
-"	sound_mode = 1 ; \n" 
+"	sound_mode = 1 ; \n"
 "   graph_mode = 0; \n"				/* Undocumented - Obsolete */
 " \n"
 "   argc ; \n"
@@ -353,7 +353,7 @@ struct
 {
 	char * name ;
 	int    code ;
-} 
+}
 constants_def[] =
 {
 	{ "M320X200",			3200200 },
@@ -471,7 +471,9 @@ void div_init ()
 	}
 
 	token_init (globals_def, 0) ;
-	compile_varspace (&global, globaldata, 1, 1, 0, NULL, NULL, DEFAULT_ALIGNMENT) ;
+    /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+	compile_varspace (&global, globaldata, 1, 1, 0, NULL, DEFAULT_ALIGNMENT) ;
 	token_init (locals_def, 0) ;
-	compile_varspace (&local, localdata, 1, 1, 0, NULL, NULL, DEFAULT_ALIGNMENT) ;
+    /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+	compile_varspace (&local, localdata, 1, 1, 0, NULL, DEFAULT_ALIGNMENT) ;
 }

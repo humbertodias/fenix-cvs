@@ -41,6 +41,8 @@
 
 #include "fxi.h"
 
+#undef MMX_FUNCTIONS
+
 /* Define some constants and strcuts used by the blitter */
 
 #ifndef M_PI
@@ -86,7 +88,7 @@ typedef Uint16 (ADDITIVE_BLEND)(Uint16,Uint16);
  *
  *		Dest_color = ghost1[screen_color] + ghost2[graphic_color]
  *
- * In transparency mode, both tables are the assigned to the ghostcolor 
+ * In transparency mode, both tables are the assigned to the ghostcolor
  * global table (a table that reduces all color components to half)
  */
 
@@ -100,6 +102,7 @@ Uint8   * ghost8;
 ADDITIVE_BLEND *ablend;
 int bt;
 #ifdef WIN32
+#ifdef MMX_FUNCTIONS
 Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	Uint8 m[4], n[4];
 	if (!enable_16bits){
@@ -129,6 +132,16 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	}
 
 	if(!bt){
+#ifdef __GNUC__
+        __asm__ __volatile__(
+			"movd (m), %mm0\n"
+			"movd (n), %mm1\n"
+			"paddusb %mm1, %mm0\n"
+			"movd %mm0, (m)\n"
+			"emms\n"
+
+        );
+#else
 		_asm{
 			movd mm0,m
 			movd mm1,n
@@ -136,7 +149,18 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			movd m,mm0
 			emms
 		}
+#endif
 	}else{
+#ifdef __GNUC__
+        __asm__ __volatile__(
+			"movd (m), %mm0\n"
+			"movd (n), %mm1\n"
+			"psubusb %mm1, %mm0\n"
+			"movd %mm0, (m)\n"
+			"emms\n"
+
+        );
+#else
 		_asm{
 			movd mm0,m
 			movd mm1,n
@@ -144,6 +168,7 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			movd m,mm0
 			emms
 		}
+#endif
 	}
 	if(enable_16bits)
 		return gr_rgb(m[0],m[1],m[2]);
@@ -152,10 +177,11 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 
 }
 #endif
+#endif
 
 Uint16 additive_blend(Uint16 A, Uint16 B){
 	Sint32 r,g,b,r2,g2,b2;
-	
+
 	gr_get_rgb(A,&r,&g,&b);
 	gr_get_rgb(B,&r2,&g2,&b2);
 
@@ -178,7 +204,7 @@ Uint16 additive_blend(Uint16 A, Uint16 B){
 		return gr_rgb(r,g,b);
 	else
 		return gr_find_nearest_color(r,g,b);
-	
+
 }
 
 
@@ -202,7 +228,7 @@ static int compare_vertex_y (const VERTEX * a, const VERTEX * b)
  *  There is one version of this function for each bit depth
  *  and blend effect configuration
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		orig			Pointer to the graphic object to draw
  *		x, y			Pixel coordinates of the destination leftmost point
@@ -210,7 +236,7 @@ static int compare_vertex_y (const VERTEX * a, const VERTEX * b)
  *		s, t			Texture coordinates of the leftmost point
  *      s2, t2			Texture coordinates of the rightmost point
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -220,7 +246,7 @@ extern Sint16 * ghost2;
 extern Uint8  * ghost8;
 
 void draw_span_1to8
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x ;
@@ -236,7 +262,7 @@ void draw_span_1to8
 }
 
 void draw_span_8to8_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
@@ -251,7 +277,7 @@ void draw_span_8to8_nocolorkey
 }
 
 void draw_span_8to8_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
@@ -267,12 +293,12 @@ void draw_span_8to8_translucent
 }
 
 void draw_span_8to8
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
-	
+
 	for (i = 0 ; i < pixels ; i++)
 	{
 		Uint8 * tex = (Uint8 *)orig->data + orig->pitch*(ct >> 16) + (cs >> 16);
@@ -283,16 +309,16 @@ void draw_span_8to8
 }
 
 void draw_span_8to8_ablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
-	
+
 	for (i = 0 ; i < pixels ; i++)
 	{
 		Uint8 * tex = (Uint8 *)orig->data + orig->pitch*(ct >> 16) + (cs >> 16);
-		
+
 		if (*tex != 0) *ptr = (Uint8)ablend(*tex,*ptr);
 		ptr++;
 		cs += incs, ct += inct;
@@ -300,7 +326,7 @@ void draw_span_8to8_ablend
 }
 
 void draw_span_8to8_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
@@ -316,7 +342,7 @@ void draw_span_8to8_tablend
 }
 
 void draw_span_1to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x ;
@@ -332,7 +358,7 @@ void draw_span_1to16
 }
 
 void draw_span_8to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -348,7 +374,7 @@ void draw_span_8to16
 }
 
 
-void draw_span_8to16_ablend	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+void draw_span_8to16_ablend	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -364,7 +390,7 @@ void draw_span_8to16_ablend	(GRAPH * dest, GRAPH * orig, int x, int y, int pixel
 }
 
 void draw_span_8to16_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -380,7 +406,7 @@ void draw_span_8to16_tablend
 }
 
 void draw_span_8to16_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -396,7 +422,7 @@ void draw_span_8to16_translucent
 }
 
 void draw_span_8to16_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -411,7 +437,7 @@ void draw_span_8to16_nocolorkey
 }
 
 void draw_span_16to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -427,7 +453,7 @@ void draw_span_16to16
 }
 
 void draw_span_16to16_ablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -443,7 +469,7 @@ void draw_span_16to16_ablend
 }
 
 void draw_span_16to16_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -459,7 +485,7 @@ void draw_span_16to16_tablend
 }
 
 void draw_span_16to16_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -475,7 +501,7 @@ void draw_span_16to16_translucent
 }
 
 void draw_span_16to16_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels, 
+	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
 	 int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
@@ -502,13 +528,13 @@ void draw_span_16to16_nocolorkey
  *  There is one version of this function for each bit depth
  *  and blend effect configuration
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination pointer
  *		tex				Origin pointer
  *		pixels			Number of pixels to draw
  *		incs			Texture increment: must be 1 or -1
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -572,7 +598,7 @@ void draw_hspan_8to8_ablend
 	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
-	
+
 	for (i = 0 ; i < pixels ; i++)
 	{
 		if (*tex != 0) *scr = (Uint8)ablend(*tex, *scr);
@@ -585,7 +611,7 @@ void draw_hspan_8to8
 	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
-	
+
 	for (i = 0 ; i < pixels ; i++)
 	{
 		if (*tex != 0) *scr = *tex;
@@ -743,14 +769,14 @@ void draw_hspan_16to16_nocolorkey
  *  Calculate the screen coordinates of the corners of a graphic
  *  when rotated and scaled in an specific angle
  *
- *  PARAMS : 
+ *  PARAMS :
  *      graph			Pointer to the graphic object
  *		x, y			Pixel coordinates of the center on screen
  *		angle			Angle of rotation in miliangles
  *		scalex, scaley	Scaling ratio in percentaje (100 for original size)
  *		corners			Pointer to the output array of 4 points
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      The screen coordinates of the points will be written
  *		into the "corners" array
  *
@@ -768,11 +794,11 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
 
 	/* Adjust size to prevent integer conversion errors */
 
-	if (scalex < 0) 
+	if (scalex < 0)
 		scalex = 0;
 	if (scalex > 100 && scalex < 250)
 		scalex  = ((scalex - 4) & ~3) + 6;
-	if (scaley < 0) 
+	if (scaley < 0)
 		scaley = 0;
 	if (scaley > 100 && scaley < 250)
 		scaley  = ((scaley - 4) & ~3) + 6;
@@ -824,7 +850,7 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
  *  Calculate the bounding box of a graphic, when drawing it with
  *  the gr_rotated_blit function
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		scrx, scry		Pixel coordinates of the center on screen
@@ -832,12 +858,12 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
  *		scalex, scaley	Scaling ratio in percentaje (100 for original size)
  *      gr				Pointer to the graphic object to draw
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
 
-void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags, 
+void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
 				  int angle, int scalex, int scaley, GRAPH * gr)
 {
 	POINTF  corners[4];
@@ -872,7 +898,7 @@ void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
  *
  *  Draw a rotated and/or scaled bitmap
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		scrx, scry		Pixel coordinates of the center on screen
@@ -880,13 +906,13 @@ void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
  *		scalex, scaley	Scaling ratio in percentaje (100 for original size)
  *      gr				Pointer to the graphic object to draw
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
 
-void gr_rotated_blit  (GRAPH * dest, REGION * clip, 
-					   int scrx, int scry, int flags, 
+void gr_rotated_blit  (GRAPH * dest, REGION * clip,
+					   int scrx, int scry, int flags,
 					   int angle, int scalex, int scaley,
 					   GRAPH * gr)
 {
@@ -990,12 +1016,12 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
 	/* Setup the 16 bits translucency tables if necessay */
 
-    if (gr->blend_table) 
+    if (gr->blend_table)
 	{
 		ghost1 = gr->blend_table ;
         ghost2 = gr->blend_table + 65536 ;
-        flags |= B_TRANSLUCENT ;		
-    } 
+        flags |= B_TRANSLUCENT ;
+    }
 	else if (flags & B_ALPHA)
 	{
 		if (dest->depth == 16)
@@ -1007,7 +1033,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 		{
 			ghost8 = gr_alpha8((flags & B_ALPHA_MASK) >> B_ALPHA_SHIFT);
 		}
-        flags |= B_TRANSLUCENT ;		
+        flags |= B_TRANSLUCENT ;
 	}
 	else if (flags & B_TRANSLUCENT)
 	{
@@ -1107,7 +1133,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
   #endif
 #endif
 	/* Create the first two left and right line segments */
-	
+
 	left_start = &vertex[0];
 	left_end   = (vertex[1].x < vertex[2].x ? &vertex[1] : &vertex[2]);
 	left_steps = left_end->y - left_start->y;
@@ -1124,7 +1150,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 	right_steps = right_end->y - right_start->y;
 	right_texture_increment.x = (right_end->s - right_start->s) / (float)(right_steps);
 	right_texture_increment.y = (right_end->t - right_start->t) / (float)(right_steps);
-	
+
 	left_pos = -1;
 	right_pos = -1;
 
@@ -1138,12 +1164,12 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
 		left_pos++;
 		right_pos++;
-		
+
 		/* Calculate the left point coordinates in screen and texture */
 		x  = left_start->x;
 		s  = left_start->s;
 		t  = left_start->t;
-		if (left_pos > 0 && left_steps > 0) 
+		if (left_pos > 0 && left_steps > 0)
 		{
 			x += (left_end->x - left_start->x) * left_pos / left_steps;
 			s += left_texture_increment.x * left_pos ;
@@ -1154,7 +1180,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 		x2 = right_start->x;
 		s2 = right_start->s;
 		t2 = right_start->t;
-		if (right_pos > 0 && right_steps > 0) 
+		if (right_pos > 0 && right_steps > 0)
 		{
 			x2 += (right_end->x - right_start->x) * right_pos / right_steps;
 			s2 += right_texture_increment.x * right_pos ;
@@ -1163,7 +1189,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
 		/* We don't calculate y/y2 coordinate positions, because they
 		   should be equal to i. However, precision errors may prevent it. */
-		
+
 		/* Clip the resulting coordinates */
 		if (i >= min.y && i <= max.y)
 		{
@@ -1181,12 +1207,12 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 			}
 			/* Draw the resulting line */
 			if (x2 >= x)
-				draw_span (dest, gr, x, i, x2-x+1, 
-				(int)(s * 65536), (int)(t * 65536), 
-				(int)((s2-s)/(x2-x) * 65536), 
+				draw_span (dest, gr, x, i, x2-x+1,
+				(int)(s * 65536), (int)(t * 65536),
+				(int)((s2-s)/(x2-x) * 65536),
 				(int)((t2-t)/(x2-x) * 65536));
 		}
-		
+
 		/* If there is no more steps in the left vector,
 		 * advance to the next segment */
 		if (left_pos == left_steps)
@@ -1223,13 +1249,13 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
  *
  *  Draw a bitmap (with no rotation or scaling, but with flags & clipping)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		scrx, scry		Pixel coordinates of the center on screen
  *      gr				Pointer to the graphic object to draw
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -1280,12 +1306,12 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
 	/* Setup the 16 bits translucency tables if necessay */
 
-    if (gr->blend_table) 
+    if (gr->blend_table)
 	{
 		ghost1 = gr->blend_table ;
         ghost2 = gr->blend_table + 65536 ;
-        flags |= B_TRANSLUCENT ;		
-    } 
+        flags |= B_TRANSLUCENT ;
+    }
 	else if (flags & B_ALPHA)
 	{
 		if (dest->depth == 16)
@@ -1297,7 +1323,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 		{
 			ghost8 = gr_alpha8((flags & B_ALPHA_MASK) >> B_ALPHA_SHIFT);
 		}
-        flags |= B_TRANSLUCENT ;		
+        flags |= B_TRANSLUCENT ;
 	}
 	else if (flags & B_TRANSLUCENT)
 	{
@@ -1394,7 +1420,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
 	if (MMX_available)
 	{
-		
+
 #ifdef WIN32
 		ablend=MMX_additive_blend;
 #else
@@ -1449,7 +1475,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 				draw_hspan = MMX_draw_hspan_16to16;
 		}
 	}
-		
+
 	#endif
 
 	/* Calculate the graphic center */
@@ -1469,15 +1495,15 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 		center.x = gr->width / 2;
 		center.y = gr->height / 2;
 	}
-	
+
 	/* Calculate the initial texture and screen coordinates */
-	
+
 	x = scrx - center.x;
 	y = scry - center.y;
 	p = gr->width;
 	l = gr->height;
 	s = t = 0;
-	
+
 	/* Clip the coordinates */
 
 	if (y < min.y)
@@ -1521,8 +1547,8 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 		tex_inc = -tex_inc;
 	if (flags & B_HMIRROR)
 		direction = -1;
-	
-	if (p > 0) 
+
+	if (p > 0)
 	{
 		for (i = 0 ; i < l ; i++)
 		{

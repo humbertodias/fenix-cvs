@@ -1,8 +1,9 @@
 bin_PROGRAMS = fxi
 
-INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc 
+INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc
 
-fxi_LDADD = $(SDL_LIBS) -lz -ldl -lpng -lSDL_mixer -lvorbisfile -lvorbis 
+fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
+#-lvorbisfile -lvorbis
 
 fxi_SOURCES = main.c dcbr.c instance.c strings.c \
         i_main.c i_debug.c i_func.c \
@@ -14,11 +15,7 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		../../common/dirs.c ../../common/regex.c \
 		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c
 
-#hacer un if con mmx para activarlo o no 
+#hacer un if con mmx para activarlo o no
 noinst_HEADERS=../inc/fxi.h    ../../include/files.h ../../include/xctype.h \
           ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
 
-#AM_CXXFLAGS = -I/usr/include/SDL -I../../include -I../inc
-
-#-lm
-#INCLUDES=-I/usr/include/SDL -I../../include -I../inc -DTARGET_linux

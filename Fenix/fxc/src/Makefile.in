@@ -66,6 +66,8 @@ host_triplet = @host@
 target_alias = @target_alias@
 target_triplet = @target@
 
+OBJCOMMONDIR=../../obj/
+OBJDIR=../obj/
 EXEEXT = @EXEEXT@
 OBJEXT = @OBJEXT@
 PATH_SEPARATOR = @PATH_SEPARATOR@
@@ -81,9 +83,17 @@ DO_MAP = @DO_MAP@
 INSTALL_STRIP_PROGRAM = @INSTALL_STRIP_PROGRAM@
 MAINT = @MAINT@
 PACKAGE = @PACKAGE@
+
+ifeq ("@target_os@","mingw32")
+SDL_CFLAGS = `echo @SDL_CFLAGS@|sed 's,-Dmain=SDL_main,,'`
+SDL_CONFIG = @SDL_CONFIG@
+SDL_LIBS = `echo @SDL_LIBS@|sed 's,-mwindows,,'`
+else
 SDL_CFLAGS = @SDL_CFLAGS@
 SDL_CONFIG = @SDL_CONFIG@
 SDL_LIBS = @SDL_LIBS@
+endif
+
 STRIP = @STRIP@
 VERSION = @VERSION@
 am__include = @am__include@
@@ -91,9 +101,9 @@ am__quote = @am__quote@
 install_sh = @install_sh@
 bin_PROGRAMS = fxc
 
-INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc 
+INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc
 
-fxc_LDADD = $(SDL_LIBS) -lz -ldl 
+fxc_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz
 
 fxc_SOURCES = main.c main_div.c token.c identifier.c segment.c\
 constants.c strings.c varspace.c procedure.c codeblock.c \
@@ -104,16 +114,16 @@ sysstub.c typedef.c ../../common/files.c ../../common/xctype.c
 subdir = fxc/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = fxc$(EXEEXT)
+bin_PROGRAMS = ../../bin/fxc$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
-am_fxc_OBJECTS = main.$(OBJEXT) main_div.$(OBJEXT) token.$(OBJEXT) \
-	identifier.$(OBJEXT) segment.$(OBJEXT) constants.$(OBJEXT) \
-	strings.$(OBJEXT) varspace.$(OBJEXT) procedure.$(OBJEXT) \
-	codeblock.$(OBJEXT) c_main.$(OBJEXT) c_data.$(OBJEXT) \
-	c_code.$(OBJEXT) c_debug.$(OBJEXT) dcbw.$(OBJEXT) \
-	messages.$(OBJEXT) error.$(OBJEXT) sysstub.$(OBJEXT) \
-	typedef.$(OBJEXT) files.$(OBJEXT) xctype.$(OBJEXT)
+am_fxc_OBJECTS = ../obj/main.$(OBJEXT) ../obj/main_div.$(OBJEXT) ../obj/token.$(OBJEXT) \
+	../obj/identifier.$(OBJEXT) ../obj/segment.$(OBJEXT) ../obj/constants.$(OBJEXT) \
+	../obj/strings.$(OBJEXT) ../obj/varspace.$(OBJEXT) ../obj/procedure.$(OBJEXT) \
+	../obj/codeblock.$(OBJEXT) ../obj/c_main.$(OBJEXT) ../obj/c_data.$(OBJEXT) \
+	../obj/c_code.$(OBJEXT) ../obj/c_debug.$(OBJEXT) ../obj/dcbw.$(OBJEXT) \
+	../obj/messages.$(OBJEXT) ../obj/error.$(OBJEXT) ../obj/sysstub.$(OBJEXT) \
+	../obj/typedef.$(OBJEXT) ../../obj/files.$(OBJEXT) ../../obj/xctype.$(OBJEXT)
 fxc_OBJECTS = $(am_fxc_OBJECTS)
 fxc_DEPENDENCIES =
 fxc_LDFLAGS =
@@ -178,14 +188,14 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
-files.$(OBJEXT): ../../common/files.c
-xctype.$(OBJEXT): ../../common/xctype.c
-fxc$(EXEEXT): $(fxc_OBJECTS) $(fxc_DEPENDENCIES) 
-	@rm -f fxc$(EXEEXT)
+../../obj/files.$(OBJEXT): ../../common/files.c
+../../obj/xctype.$(OBJEXT): ../../common/xctype.c
+../../bin/fxc$(EXEEXT): $(fxc_OBJECTS) $(fxc_DEPENDENCIES)
+	@rm -f ../../bin/fxc$(EXEEXT)
 	$(LINK) $(fxc_LDFLAGS) $(fxc_OBJECTS) $(fxc_LDADD) $(LIBS)
 
 mostlyclean-compile:
-	-rm -f *.$(OBJEXT) core *.core
+	-rm -f ../obj/*.$(OBJEXT) ../../obj/*.$(OBJEXT) core *.core
 
 distclean-compile:
 	-rm -f *.tab.c
@@ -215,41 +225,42 @@ distclean-compile:
 distclean-depend:
 	-rm -rf ./$(DEPDIR)
 
-.c.o:
+../obj/%.o: %.c
 @AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(COMPILE) -c `test -f '$<' || echo '$(srcdir)/'`$<
+	$(COMPILE) -c `test -f $< || echo '$(srcdir)/'`$< -o $@
 
-.c.obj:
+../obj/%.obj: %.c
 @AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(COMPILE) -c `cygpath -w $<`
+	$(COMPILE) -c `cygpath -w $<` -o $@
 
-files.o: ../../common/files.c
-@AMDEP_TRUE@	source='../../common/files.c' object='files.o' libtool=no @AMDEPBACKSLASH@
+../../obj/files.o: ../../common/files.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.o `test -f '../../common/files.c' || echo '$(srcdir)/'`../../common/files.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-files.obj: ../../common/files.c
-@AMDEP_TRUE@	source='../../common/files.c' object='files.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/files.obj: ../../common/files.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.obj `cygpath -w ../../common/files.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
 
-xctype.o: ../../common/xctype.c
-@AMDEP_TRUE@	source='../../common/xctype.c' object='xctype.o' libtool=no @AMDEPBACKSLASH@
+../../obj/xctype.o: ../../common/xctype.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.o `test -f '../../common/xctype.c' || echo '$(srcdir)/'`../../common/xctype.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-xctype.obj: ../../common/xctype.c
-@AMDEP_TRUE@	source='../../common/xctype.c' object='xctype.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/xctype.obj: ../../common/xctype.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.obj `cygpath -w ../../common/xctype.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
+
 CCDEPMODE = @CCDEPMODE@
 uninstall-info-am:
 

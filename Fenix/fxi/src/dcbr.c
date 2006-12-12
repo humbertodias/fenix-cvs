@@ -85,7 +85,7 @@ static int load_file (const char * filename, int n)
         file * fp ;
 
         fp = file_open (filename, "r0") ;
-        if (!fp) 
+        if (!fp)
         {
                 dcb.sourcelines[n] = 0 ;
                 dcb.sourcecount[n] = 0 ;
@@ -118,7 +118,7 @@ int dcb_load (const char * filename)
 	if (!file_exists(filename)) return 0 ;
 
 	fp = file_open (filename, "rb0") ;
-	if (!fp) 
+	if (!fp)
 		gr_error ("Error al abrir %s\n", filename) ;
 
 	return dcb_load_from (fp, 0);
@@ -128,9 +128,9 @@ int dcb_load_from (file * fp, int offset)
 {
 	unsigned int n ;
 	char *path, *ptr ;
-	
+
 	/* Cambia al directorio del DCB con chdir */
-	path = dir_path_convert(fp->name) ; 
+	path = dir_path_convert(fp->name) ;
 	for (ptr = path+strlen(path) ; ptr >= path ; ptr--)
 		if (*ptr == '/' || *ptr == '\\') break ;
 	ptr[1] = 0 ;
@@ -144,7 +144,7 @@ int dcb_load_from (file * fp, int offset)
 	{
 		if (path[0] >= 'A' && path[0] <= 'Z')
 			base_drive = path[0]-'A'+1 ;
-			
+
 		if (path[0] >= 'a' && path[0] <= 'z')
 			base_drive = path[0]-'a'+1 ;
 
@@ -157,105 +157,124 @@ int dcb_load_from (file * fp, int offset)
 	file_seek (fp, offset, SEEK_SET);
 	file_read (fp, &dcb, DCB_HEADER_SIZE) ;
 
-	if (memcmp (dcb.Header, "dcb\xD\x0A\x1F\x00\x00", 8) != 0 ||
-	    (dcb.Version & 0xFF00) != (DCB_VERSION & 0xFF00))
+	if (memcmp (dcb.data.Header, "dcb\xD\x0A\x1F\x00\x00", 8) != 0 ||
+	    (dcb.data.Version & 0xFF00) != (DCB_VERSION & 0xFF00))
 	{
 	/*	gr_error ("%s: no es un DCB version %d o compatible",
 				filename, DCB_VERSION >> 8) ;*/
 		return 0 ;
 	}
 
-	globaldata = malloc (dcb.SGlobal + 4) ;
-	localdata  = malloc (dcb.SLocal + 4) ;
-	localstr   = (int *) malloc (4 * dcb.NLocStrings + 4) ;
-	dcb.proc   = (DCB_PROC *) malloc (sizeof(DCB_PROC) * (1+dcb.NProcs)) ;
-	procs      = (PROCDEF *) malloc (sizeof(PROCDEF) * (1+dcb.NProcs)) ;
+	globaldata = malloc (dcb.data.SGlobal + 4) ;
+	localdata  = malloc (dcb.data.SLocal + 4) ;
+	localstr   = (int *) malloc (4 * dcb.data.NLocStrings + 4) ;
+	dcb.proc   = (DCB_PROC *) malloc (sizeof(DCB_PROC) * (1+dcb.data.NProcs)) ;
+	procs      = (PROCDEF *) malloc (sizeof(PROCDEF) * (1+dcb.data.NProcs)) ;
 	mainproc   = procs ;
 
-	procdef_count = dcb.NProcs ;
-	local_size    = dcb.SLocal ;
-	local_strings = dcb.NLocStrings ;
+	procdef_count = dcb.data.NProcs ;
+	local_size    = dcb.data.SLocal ;
+	local_strings = dcb.data.NLocStrings ;
 
 	/* Recupera las zonas de datos globales */
 
-	file_seek (fp, offset + dcb.OGlobal, SEEK_SET) ;
-	file_read (fp, globaldata, dcb.SGlobal) ;
+	file_seek (fp, offset + dcb.data.OGlobal, SEEK_SET) ;
+	file_read (fp, globaldata, dcb.data.SGlobal) ;
 
-	file_seek (fp, offset + dcb.OLocal, SEEK_SET) ;
-	file_read (fp, localdata, dcb.SLocal) ;
+	file_seek (fp, offset + dcb.data.OLocal, SEEK_SET) ;
+	file_read (fp, localdata, dcb.data.SLocal) ;
 
-	if (dcb.NLocStrings)
+	if (dcb.data.NLocStrings)
 	{
-		file_seek (fp, offset + dcb.OLocStrings, SEEK_SET) ;
-		file_read (fp, localstr, dcb.NLocStrings * 4) ;
+		file_seek (fp, offset + dcb.data.OLocStrings, SEEK_SET) ;
+		file_read (fp, localstr, dcb.data.NLocStrings * 4) ;
 	}
 
-	file_seek (fp, offset + dcb.OProcsTab, SEEK_SET) ;
-	for (n = 0 ; n < dcb.NProcs ; n++)
+	file_seek (fp, offset + dcb.data.OProcsTab, SEEK_SET) ;
+	for (n = 0 ; n < dcb.data.NProcs ; n++)
 	{
 		file_read (fp, &dcb.proc[n], DCB_PROC_SIZE) ;
 	}
 
 	/* Recupera los procesos */
 
-	for (n = 0 ; n < dcb.NProcs ; n++)
+	for (n = 0 ; n < dcb.data.NProcs ; n++)
 	{
-		procs[n].params       = dcb.proc[n].NParams ;
-		procs[n].string_count = dcb.proc[n].NPriStrings ;
-		procs[n].private_size = dcb.proc[n].SPrivate ;
-		procs[n].code_size    = dcb.proc[n].SCode ;
-		procs[n].id           = dcb.proc[n].ID ;
-		procs[n].flags        = dcb.proc[n].Flags ;
-		procs[n].type         = n ;
+		procs[n].params             = dcb.proc[n].data.NParams ;
+		procs[n].string_count       = dcb.proc[n].data.NPriStrings ;
+		procs[n].pubstring_count    = dcb.proc[n].data.NPubStrings ;
+		procs[n].private_size       = dcb.proc[n].data.SPrivate ;
+		procs[n].public_size        = dcb.proc[n].data.SPublic ;
+		procs[n].code_size          = dcb.proc[n].data.SCode ;
+		procs[n].id                 = dcb.proc[n].data.ID ;
+		procs[n].flags              = dcb.proc[n].data.Flags ;
+		procs[n].type               = n ;
 
-		if (dcb.proc[n].SPrivate)
+		if (dcb.proc[n].data.SPrivate)
 		{
-			procs[n].pridata = (int *)malloc(dcb.proc[n].SPrivate) ;
-			file_seek (fp, offset + dcb.proc[n].OPrivate, SEEK_SET) ;
-			file_read (fp, procs[n].pridata, dcb.proc[n].SPrivate) ;
+			procs[n].pridata = (int *)malloc(dcb.proc[n].data.SPrivate) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPrivate, SEEK_SET) ;
+			file_read (fp, procs[n].pridata, dcb.proc[n].data.SPrivate) ;
 		}
 
-		if (dcb.proc[n].SCode)
+		if (dcb.proc[n].data.SPublic)
 		{
-			procs[n].code = (int *) malloc(dcb.proc[n].SCode) ;
-			file_seek (fp, offset + dcb.proc[n].OCode, SEEK_SET) ;
-			file_read (fp, procs[n].code, dcb.proc[n].SCode) ;
+			procs[n].pubdata = (int *)malloc(dcb.proc[n].data.SPublic) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPublic, SEEK_SET) ;
+			file_read (fp, procs[n].pubdata, dcb.proc[n].data.SPublic) ;
 		}
 
-		if (dcb.proc[n].NPriStrings)
+		if (dcb.proc[n].data.SCode)
 		{
-			procs[n].strings = (int *)malloc
-				(dcb.proc[n].NPriStrings * 4) ;
-			file_seek (fp, offset + dcb.proc[n].OPriStrings, SEEK_SET) ;
-			file_read (fp, procs[n].strings, 
-					dcb.proc[n].NPriStrings * 4) ;
+			procs[n].code = (int *) malloc(dcb.proc[n].data.SCode) ;
+			file_seek (fp, offset + dcb.proc[n].data.OCode, SEEK_SET) ;
+			file_read (fp, procs[n].code, dcb.proc[n].data.SCode) ;
 		}
 
-		if (dcb.proc[n].NPriVars)
+		if (dcb.proc[n].data.NPriStrings)
 		{
-			dcb.proc[n].privar = (DCB_VAR *)malloc
-				(dcb.proc[n].NPriVars * DCB_VAR_SIZE) ;
-			file_seek (fp, offset + dcb.proc[n].OPriVars, SEEK_SET) ;
-			file_read (fp, dcb.proc[n].privar, 
-					dcb.proc[n].NPriVars * DCB_VAR_SIZE) ;
+			procs[n].strings = (int *)malloc(dcb.proc[n].data.NPriStrings * 4) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPriStrings, SEEK_SET) ;
+			file_read (fp, procs[n].strings, dcb.proc[n].data.NPriStrings * 4) ;
+		}
+
+		if (dcb.proc[n].data.NPubStrings)
+		{
+			procs[n].pubstrings = (int *)malloc(dcb.proc[n].data.NPubStrings * 4) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPubStrings, SEEK_SET) ;
+			file_read (fp, procs[n].pubstrings, dcb.proc[n].data.NPubStrings * 4) ;
+		}
+
+		if (dcb.proc[n].data.NPriVars)
+		{
+			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPriVars, SEEK_SET) ;
+			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
+		}
+
+		if (dcb.proc[n].data.NPubVars)
+		{
+			dcb.proc[n].pubvar = (DCB_VAR *)malloc(dcb.proc[n].data.NPubVars * DCB_VAR_SIZE) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPubVars, SEEK_SET) ;
+			file_read (fp, dcb.proc[n].pubvar, dcb.proc[n].data.NPubVars * DCB_VAR_SIZE) ;
 		}
 	}
 
 	/* Recupera las cadenas */
 
-	dcb.OStrings += offset;
-	dcb.OText += offset;
+	dcb.data.OStrings += offset;
+	dcb.data.OText += offset;
 	string_load (fp) ;
 
 	/* Recupera los ficheros incluídos */
 
-	if (dcb.NFiles)
+	if (dcb.data.NFiles)
 	{
-		dcb.file = (DCB_FILE *) malloc(sizeof(DCB_FILE) * dcb.NFiles) ;
-		file_seek (fp, offset + dcb.OFilesTab, SEEK_SET) ;
-		file_read (fp, dcb.file, sizeof(DCB_FILE) * dcb.NFiles) ;
+		dcb.file = (DCB_FILE *) malloc(sizeof(DCB_FILE) * dcb.data.NFiles) ;
+		file_seek (fp, offset + dcb.data.OFilesTab, SEEK_SET) ;
+		file_read (fp, dcb.file, sizeof(DCB_FILE) * dcb.data.NFiles) ;
 
-		for (n = 0 ; n < dcb.NFiles ; n++)
+		for (n = 0 ; n < dcb.data.NFiles ; n++)
 		{
 			file_add_xfile (fp, dcb.file[n].OFile,
 				dcb.file[n].Name, dcb.file[n].SFile) ;
@@ -264,44 +283,44 @@ int dcb_load_from (file * fp, int offset)
 
 	/* Recupera los imports */
 
-	if (dcb.NImports)
+	if (dcb.data.NImports)
 	{
-		dcb.imports = (Uint32 *)malloc(4 * dcb.NImports) ;
-		file_seek (fp, offset + dcb.OImports, SEEK_SET) ;
-		file_read (fp, dcb.imports, 4 * dcb.NImports) ;
+		dcb.imports = (Uint32 *)malloc(4 * dcb.data.NImports) ;
+		file_seek (fp, offset + dcb.data.OImports, SEEK_SET) ;
+		file_read (fp, dcb.imports, 4 * dcb.data.NImports) ;
 	}
-	
+
 	/* Recupera los datos de depurado */
-	
-	if (dcb.NID)
+
+	if (dcb.data.NID)
 	{
-		dcb.id = (DCB_ID *) malloc(sizeof(DCB_ID) * dcb.NID) ;
-		file_seek (fp, offset + dcb.OID, SEEK_SET) ;
-		file_read (fp, dcb.id, DCB_ID_SIZE * dcb.NID) ;
+		dcb.id = (DCB_ID *) malloc(sizeof(DCB_ID) * dcb.data.NID) ;
+		file_seek (fp, offset + dcb.data.OID, SEEK_SET) ;
+		file_read (fp, dcb.id, DCB_ID_SIZE * dcb.data.NID) ;
 	}
-	
-	if (dcb.NGloVars)
+
+	if (dcb.data.NGloVars)
 	{
-		dcb.glovar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.NGloVars) ;
-		file_seek (fp, offset + dcb.OGloVars, SEEK_SET) ;
-		file_read (fp, dcb.glovar, DCB_VAR_SIZE * dcb.NGloVars) ;
+		dcb.glovar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.data.NGloVars) ;
+		file_seek (fp, offset + dcb.data.OGloVars, SEEK_SET) ;
+		file_read (fp, dcb.glovar, DCB_VAR_SIZE * dcb.data.NGloVars) ;
 	}
-	
-	if (dcb.NLocVars)
+
+	if (dcb.data.NLocVars)
 	{
-		dcb.locvar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.NLocVars) ;
-		file_seek (fp, offset + dcb.OLocVars, SEEK_SET) ;
-		file_read (fp, dcb.locvar, DCB_VAR_SIZE * dcb.NLocVars) ;
+		dcb.locvar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.data.NLocVars) ;
+		file_seek (fp, offset + dcb.data.OLocVars, SEEK_SET) ;
+		file_read (fp, dcb.locvar, DCB_VAR_SIZE * dcb.data.NLocVars) ;
 	}
-	
-	if (dcb.NVarSpaces)
+
+	if (dcb.data.NVarSpaces)
 	{
-		dcb.varspace = (DCB_VARSPACE *) malloc(DCB_VARSPACE_SIZE * dcb.NVarSpaces) ;
-		dcb.varspace_vars = (DCB_VAR **) malloc(sizeof(DCB_VAR *) * dcb.NVarSpaces) ;
-		file_seek (fp, offset + dcb.OVarSpaces, SEEK_SET) ;
-		file_read (fp, dcb.varspace, DCB_VARSPACE_SIZE * dcb.NVarSpaces) ;
-		
-		for (n = 0 ; n < dcb.NVarSpaces ; n++)
+		dcb.varspace = (DCB_VARSPACE *) malloc(DCB_VARSPACE_SIZE * dcb.data.NVarSpaces) ;
+		dcb.varspace_vars = (DCB_VAR **) malloc(sizeof(DCB_VAR *) * dcb.data.NVarSpaces) ;
+		file_seek (fp, offset + dcb.data.OVarSpaces, SEEK_SET) ;
+		file_read (fp, dcb.varspace, DCB_VARSPACE_SIZE * dcb.data.NVarSpaces) ;
+
+		for (n = 0 ; n < dcb.data.NVarSpaces ; n++)
 		{
 			dcb.varspace_vars[n] = 0 ;
 			if (!dcb.varspace[n].NVars) continue ;
@@ -312,15 +331,15 @@ int dcb_load_from (file * fp, int offset)
 				DCB_VAR_SIZE * dcb.varspace[n].NVars) ;
 		}
 	}
-	
-	if (dcb.NSourceFiles)
+
+	if (dcb.data.NSourceFiles)
 	{
 		char filename[256] ;
-		
-		dcb.sourcecount = (int*)malloc (sizeof(int) * dcb.NSourceFiles) ;
-		dcb.sourcelines = (char ***)malloc (sizeof(char **) * dcb.NSourceFiles) ;
-		file_seek (fp, offset + dcb.OSourceFiles, SEEK_SET) ;
-		for (n = 0 ; n < dcb.NSourceFiles ; n++)
+
+		dcb.sourcecount = (int*)malloc (sizeof(int) * dcb.data.NSourceFiles) ;
+		dcb.sourcelines = (char ***)malloc (sizeof(char **) * dcb.data.NSourceFiles) ;
+		file_seek (fp, offset + dcb.data.OSourceFiles, SEEK_SET) ;
+		for (n = 0 ; n < dcb.data.NSourceFiles ; n++)
 		{
 			file_read (fp, filename, 256) ; /* FIX PARA LOS INCLUDES */
 			if (!load_file (filename, n))
@@ -334,8 +353,8 @@ int dcb_load_from (file * fp, int offset)
 char * getid(unsigned int code)
 {
 	unsigned int n ;
-	for (n = 0 ; n < dcb.NID ; n++) {
-		if (dcb.id[n].Code == code) 
+	for (n = 0 ; n < dcb.data.NID ; n++) {
+		if (dcb.id[n].Code == code)
 			return dcb.id[n].Name ;
 	}
 	return "(?)" ;

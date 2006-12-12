@@ -99,8 +99,8 @@ int joy_x[8] = { 0, 0, 0, 0, 0, 0, 0, 0 } ;
 int joy_y[8] = { 0, 0, 0, 0, 0, 0, 0, 0 } ;
 int joy_b[8] = { 0, 0, 0, 0, 0, 0, 0, 0 } ;
 
-static int sdl_equiv[SDLK_LAST+1] ; 
-key_equiv key_table[127] ;  /* Now we have a search table with equivs */ 
+static int sdl_equiv[SDLK_LAST+1] ;
+key_equiv key_table[127] ;  /* Now we have a search table with equivs */
 unsigned char * keystate ;		  /* Pointer to key states */
 int keystate_size = 0 ;
 
@@ -159,9 +159,9 @@ static int equivs[] =
 	SDLK_k,				37,
 	SDLK_l,				38,
 	SDLK_SEMICOLON,		39,
-	SDLK_QUOTE,			40,	
+	SDLK_QUOTE,			40,
 	SDLK_BACKQUOTE,     41,
-	SDLK_LSHIFT,		42,	
+	SDLK_LSHIFT,		42,
 	SDLK_BACKSLASH,		43,
 	SDLK_z,				44,
 	SDLK_x,				45,
@@ -304,13 +304,13 @@ REGION    regions[32] ;
  *  The region 0 is always equal to the whole screen
  *  and cannot be changed
  *
- *  PARAMS : 
+ *  PARAMS :
  *      n			Number of region to set (1 to 31)
  *		x, y		Top-Left coordinates
  *		width		Width in pixels
  *		height		Height in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -330,11 +330,11 @@ void region_define (int region, int x, int y, int width, int height)
  *
  *  Calculates a region as the intersection of another two
  *
- *  PARAMS : 
+ *  PARAMS :
  *      dest		First region, and the one to contain the result
  *		b			Second region
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None. The result will be stored in the first region
  *		used as parameter
  *
@@ -353,10 +353,10 @@ void region_union (REGION * dest, REGION * b)
  *
  *  Returns TRUE if the region contains no pixels
  *
- *  PARAMS : 
+ *  PARAMS :
  *      region		Region to check
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the region is empty, 0 otherwise
  *
  */
@@ -371,11 +371,11 @@ int region_is_empty (REGION * a)
  *
  *  Returns TRUE if two regions overlap
  *
- *  PARAMS : 
+ *  PARAMS :
  *      a			First region to check
  *		b			Second region to check
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if there is at least one pixel in both regions, 0 otherwise
  *
  */
@@ -391,12 +391,12 @@ int region_is_out (REGION * a, REGION * b)
  *  Create a new region object. Only rectangular regions
  *  are supported in this library.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      x, y		Coordinates of the top-left pixel
  *		width		Width of the region in pixels
  *		height		Height of the region in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Returns a pointer to the new object
  *
  */
@@ -417,10 +417,10 @@ REGION * region_new (int x, int y, int width, int height)
  *
  *  Returns one of the 32 default regions visible from the fenix language
  *
- *  PARAMS : 
+ *  PARAMS :
  *      n			Number of the region (0-31)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Returns the region object
  *
  */
@@ -438,10 +438,10 @@ REGION * region_get (int n)
  *
  *  Free the memory allocated by a region
  *
- *  PARAMS : 
+ *  PARAMS :
  *      region		Pointer to the region object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		None
  *
  */
@@ -455,12 +455,12 @@ void region_destroy (REGION * region)
 /* Gestión de eventos (ratón, teclado)                                    */
 /* ---------------------------------------------------------------------- */
 
-void add_key_equiv(int equiv, int keyconst) 
+void add_key_equiv(int equiv, int keyconst)
 {
-	key_equiv * curr = &key_table[keyconst] ;	
-	if (curr->next != NULL) 
+	key_equiv * curr = &key_table[keyconst] ;
+	if (curr->next != NULL)
 	{
-		while (curr->next!=NULL) 
+		while (curr->next!=NULL)
 			curr=curr->next ;
 	}
 	if (curr->sdlk_equiv!=0) {
@@ -472,7 +472,7 @@ void add_key_equiv(int equiv, int keyconst)
 }
 
 /* FREE used key_equivs... note base 127 equivs are static not allocated... */
-void keytab_free() 
+void keytab_free()
 {
 	int i ;
 	key_equiv * aux ;
@@ -520,10 +520,10 @@ void keytab_init()
  *
  *  Returns the current status of a key (pressed or not)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		key				Fenix code of the key (see fxdll.h for #defines)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      A non-zero positive value if the key is pressed, 0 otherwise
  */
 
@@ -536,7 +536,7 @@ int gr_key (int code)
 
 	curr = &key_table[code] ;
 	if (keytab_initialized==0) keytab_init() ;
-	while (curr!=NULL && found==0) 
+	while (curr!=NULL && found==0)
 	{
 		found = keystate[curr->sdlk_equiv] ;
 		curr = curr->next ;
@@ -551,10 +551,10 @@ int gr_key (int code)
  *  and handling debug key presses
  *  and cannot be changed
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -578,15 +578,15 @@ static void do_events ()
 	static int last_mouse_x = -1, last_mouse_y = -1 ;
 
 	if (!keytab_initialized) keytab_init() ;
-	
+
 	/* Actualizar eventos */
-	
+
 	keypress = 0 ;
 	m = SDL_GetModState() ;
 
 	/* El cambio de mouse.x/y afecta directamente al ratón */
 
-	if (last_mouse_x != -1 && 
+	if (last_mouse_x != -1 &&
 		(GLODWORD(MOUSEX) != last_mouse_x ||
 		 GLODWORD(MOUSEY) != last_mouse_y))
 	{
@@ -594,7 +594,7 @@ static void do_events ()
 	}
 
 	/* Procesa los eventos pendientes */
-	/* Reset ascii and scancode if last key was released... */	
+	/* Reset ascii and scancode if last key was released... */
 	/* must check all the linked equivs */
 
 	if (show_console == 0)
@@ -617,7 +617,7 @@ static void do_events ()
 		GLODWORD(ASCII) = 0 ;
 		GLODWORD(SCANCODE) = 0 ;
 	}
-	while (SDL_PollEvent (&e)) 
+	while (SDL_PollEvent (&e))
 	{
 		switch (e.type)
 		{
@@ -626,8 +626,8 @@ static void do_events ()
 				GLODWORD(MOUSEY) = e.motion.y ;
 				break ;
 /*
-			case SDL_JOYAXISMOTION:				
-				if (e.jaxis.which < MAX_JOYSTICKS && 
+			case SDL_JOYAXISMOTION:
+				if (e.jaxis.which < MAX_JOYSTICKS &&
 					e.jaxis.axis == 0)
 				{
 					joy_x[e.jaxis.which] = e.motion.x ;
@@ -646,7 +646,7 @@ static void do_events ()
 			case SDL_JOYBUTTONDOWN:
 				if (e.jbutton.which < MAX_JOYSTICKS)
 				{
-					joy_b[e.jbutton.which] |= 
+					joy_b[e.jbutton.which] |=
 						(1 << e.jbutton.button) ;
 				}
 				break ;
@@ -660,7 +660,7 @@ static void do_events ()
 			case SDL_JOYBUTTONUP:
 				if (e.jbutton.which < MAX_JOYSTICKS)
 				{
-					joy_b[e.jbutton.which] &= 
+					joy_b[e.jbutton.which] &=
 						~(1 << e.jbutton.button) ;
 				}
 				break ;
@@ -669,7 +669,7 @@ static void do_events ()
 
 				/* Teclas del sistema ALT+... (sólo modo debug) */
 
-				if (dcb.NID != 0 && (e.key.keysym.mod & KMOD_LALT))
+				if (dcb.data.NID != 0 && (e.key.keysym.mod & KMOD_LALT))
 				{
 					if (!full_screen && e.key.keysym.sym == SDLK_f)
 					{
@@ -741,7 +741,7 @@ static void do_events ()
 						bitmap_destroy (shot);
 						break ;
 					}
-				}	
+				}
 
 				/* Consola */
 
@@ -757,7 +757,7 @@ static void do_events ()
 						gr_con_scroll (1) ;
 						break ;
 					}
-					if (!(m & KMOD_LALT)) 
+					if (!(m & KMOD_LALT))
 					{
 						gr_con_getkey (e.key.keysym.unicode,
 							e.key.keysym.sym) ;
@@ -768,30 +768,30 @@ static void do_events ()
 				/* Almacena la pulsación de la tecla */
 
 				k = sdl_equiv[e.key.keysym.sym];
-				if (k == 0) 
+				if (k == 0)
 				{
-					gr_con_printf ("Warning: symbol %d not defined", 
+					gr_con_printf ("Warning: symbol %d not defined",
 						e.key.keysym.sym);
 				}
 				m = e.key.keysym.mod ;
 
-                if (!keypress) 
+                if (!keypress)
 				{
 					GLODWORD(SCANCODE) = k ;
-					if (e.key.keysym.unicode) 
+					if (e.key.keysym.unicode)
 					{
 						asc = win_to_dos[e.key.keysym.unicode & 0xFF] ;
-					    
+
 						/* ascii mayusculas */
 					    if (asc >= 0X61 && asc <= 0X7A && (m & KMOD_LSHIFT || m & KMOD_RSHIFT || keystate[SDLK_CAPSLOCK]))
 							asc -= 0x20 ;
-					} 
+					}
 					else asc = 0 ;
-					
+
 					GLODWORD(ASCII) = asc ;
 					keypress = 1 ;
-				} 
-				else 
+				}
+				else
 				{
 					keyring[keyring_tail].scancode = k ;
 					if (e.key.keysym.unicode) {
@@ -811,28 +811,28 @@ static void do_events ()
 			case SDL_KEYUP:
 				/* Do nothing, fenix is key_up unsensitive */
 				break ;
-			
+
 			/* WINDOW MANAGER EVENTS */
 
 			case SDL_QUIT:
-				
+
 				/* UPDATE  exit status... initilized each frame */
-				
+
 				GLODWORD(EXIT_STATUS) = 1 ;
 
-				if (dcb.NID > 0)
+				if (dcb.data.NID > 0)
 					do_exit (-1);
 				break ;
 
 			case SDL_ACTIVEEVENT:
-				
+
 				if (e.active.state & SDL_APPACTIVE)
 					GLODWORD(WINDOW_STATUS) = (e.active.gain)? 1 : 0 ;
-				
+
 				if (e.active.state & SDL_APPINPUTFOCUS)
 					GLODWORD(FOCUS_STATUS) = (e.active.gain)? 1 : 0 ;
 
-				if (e.active.state & SDL_APPMOUSEFOCUS)	
+				if (e.active.state & SDL_APPMOUSEFOCUS)
 					GLODWORD(MOUSE_STATUS) = (e.active.gain)? 1 : 0 ;
 
 				/* ALLOW DLL EXPORT */
@@ -852,7 +852,7 @@ static void do_events ()
 	}
 
 	/* Now actualized every frame... */
-	GLODWORD(SHIFTSTATUS) = 
+	GLODWORD(SHIFTSTATUS) =
 		((m & KMOD_LSHIFT)                    ? 1 : 0) +
 		((m & KMOD_RSHIFT)                    ? 2 : 0) +
 		((m & KMOD_RCTRL) || (m & KMOD_LCTRL) ? 4 : 0) +
@@ -874,11 +874,11 @@ static void do_events ()
  *
  *  Change the game fps and frameskip values
  *
- *  PARAMS : 
+ *  PARAMS :
  *      fps			New number of frames per second
  *		jump		New value of maximum frameskip
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -895,10 +895,10 @@ void gr_set_fps(int fps, int jump)
  *
  *  Update the value of all global timers
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -917,10 +917,10 @@ void gr_advance_timers()
  *  Wait for the next frame start. It also calls
  *  string_coalesce() from some garbage collection
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -939,7 +939,7 @@ void gr_wait_frame()
 	*(float *)&GLODWORD(FRAME_TIME) = (frame_ticks - last_frame_ticks)/1000.0f;
 	last_frame_ticks = frame_ticks ;
 
-	if (!jump) 
+	if (!jump)
 		FPS_count++ ;
 	if (timer_advance > 9)
 		FPS_curr += (int)100.0/(timer_advance/10) ;
@@ -995,10 +995,10 @@ void gr_wait_frame()
  *  Returns a milliseconds integer counter timer. This value
  *  updates only once for frame and is constant.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Integer value in milliseconds
  */
 
@@ -1019,7 +1019,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 
 	map = instance_graph (i) ;
 	if (!map) return ;
-	if (map->frames > 1) 
+	if (map->frames > 1)
 		bitmap_animate(map) ;
 
 	flags = (LOCDWORD(i, FLAGS) ^ LOCDWORD(i, XGRAPH_FLAGS));
@@ -1034,7 +1034,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
-	if (scalex == 100 && scaley == 100) 
+	if (scalex == 100 && scaley == 100)
 		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
 	if (LOCDWORD(i,BLENDOP) != 0)
@@ -1057,7 +1057,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 	} else {
 		gr_blit (0, region, x, y, flags, map) ;
 	}
-	
+
 	if (LOCDWORD(i,BLENDOP) != 0)
 		map->blend_table = blend_table;
 }
@@ -1074,7 +1074,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 
 	map = instance_graph (i) ;
 	if (!map) return ;
-	if (map->frames > 1) 
+	if (map->frames > 1)
 		bitmap_animate(map) ;
 
 	r = LOCDWORD(i,REGIONID);
@@ -1100,7 +1100,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
-	if (scalex == 100 && scaley == 100) 
+	if (scalex == 100 && scaley == 100)
 		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
 	if (LOCDWORD(i,BLENDOP) != 0)
@@ -1112,7 +1112,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 	fclip = regions[r];
 	if (clip) region_union (&fclip, clip);
 
-	if (LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {		
+	if (LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {
 		if (LOCDWORD(i,XGRAPH) && scalex == 100 && scaley == 100) {
 			gr_blit (0, &regions[r], x, y, flags, map) ;
 		} else {
@@ -1135,11 +1135,11 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
  *
  *  Returns information about the mouse
  *
- *  PARAMS : 
+ *  PARAMS :
  *      ptr				Void pointer, used for compatibility with DLL-type objects
  *		clip			Region to fill with bounding box
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the mouse has changed since last call
  */
 
@@ -1149,7 +1149,7 @@ int info_mouse (void * ptr, REGION * clip)
 
 	map = bitmap_get (GLODWORD(MOUSEFILE), GLODWORD(MOUSEGRAPH)) ;
 
-	if (!map) 
+	if (!map)
 	{
 		clip->x = clip->x2 = -1;
 		clip->y = clip->y2 = -1;
@@ -1158,7 +1158,7 @@ int info_mouse (void * ptr, REGION * clip)
 
 	gr_get_bbox (&last_mouse_bbox, 0, GLODWORD(MOUSEX),
 				 GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
-				 GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE), 
+				 GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
 				 GLODWORD(MOUSESIZE), map) ;
 	*clip = last_mouse_bbox;
 	return 1;
@@ -1169,11 +1169,11 @@ int info_mouse (void * ptr, REGION * clip)
  *
  *  Draws the mouse graphic at screen
  *
- *  PARAMS : 
+ *  PARAMS :
  *      ptr				Void pointer, used for compatibility with DLL-type objects
  *		clip			Clipping region
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1186,7 +1186,7 @@ void draw_mouse (void * ptr, REGION * clip)
 	map = bitmap_get (GLODWORD(MOUSEFILE), GLODWORD(MOUSEGRAPH)) ;
 
 	if (!map) return ;
-	if (map->frames > 1) 
+	if (map->frames > 1)
 		bitmap_animate(map) ;
 
 	r = GLODWORD(MOUSEREGION) ;
@@ -1198,7 +1198,7 @@ void draw_mouse (void * ptr, REGION * clip)
 	if (GLODWORD(MOUSEANGLE) || GLODWORD(MOUSESIZE) != 100)
 		gr_rotated_blit (0, &region, GLODWORD(MOUSEX),
 				 GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
-				 GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE), 
+				 GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
 				 GLODWORD(MOUSESIZE), map) ;
 	else
 		gr_blit (0, &region, GLODWORD(MOUSEX),
@@ -1216,14 +1216,14 @@ void draw_mouse (void * ptr, REGION * clip)
  *  a draw-type hook or an object. Any access to the screen
  *  surface outside those are invalid.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		z				Z value of the object to be drawn
  *		info			Pointer to the object information function
  *						(fills bounding box, returns 1 if changed since last frame)
  *		draw			Pointer to the object drawing function
  *		what			User-defined parameter that will be passed to "draw"
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      An integer ID that uniquely identifies the object, or -1
  *      if not enough memory
  */
@@ -1260,11 +1260,11 @@ int gr_new_object (int z, int (*info)(void *, REGION *), void (*draw)(void *, RE
  *
  *  Toggle the visibility of an object created by gr_new_object.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id				ID returned by gr_new_object
  *		hidden			1 to hide the object, 0 to show it again
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1291,10 +1291,10 @@ void gr_hide_object (int id, int hidden)
  *
  *  Unregister and remove a given object created by gr_new_object from memory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id				ID returned by gr_new_object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1380,8 +1380,8 @@ int info_fli (void * ptr, REGION * clip)
 void draw_fli (void * ptr, REGION * clip)
 {
 	if ( (current_fli = flic_do_frame (current_fli)) )
-	gr_blit (0, clip, current_fli_x + current_fli->bitmap->width/2, 
-		       current_fli_y + current_fli->bitmap->height/2, 
+	gr_blit (0, clip, current_fli_x + current_fli->bitmap->width/2,
+		       current_fli_y + current_fli->bitmap->height/2,
 		       0, current_fli->bitmap) ;
 }
 
@@ -1425,7 +1425,7 @@ void gr_mark_rect (int x, int y, int width, int height)
  *  PARAMS :
  *		r					Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1456,7 +1456,7 @@ void gr_mark_instance (INSTANCE * r)
  *  PARAMS :
  *		onlychanged			If 1, mark as dirty only changed or moved visible instances
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1499,7 +1499,7 @@ void gr_mark_instances (int onlychanged)
 
 				/* Update and mark the new position */
 				instance_posupdate(r);
-				instance_update_bbox (r);	
+				instance_update_bbox (r);
 
 				for (x = LOCDWORD(r, BOX_X0)/w*w ; x <= LOCDWORD(r, BOX_X1) ; x += w)
 				{
@@ -1523,7 +1523,7 @@ void gr_mark_instances (int onlychanged)
 				}
 
 				/* Update the bounding box */
-				instance_update_bbox (r);			
+				instance_update_bbox (r);
 			}
 		}
 		else
@@ -1557,7 +1557,7 @@ void gr_mark_instances (int onlychanged)
 		}
 	}
 
-	/* Mark the mouse 
+	/* Mark the mouse
 	if (GLODWORD(MOUSEGRAPH))
 		map = bitmap_get (GLODWORD(MOUSEFILE), GLODWORD(MOUSEGRAPH)) ;
 
@@ -1577,7 +1577,7 @@ void gr_mark_instances (int onlychanged)
 
 		gr_get_bbox (&mouser, &regions[r], GLODWORD(MOUSEX),
 			GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
-			GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE), 
+			GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
 			GLODWORD(MOUSESIZE), map) ;
 	}
 	*/
@@ -1592,7 +1592,7 @@ void gr_mark_instances (int onlychanged)
  *		zonearray		Pointer to a 128-bits array with dirty screen zones = 1
  *		rects			Pointer to a 128 REGION array
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of rects filled
  */
 
@@ -1644,19 +1644,19 @@ int gr_mark_rects (REGION * rects)
  *
  *  Draw the current screen, using the given restore_type / dump_type parameters
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination graphic (MUST have a correct size)
  *
- *		restore_type	
+ *		restore_type
  *			-1			No background restore
  *			 0			Partial (old process bounding box) background restore
  *			 1			Full background restore
  *
- *		dump_type		
+ *		dump_type
  *		     0			Partial (new process bounding box) drawing
  *			 1			Full drawing
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -1837,7 +1837,7 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
 			gr_blit (scrbitmap, NULL, 0, 0, 128, background_8bits);
 		else
 			gr_blit (scrbitmap, NULL, 0, 0, 128, background);
-		
+
 		if (restore_type != 1)
 		{
 			for (a = 0 ; a < object_count ; a++)
@@ -1927,7 +1927,7 @@ void gr_draw_frame ()
 		current_jump++ ;
 		return ;
 	}
-	
+
 	/* Actualiza la paleta */
 
 	if (palette_changed)
@@ -1943,14 +1943,14 @@ void gr_draw_frame ()
 
 	/* Fading */
 
-	if (fade_on != 0) 
+	if (fade_on != 0)
 	{
 		gr_fade_step() ;
 		background_dirty = 1;
 	}
 
 	/* Visualiza la consola */
-	
+
 	gr_con_show(show_console) ;
 	gr_con_draw() ;
 
@@ -1980,7 +1980,7 @@ int gr_lock_screen()
 	{
 		if (!scrbitmap)
 		{
-			scrbitmap = bitmap_new (0, screen->w, screen->h, 
+			scrbitmap = bitmap_new (0, screen->w, screen->h,
 					enable_16bits ? 16:8, 1) ;
 			bitmap_add_cpoint (scrbitmap, 0, 0) ;
 			free (scrbitmap->data) ;
@@ -2007,13 +2007,13 @@ int gr_lock_screen()
 	{
 		scrbitmap_is_fake = 0 ;
 
-		if (!scrbitmap) 
+		if (!scrbitmap)
 		{
 			if (enable_2xscale)
-				scrbitmap = bitmap_new (0, screen->w/2, screen->h/2, 
+				scrbitmap = bitmap_new (0, screen->w/2, screen->h/2,
 					enable_16bits ? 16:8, 1) ;
 			else
-				scrbitmap = bitmap_new (0, screen->w, screen->h, 
+				scrbitmap = bitmap_new (0, screen->w, screen->h,
 					enable_16bits ? 16:8, 1) ;
 			bitmap_add_cpoint (scrbitmap, 0, 0) ;
 		}
@@ -2038,8 +2038,8 @@ void gr_unlock_screen()
 			Uint16 * extra;
 			int length = scrbitmap->width * scrbitmap->height, n;
 
-			if (scrbitmap_extra == NULL 
-				|| scrbitmap_extra->width != scrbitmap->width 
+			if (scrbitmap_extra == NULL
+				|| scrbitmap_extra->width != scrbitmap->width
 				|| scrbitmap_extra->height != scrbitmap->height)
 			{
 				if (scrbitmap_extra)
@@ -2122,11 +2122,11 @@ void gr_unlock_screen()
 
 					for (n = 0 ; n < screen->w-1 ; n++)
 					{
-						*ptr = colorghost[orig[0]] 
+						*ptr = colorghost[orig[0]]
 						     + colorghost[orig[1]] ;
 
 						ptr++, orig++ ;
-					} 
+					}
 					*ptr++ = *orig++ ;
 				}
 			}
@@ -2190,7 +2190,7 @@ void gr_init(int width, int height)
 	{
 		if (scrbitmap_is_fake)
 			free (scrbitmap) ;
-		else 
+		else
 			bitmap_destroy (scrbitmap) ;
 
 		scrbitmap = 0 ;
@@ -2199,8 +2199,8 @@ void gr_init(int width, int height)
 	// Aqui las llamadas a SDL_WM funcs...
 	SDL_WM_SetCaption(apptitle,"") ;
 	// Icono...
-	// Necesitamos crar una surface a partir de un MAP generico de 16x16...	
-	if (icono) {				
+	// Necesitamos crar una surface a partir de un MAP generico de 16x16...
+	if (icono) {
 		if (icono->depth == 8) {
 			ico = SDL_CreateRGBSurfaceFrom(icono->data,32,32,8,32,0x00,0x00,0x00,0x00) ;
 			SDL_SetPalette(ico, SDL_LOGPAL , palette, 0, 256);
@@ -2209,15 +2209,15 @@ void gr_init(int width, int height)
 		}
 		SDL_SetColorKey(ico, SDL_SRCCOLORKEY, SDL_MapRGB(ico->format,0,0,0)) ;
 		SDL_WM_SetIcon(ico, NULL);
-		SDL_FreeSurface(ico) ;		
-	}	
+		SDL_FreeSurface(ico) ;
+	}
 
 	if (width <= 400 && enable_2xscale)
 	{
 		width *= 2;
 		height *= 2;
 	}
-	else 
+	else
 	{
 		enable_2xscale = 0 ;
 	}
@@ -2236,7 +2236,7 @@ void gr_init(int width, int height)
 	if (frameless)
 		sdl_flags |= SDL_NOFRAME;
 
-	screen = SDL_SetVideoMode (width, height, 
+	screen = SDL_SetVideoMode (width, height,
 		  ((enable_16bits || enable_2xscale) ? 16:8), sdl_flags);
 
 	if (grab_input)
@@ -2267,9 +2267,9 @@ void gr_init(int width, int height)
 		}
 		for (n = 0 ; n < 65536 ; n++)
 		{
-			colorghost[n] = 
-			     (((n & screen->format->Rmask) >> 1) & screen->format->Rmask) 
-			   + (((n & screen->format->Gmask) >> 1) & screen->format->Gmask) 
+			colorghost[n] =
+			     (((n & screen->format->Rmask) >> 1) & screen->format->Rmask)
+			   + (((n & screen->format->Gmask) >> 1) & screen->format->Gmask)
 			   + (((n & screen->format->Bmask) >> 1) & screen->format->Bmask) ;
 		}
 
@@ -2279,22 +2279,22 @@ void gr_init(int width, int height)
 			bitmap_16bits_conversion();
 		}
 	}
-	
-	if (!scr_initialized) 
+
+	if (!scr_initialized)
 		scr_initialized = 1 ;
 
 	if (report_graphics)
-		gr_con_printf ("[GRAPH] Graphic mode started - %dx%d - %s\n", 
+		gr_con_printf ("[GRAPH] Graphic mode started - %dx%d - %s\n",
 			width, height, enable_16bits ? "16 bits":"8 bits") ;
 
 	if (enable_16bits)
 	{
 		Uint32 m, Rbits = 0, Gbits = 0, Bbits = 0 ;
-		
+
 		for (m = screen->format->Rmask; m; m >>= 1) Rbits += (m&1) ;
 		for (m = screen->format->Gmask; m; m >>= 1) Gbits += (m&1) ;
 		for (m = screen->format->Bmask; m; m >>= 1) Bbits += (m&1) ;
-		
+
 		if (report_graphics)
 			gr_con_printf ("[GRAPH] RGB %d%d%d: "
 			"Masks R=0x%04X G=0x%04X B=0x%04X\n",
@@ -2347,8 +2347,8 @@ void gr_init(int width, int height)
 
 	if (!palette_loaded)
 	{
-		for (n = 0 ; n < 256 ; n++) 
-			gr_set_rgb (n, default_palette[n*3]/4, default_palette[n*3+1]/4, 
+		for (n = 0 ; n < 256 ; n++)
+			gr_set_rgb (n, default_palette[n*3]/4, default_palette[n*3+1]/4,
 					default_palette[n*3+2]/4) ;
 	}
 
@@ -2358,7 +2358,7 @@ void gr_init(int width, int height)
 
 	scr_initialized = 2 ;
 
-	memset (zonearray, 255, 128/8);	
+	memset (zonearray, 255, 128/8);
 }
 
 #ifdef WIN32
@@ -2374,7 +2374,7 @@ void gr_init(int width, int height)
  *  PARAMS : (VARARGS)
  *		fmt		printf like base string to show
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      No value
  */
 
@@ -2386,7 +2386,7 @@ void gr_error (const char *fmt, ...)
 	va_start(ap, fmt);
 	vsprintf(text, fmt, ap);
 	va_end(ap);
-	
+
 #ifdef WIN32
 	MessageBox (0, text, "FXI", MB_OK | MB_ICONERROR);
 #elif defined(TARGET_BEOS)

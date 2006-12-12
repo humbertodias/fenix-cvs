@@ -28,7 +28,7 @@
  * FILE        : i_func.c
  * DESCRIPTION : Implements FENIX language function handlers
  *
- * HISTORY:  0.83 - Added FILE_EXISTS 
+ * HISTORY:  0.83 - Added FILE_EXISTS
  *			 0.83 - Added DIRECTORY functions
  *			 0.83 - Added SAVE_PNG, new string functions
  *           0.82 - Added some new functions
@@ -418,7 +418,7 @@ static int fxi_let_me_alone (INSTANCE * my, int * params)
 
 	while (i)
 	{
-		if (i != my) 
+		if (i != my)
 			LOCDWORD(i, STATUS) = STATUS_KILLED ;
 		i = i->next ;
 	}
@@ -564,7 +564,7 @@ static int fxi_get_point (INSTANCE * my, int * params)
 		return 1 ;
 	}
 
-	if ((Uint32)params[2] >= bmp->ncpoints || params[2] < 0) 
+	if ((Uint32)params[2] >= bmp->ncpoints || params[2] < 0)
 		return 0 ;
 	if (bmp->cpoints[params[2]].x == CPOINT_UNDEFINED && bmp->cpoints[params[2]].y == CPOINT_UNDEFINED)
 		return 0;
@@ -595,7 +595,7 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
 			b->cpoints[0].y = b->height/2;
 		}
 	}
-	else if ((Uint32)params[0] >= b->ncpoints || params[0] < 0) 
+	else if ((Uint32)params[0] >= b->ncpoints || params[0] < 0)
 		return 0 ;
 	if (b->cpoints[params[0]].x == CPOINT_UNDEFINED && b->cpoints[params[0]].y == CPOINT_UNDEFINED)
 		return 0;
@@ -635,11 +635,11 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
 			px = (int)(px * (LOCDWORD(my,GRAPHSIZE) / 100.0F)) ;
 			py = (int)(py * (LOCDWORD(my,GRAPHSIZE) / 100.0F)) ;
 		}
-	} 
-	else 
+	}
+	else
 	{
 		// Adding size_x/size_y control
-		if (LOCDWORD(my,GRAPHSIZEX) > 0)	
+		if (LOCDWORD(my,GRAPHSIZEX) > 0)
 			px = (int)(px * (LOCDWORD(my,GRAPHSIZEX) / 100.0F)) ;
 		if (LOCDWORD(my,GRAPHSIZEY) > 0)
 			py = (int)(py * (LOCDWORD(my,GRAPHSIZEY) / 100.0F)) ;
@@ -685,7 +685,7 @@ static void draw_at (GRAPH * dest, int x, int y, REGION * r, INSTANCE * i)
 
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
-	if (scalex == 100 && scaley == 100) 
+	if (scalex == 100 && scaley == 100)
 		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
 	map = instance_graph (i) ;
@@ -729,13 +729,13 @@ static int get_bbox (REGION * bbox, INSTANCE * proc)
 
 	scalex = LOCDWORD(proc,GRAPHSIZEX);
 	scaley = LOCDWORD(proc,GRAPHSIZEY);
-	if (scalex == 100 && scaley == 100) 
+	if (scalex == 100 && scaley == 100)
 		scalex = scaley = LOCDWORD(proc,GRAPHSIZE);
 
 	get_pos (proc, &x, &y) ;
 
-	gr_get_bbox (bbox, 0, x, y, LOCDWORD(proc,FLAGS), 
-		LOCDWORD(proc,ANGLE), scalex, scaley, b) ;
+	gr_get_bbox (bbox, 0, x, y, LOCDWORD(proc,FLAGS), LOCDWORD(proc,ANGLE), scalex, scaley, b) ;
+
 	return 1 ;
 }
 
@@ -755,7 +755,7 @@ static int check_collision_with_mouse (INSTANCE * proc1)
 
 	if (LOCDWORD(proc1,CTYPE) == 0)
 	{
-		if (!get_bbox (&bbox1, proc1)) 
+		if (!get_bbox (&bbox1, proc1))
 			return 0 ;
 
 		if (bbox1.x > mx || bbox1.x2 < mx ||
@@ -765,9 +765,9 @@ static int check_collision_with_mouse (INSTANCE * proc1)
 
 	/* Creates a temporary bitmap (only once) */
 
-	if (!bmp) 
+	if (!bmp)
 		bmp = bitmap_new (0, 2, 2, enable_16bits ? 16:8, 1) ;
-	if (!bmp) 
+	if (!bmp)
 		return 0 ;
 	memset (bmp->data, 0, 2) ;
 
@@ -789,7 +789,7 @@ static int check_collision_with_mouse (INSTANCE * proc1)
 			if (scrolls[i].active && (cflags & (1 << i)))
 			{
 				REGION * r = scrolls[i].region;
-				
+
 				if (r->x > mx || r->x2 < mx || r->y > my || r->y2 < my)
 					continue;
 				draw_at (bmp, x+r->x-mx-scrolls[i].posx0, y+r->y-my-scrolls[i].posy0, &bbox1, proc1);
@@ -817,6 +817,8 @@ static int check_collision (INSTANCE * proc1, INSTANCE * proc2)
 	region_union (&bbox1, &bbox2) ;
 	if (region_is_empty (&bbox1)) return 0 ;
 
+    // Solo si las regiones de ambos bbox se superponen
+
 	w = bbox1.x2 - bbox1.x + 1 ;
 	h = bbox1.y2 - bbox1.y + 1 ;
 	bbox2.x = bbox2.y = 0 ;
@@ -825,14 +827,24 @@ static int check_collision (INSTANCE * proc1, INSTANCE * proc2)
 
 	depth = (enable_16bits ? 16:8) ;
 	bmp = bitmap_new (0, w, h, depth, 1) ;
+    // Splinter (jj_arg@yahoo.com) 06/11/07 08:48pm
+	if (!bmp) {
+	    return 0;
+	}
 	bmp2 = bitmap_new (0, w, h, depth, 1) ;
-	if (!bmp || !bmp2) return 0 ;
+	// Splinter (jj_arg@yahoo.com) 06/11/07 08:48pm
+	if (!bmp2) {
+	    bitmap_destroy (bmp) ;
+	    return 0;
+	}
 	memset (bmp->data, 0, w*h*(depth == 16?2:1)) ;
 	memset (bmp2->data, 0, w*h*(depth == 16?2:1)) ;
+
 	get_pos (proc1, &x, &y) ;
 	x -= bbox1.x ;
 	y -= bbox1.y ;
 	draw_at (bmp,  x, y, &bbox2, proc1) ;
+
 	get_pos (proc2, &x, &y) ;
 	x -= bbox1.x ;
 	y -= bbox1.y ;
@@ -892,7 +904,7 @@ static int fxi_collision (INSTANCE * my, int * params)
 		return check_collision_with_mouse(my) ? 1:0 ;
 
 	/* ADDED IN 0.74 - Checks only for a single instance */
-	/*DEBUG*/	
+	/*DEBUG*/
 
 	if (params[0] >= FIRST_INSTANCE_ID && ptr)
 		return check_collision(my,ptr) ;
@@ -998,10 +1010,10 @@ fxi_set_mode_2 (INSTANCE * my, int * params)
 static int
 fxi_set_mode_3 (INSTANCE * my, int * params)
 {
-	
+
 	if (params[0]>1600 || params[1]>1400)
 		gr_error ("Modo gráfico no soportado");
-	
+
 	GLODWORD(GRAPH_MODE) = ((GLODWORD(GRAPH_MODE) & 0xFF) | params[2]);
 	gr_init(params[0], params[1]) ;
 	return 1 ;
@@ -1010,10 +1022,10 @@ fxi_set_mode_3 (INSTANCE * my, int * params)
 static int
 fxi_set_mode_4 (INSTANCE * my, int * params)
 {
-	
+
 	if (params[0]>1600 || params[1]>1400)
 		gr_error ("Modo gráfico no soportado");
-	
+
 	GLODWORD(GRAPH_MODE) = (params[2] | params[3]);
 	gr_init(params[0], params[1]) ;
 	return 1 ;
@@ -1030,7 +1042,7 @@ static int
 fxi_load_png (INSTANCE * my, int * params)
 {
 	int r;
-	
+
 	r = gr_load_png (string_get(params[0])) ;
 	string_discard(params[0]) ;
 	return r ;
@@ -1040,7 +1052,7 @@ static int
 fxi_load_pcx (INSTANCE * my, int * params)
 {
 	int r;
-	
+
 	if (!scr_initialized) gr_init (320, 200) ;
 	r = gr_load_pcx (string_get(params[0])) ;
 	string_discard(params[0]) ;
@@ -1051,7 +1063,7 @@ static int
 fxi_save_png (INSTANCE * my, int * params)
 {
 	int r;
-	
+
 	r = gr_save_png (bitmap_get(params[0],params[1]),string_get(params[2])) ;
 	string_discard(params[2]) ;
 	return r ;
@@ -1061,7 +1073,7 @@ static int
 fxi_load_map (INSTANCE * my, int * params)
 {
 	int r;
-	
+
 	r = gr_load_map (string_get(params[0])) ;
 	string_discard(params[0]) ;
 	return r ;
@@ -1070,7 +1082,7 @@ fxi_load_map (INSTANCE * my, int * params)
 static int fxi_load_fpg (INSTANCE * my, int * params)
 {
 	int r;
-	
+
 	r = gr_load_fpg (string_get(params[0])) ;
 	string_discard(params[0]) ;
 	return r ;
@@ -1177,14 +1189,14 @@ static int fxi_convert_palette (INSTANCE * my, int * params)
 	int * newpal = (int *) params[2];
 	Uint32 x, y ;
 	Uint8 * orig, * ptr ;
-	
+
 	if (!map) return -1 ;
 	if (map->depth != 8)
 	{
 		gr_error ("Intento de usar convert_palette con un gráfico de 16 bits") ;
 		return 0;
 	}
-	
+
 	orig = (Uint8 *)map->data_start ;
 	for (y = 0 ; y < map->height * map->frames; y++)
 	{
@@ -1324,10 +1336,10 @@ static int fxi_blendop_swap (INSTANCE * my, int * params)
 
 static int fxi_blendop_tint (INSTANCE * my, int * params)
 {
-    blend_tint ((Sint16 *)params[0], 
-		       *(float *)(&params[1]), 
-				(Uint8) params[2], 
-				(Uint8) params[3], 
+    blend_tint ((Sint16 *)params[0],
+		       *(float *)(&params[1]),
+				(Uint8) params[2],
+				(Uint8) params[3],
 				(Uint8) params[4]) ;
 	return 1 ;
 }
@@ -1401,7 +1413,7 @@ static int fxi_drawing_alpha (INSTANCE * my, int * params)
 
 static int fxi_box (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1421,7 +1433,7 @@ static int fxi_box (INSTANCE * my, int * params)
 
 static int fxi_rect (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1441,7 +1453,7 @@ static int fxi_rect (INSTANCE * my, int * params)
 
 static int fxi_line (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1461,7 +1473,7 @@ static int fxi_line (INSTANCE * my, int * params)
 
 static int fxi_circle (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1480,7 +1492,7 @@ static int fxi_circle (INSTANCE * my, int * params)
 
 static int fxi_fcircle (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1499,7 +1511,7 @@ static int fxi_fcircle (INSTANCE * my, int * params)
 
 static int fxi_bezier (INSTANCE * my, int * params)
 {
-	if (!drawing_graph) 
+	if (!drawing_graph)
 	{
 		DRAWING_OBJECT dr;
 
@@ -1725,7 +1737,7 @@ static int fxi_map_buffer (INSTANCE * my, int * params)
 				background = bitmap_new (0, scr_width, scr_height, enable_16bits ? 16:8, 1) ;
 				assert (background) ;
 				gr_clear (background) ;
-				bitmap_add_cpoint (background, 0, 0) ;			
+				bitmap_add_cpoint (background, 0, 0) ;
 			}
 			map = background ;
 		}
@@ -1755,7 +1767,7 @@ static int fxi_get_screen (INSTANCE * my, int * params)
 	GRAPH * map ;
 	if (!scr_initialized) gr_init (320, 200) ;
 	map = bitmap_new_syslib (scr_width, scr_height, enable_16bits ? 16:8, 1) ;
-	if (map) 
+	if (map)
 	{
 		gr_draw_screen (map, 1, 1);
 		if (map->modified > 0)
@@ -1784,7 +1796,7 @@ static int fxi_map_put (INSTANCE * my, int * params)
 {
 	GRAPH * dest = bitmap_get (params[0], params[1]) ;
 	GRAPH * orig = bitmap_get (params[0], params[2]) ;
-	
+
 	if (!dest) gr_error ("map_put: mapa de destino no válido") ;
 	if (!orig) gr_error ("map_put: mapa de origen no válido") ;
 
@@ -1841,7 +1853,7 @@ static int fxi_map_set_name (INSTANCE * my, int * params)
 {
 	GRAPH * map = bitmap_get (params[0], params[1]);
 	const char * ptr = string_get (params[2]) ;
-	if (map) 
+	if (map)
 	{
 		strncpy (map->name, ptr, sizeof(map->name));
 		map->name[sizeof(map->name)-1] = 0;
@@ -1877,11 +1889,11 @@ static int fxi_map_block_copy (INSTANCE * my, int * params)
     REGION clip ;
     int centerx, centery, flag ;
     Uint32 x, y, w, h, dx, dy ;
-   
+
     if (!dest)
         gr_error ("Mapa %d no disponible en el fichero %d",
         params[1], params[0]) ;
-   
+
     if (!orig)
     {
         if (!params[4])
@@ -1894,7 +1906,7 @@ static int fxi_map_block_copy (INSTANCE * my, int * params)
             gr_error ("Mapa %d no disponible en el fichero %d",
             params[4], params[0]) ;
     }
-   
+
     x  = params[5] ;
     y  = params[6] ;
     w  = params[7] ;
@@ -2072,7 +2084,7 @@ static int fxi_get_glyph (INSTANCE * my, int * params)
 	if (font->charset == CHARSET_CP850)
 		c = win_to_dos[c];
 
-	if (!scr_initialized) 
+	if (!scr_initialized)
 		gr_init (320, 200) ;
 	if (!font)
 		return 0;
@@ -2642,16 +2654,16 @@ static int fxi_set_song_volume (INSTANCE * my, int * params)
  *      number of loops (-1 infinite loops)
  *      ms  microsends of fadding
  *
- *  RETURN VALUE: 
- *      
+ *  RETURN VALUE:
+ *
  *	-1 if there is any error
- *  
+ *
  */
 
 
 
 static int fxi_fade_music_in (INSTANCE * my, int * params)
-{		
+{
 	return (fade_music_in(params[0],params[1],params[2]));
 }
 
@@ -2659,20 +2671,20 @@ static int fxi_fade_music_in (INSTANCE * my, int * params)
 /*
  *  FUNCTION : fxi_fade_music_off
  *
- *  Stop the play of a mod 
+ *  Stop the play of a mod
  *
  *  PARAMS:
- *      
+ *
  *  ms  microsends of fadding
- *      
- *  RETURN VALUE: 
- *      
+ *
+ *  RETURN VALUE:
+ *
  *	-1 if there is any error
- *  
+ *
  */
 
 static int fxi_fade_music_off (INSTANCE * my, int * params)
-{		
+{
 	return (fade_music_off(params[0]));
 }
 
@@ -2890,17 +2902,17 @@ static int fxi_set_wav_volume(INSTANCE * my, int * params) {
 /*
  *  FUNCTION : fxi_set_panning
  *
- *  Set the panning for a wav channel 
+ *  Set the panning for a wav channel
  *
  *  PARAMS:
  *
  *  channel
  *  left volume (0-255)
  *  right volume (0-255)
- *  
  *
- *	
- * 
+ *
+ *
+ *
  */
 
 
@@ -2911,17 +2923,17 @@ static int fxi_set_panning(INSTANCE * my, int * params) {
 /*
  *  FUNCTION : fxi_set_position
  *
- *  Set the position of a channel. (angle) is an integer from 0 to 360 
+ *  Set the position of a channel. (angle) is an integer from 0 to 360
  *
  *  PARAMS:
  *
  *  channel
  *  angle (0-360)
  *  distance (0-255)
- *  
  *
- *	
- * 
+ *
+ *
+ *
  */
 
 
@@ -2939,12 +2951,12 @@ static int fxi_set_position(INSTANCE * my, int * params) {
  *  PARAMS:
  *
  *  channel
- *  
- *  distance (0-255)
- *  
  *
- *	
- * 
+ *  distance (0-255)
+ *
+ *
+ *
+ *
  */
 
 
@@ -2956,18 +2968,18 @@ static int fxi_set_distance(INSTANCE * my, int * params) {
 /*
  *  FUNCTION : fxi_reverse_stereo
  *
- *  Causes a channel to reverse its stereo. 
- *  
+ *  Causes a channel to reverse its stereo.
+ *
  *
  *  PARAMS:
  *
  *  channel
- *  
- *  flip 0 normal != reverse
- *  
  *
- *	
- * 
+ *  flip 0 normal != reverse
+ *
+ *
+ *
+ *
  */
 
 
@@ -3026,7 +3038,7 @@ int    current_fli_y = 0 ;
  *
  *		file : filename/path for the FLI/FLC file
  *		x,y	 : screen position
- *  
+ *
  */
 
 static int fxi_start_fli (INSTANCE * my, int * params)
@@ -3053,7 +3065,7 @@ static int fxi_start_fli (INSTANCE * my, int * params)
  *  PARAMS:
  *
  *		No params
- *  
+ *
  */
 
 static int fxi_reset_fli (INSTANCE * my, int * params)
@@ -3070,7 +3082,7 @@ static int fxi_reset_fli (INSTANCE * my, int * params)
  *  PARAMS:
  *
  *		No params
- *  
+ *
  */
 
 static int fxi_end_fli (INSTANCE * my, int * params)
@@ -3096,15 +3108,15 @@ static int fxi_end_fli (INSTANCE * my, int * params)
  *  PARAMS:
  *
  *		No params
- *  
+ *
  */
 
 static int fxi_frame_fli (INSTANCE * my, int * params)
 {
-	if (current_fli) 
+	if (current_fli)
 		return current_fli->finished ? 0 : current_fli->current_frame ;
 	return 0 ;
-	  
+
 }
 
 /* STRINGS */
@@ -3159,13 +3171,13 @@ static int fxi_strcasecmp (INSTANCE * my, int * params)
 
 /** SUBSTR (STRING SOURCE, INT FIRST_CHARACTER, INT COUNT)
  *  Returns part of a given string, starting at the given character position
- *  and returning a string limited to COUNT characters 
+ *  and returning a string limited to COUNT characters
  */
 
 static int fxi_substr (INSTANCE * my, int * params)
 {
 	int r = string_substr(params[0],params[1],
-		params[2] > 0 ? params[1]+params[2]-1 : 
+		params[2] > 0 ? params[1]+params[2]-1 :
 	    params[2] < 0 ? params[2]:-1) ;
 	string_discard (params[0]) ;
 	string_use     (r) ;
@@ -3384,7 +3396,7 @@ int kernel_version_type(void)
 
 	bzero((int*)kernel_v, sizeof(int)*3);
 
-	for(i=0, t=0; i<=2; i++) 
+	for(i=0, t=0; i<=2; i++)
 	{
 		if(sysinf.release[t])
 		{
@@ -3447,10 +3459,10 @@ static int fxi_memory_free (INSTANCE * my, int * params)
 #elif defined(TARGET_BeOS)
 	float result;
 	system_info info;
-	
+
 	get_system_info(&info);
 	result = B_PAGE_SIZE * (info.max_pages-info.used_pages);
-	
+
 	return *(int*)&result;
 #endif
 }
@@ -3488,7 +3500,7 @@ static int fxi_memory_total (INSTANCE * my, int * params)
 #elif defined(TARGET_BeOS)
 	float memory;
 	system_info info;
-	
+
 	get_system_info(&info);
 	memory = B_PAGE_SIZE * (info.max_pages);
 	return *(int*)&memory;
@@ -3711,7 +3723,7 @@ static int fxi_minimize (INSTANCE * my, int * params) {
 	GLODWORD(MOUSEWHEELDOWN)= 0 ;
 
 	return SDL_WM_IconifyWindow();
-	
+
 }
 
 
@@ -3729,8 +3741,8 @@ static int fxi_move_window(INSTANCE * my, int * params) {
 	/*
 	typedef struct {
 		SDL_version version;
-		HWND window;			
-		HGLRC hglrc;			
+		HWND window;
+		HGLRC hglrc;
 	} SDL_SysWMinfo;
 	*/
 
@@ -3738,7 +3750,7 @@ static int fxi_move_window(INSTANCE * my, int * params) {
 
 	/* Set the new window position */
 
-	res = SetWindowPos( 
+	res = SetWindowPos(
 		wminfo.window,     // handle to window
 		HWND_NOTOPMOST ,	// Possibly will have no effect... it stays below top-most
 		params[0],			// horizontal position
@@ -3747,31 +3759,31 @@ static int fxi_move_window(INSTANCE * my, int * params) {
 		0,					// keep the old window height
 		SWP_SHOWWINDOW | SWP_NOSIZE	// Make it visible and retain size
 		) ;
-	
+
 #endif
-	
+
 #ifdef Target_Linux
 
 	if (full_screen) return 0 ;
-	
+
 	/*
 	typedef struct {
 	SDL_version version;
 	SDL_SYSWM_TYPE subsystem;
 	union {
 	    struct {
-	    	Display *display;	
-	    	Window window;		
+	    	Display *display;
+	    	Window window;
 			void (*lock_func)(void);
 			void (*unlock_func)(void);
-	    	Window fswindow;	
-	    	Window wmwindow;	
+	    	Window fswindow;
+	    	Window wmwindow;
 			} x11;
 		} info;
 	} SDL_SysWMinfo;
 	*/
 
-	res = XMoveWindow(wminfo.display, wminfo.window, params[0], params[1]); 
+	res = XMoveWindow(wminfo.display, wminfo.window, params[0], params[1]);
 
 #endif
 
@@ -4156,7 +4168,7 @@ static int fxi_regex_replace (INSTANCE * my, int * params)
 	char * replacement;
 	unsigned replacement_len;
 	int fixed_replacement = strchr(rep, '\\') ? 0:1;
-	
+
 	struct re_pattern_buffer pb;
 	struct re_registers re;
 	int start[16];
@@ -4199,10 +4211,10 @@ static int fxi_regex_replace (INSTANCE * my, int * params)
 	if (re_compile_pattern (reg, reg_len, &pb) == 0)
 	{
 		startpos = 0;
-		
+
 		while (startpos < str_len)
 		{
-			nextpos = re_search (&pb, str, str_len, startpos, 
+			nextpos = re_search (&pb, str, str_len, startpos,
 				str_len - startpos, &re);
 			if ((int)nextpos < 0) break;
 
@@ -4227,7 +4239,7 @@ static int fxi_regex_replace (INSTANCE * my, int * params)
 				int total_length = rep_len;
 				const char * bptr;
 				char *  ptr;
-				
+
 				/* Count the size */
 
 				ptr = strchr(rep, '\\');
@@ -4249,7 +4261,7 @@ static int fxi_regex_replace (INSTANCE * my, int * params)
 					if (ptr[1] >= '0' && ptr[1] <= '9')
 					{
 						strncpy (replacement+strlen(replacement), bptr, ptr-bptr);
-						strncpy (replacement+strlen(replacement), 
+						strncpy (replacement+strlen(replacement),
 							str + re.start[ptr[1]-'0'], re.end[ptr[1]-'0'] - re.start[ptr[1]-'0']);
 						bptr = ptr+2;
 					}
@@ -4285,7 +4297,7 @@ static int fxi_regex_replace (INSTANCE * my, int * params)
 			if (startpos == nextpos) startpos++;
 		}
 	}
-	
+
 	/* Copy remaining characters */
 
 	nextpos = str_len;
@@ -4412,7 +4424,7 @@ int fxi_join (INSTANCE * my, int * params)
 
 	for (n = 0 ; n < count ; n++)
 	{
-		memcpy (ptr, string_get(string_array[n]), 
+		memcpy (ptr, string_get(string_array[n]),
 			  strlen(string_get(string_array[n])));
 		ptr += strlen(string_get(string_array[n]));
 		if (n < count-1)
@@ -4444,9 +4456,9 @@ fxi_cd(INSTANCE * my, int * params) {
 static int
 fxi_chdir(INSTANCE * my, int * params) {
 
-	
+
 	const char *d = string_get(params[0]) ;
-	int r = dir_change(d) ;	
+	int r = dir_change(d) ;
 
 	return r ;
 
@@ -4455,10 +4467,10 @@ fxi_chdir(INSTANCE * my, int * params) {
 static int
 fxi_mkdir(INSTANCE * my, int * params) {
 
-	
+
 	const char *d = string_get(params[0]) ;
 	int r = dir_create(d) ;
-	
+
 	return r ;
 
 }
@@ -4466,7 +4478,7 @@ fxi_mkdir(INSTANCE * my, int * params) {
 static int
 fxi_rmdir(INSTANCE * my, int * params) {
 
-	
+
 	const char *d = string_get(params[0]) ;
 	int r = dir_delete(d) ;
 
@@ -4477,7 +4489,7 @@ fxi_rmdir(INSTANCE * my, int * params) {
 static int
 fxi_rm(INSTANCE * my, int * params) {
 
-	
+
 	const char *d = string_get(params[0]) ;
 	int r = dir_deletefile(d) ;
 
@@ -4506,7 +4518,7 @@ static int fxi_glob (INSTANCE * my, int * params)
 	char fullname[MAX_PATH];
 	char buffer[128];
 	char * ptr;
-	
+
 	if (last_call == params[0])
 	{
 		/* Continue last search */
@@ -4547,13 +4559,13 @@ static int fxi_glob (INSTANCE * my, int * params)
 	strcat (filename, data.cFileName);
 	GetFullPathName (filename, MAX_PATH, fullname, &ptr);
 	if (ptr) *ptr = 0;
-	
+
 	/* Store the file path */
 	if (GLODWORD(FILE_PATH))
 		string_discard (GLODWORD(FILE_PATH));
 	GLODWORD(FILE_PATH) = string_new (fullname);
 	string_use (GLODWORD(FILE_PATH));
-	
+
 	/* Store the file name */
 	if (GLODWORD(FILE_NAME))
 		string_discard (GLODWORD(FILE_NAME));
@@ -4663,8 +4675,8 @@ static int fxi_glob (INSTANCE * my, int * params)
 	}
 
 	stat (globd.gl_pathv[currentFile], &s);
-	gr_con_printf ("%s (size %d) es un %s", 
-		globd.gl_pathv[currentFile], 
+	gr_con_printf ("%s (size %d) es un %s",
+		globd.gl_pathv[currentFile],
 		s.st_size,
 		S_ISDIR(s.st_mode) ? "directorio":"fichero");
 
@@ -4674,7 +4686,7 @@ static int fxi_glob (INSTANCE * my, int * params)
 	if (GLODWORD(FILE_PATH))
 		string_discard (GLODWORD(FILE_PATH));
 	ptr = strrchr (globd.gl_pathv[currentFile], '/');
-	if (!ptr) 
+	if (!ptr)
 	{
 		result = string_new (ptr = globd.gl_pathv[currentFile]);
 		GLODWORD(FILE_NAME) = result;
@@ -4728,7 +4740,7 @@ static int fxi_glob (INSTANCE * my, int * params)
 static int
 fxi_copy_struct (INSTANCE * my, int * params)
 {
-	return (int) copytypes ((void *)params[0], (void *)params[1], 
+	return (int) copytypes ((void *)params[0], (void *)params[1],
 		(DCB_TYPEDEF *)params[2], params[3]);
 }
 
@@ -4743,7 +4755,7 @@ fxi_load_fbm (INSTANCE * my, int * params)
 {
 	const char * filename = string_get(params[0]);
 	GRAPH * graph = fbm_load(filename);
-	
+
 	if (graph == NULL)
 		gr_error("Error al abrir \"%s\":\n%s", filename, fbm_error);
 	else
@@ -4767,7 +4779,7 @@ static int
 fxi_save_fbm (INSTANCE * my, int * params)
 {
 	GRAPH * graph = bitmap_get(params[0], params[1]);
-	
+
 	if (graph == NULL)
 	{
 		gr_error("Intento de grabar un gráfico inexistente\n(Libraría %d, gráfico %d)", params[0], params[1]);
@@ -4875,7 +4887,7 @@ void sysproc_init()
 	char * ptr;
 #endif
 
-	for (n = 0 ; n < dcb.NImports ; n++)
+	for (n = 0 ; n < dcb.data.NImports ; n++)
 	{
 		filename = string_get(dcb.imports[n]) ;
 
@@ -4901,7 +4913,7 @@ void sysproc_init()
 		strcpy (ptr-7, ".so");
 	if (strlen(soname) > 7 && strcmp(ptr-7, ".so.so") == 0)
 			strcpy (ptr-7, ".so");
-	
+
 	library  = dlopen (soname, RTLD_NOW | RTLD_GLOBAL) ;
 
 #elif defined(TARGET_MAC)
@@ -4910,25 +4922,25 @@ void sysproc_init()
         int indexMac;
         int contmac=0;
         char *nameMac=files[current_file];
-        
+
         /* Get the real directory for Mac OS X */
-        
+
         while (contmac<strlen(nameMac))
         {
             if (nameMac[contmac]=='/')
                 indexMac=contmac;
             contmac++;
         }
-        
+
         contmac=0;
-        
+
         while (contmac<indexMac)
         {
             pathMac[contmac]=nameMac[contmac];
             contmac++;
         }
         pathMac[contmac]='\0';
-                
+
 	snprintf (soname, 1024, "%s/%s.dylib",pathMac ,filename);
 
         /* Clean the name (strip .DLL, and use lowercase) */

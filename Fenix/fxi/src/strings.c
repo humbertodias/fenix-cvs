@@ -124,11 +124,11 @@ static void string_alloc (int count)
 {
 	string_ptr_allocated += count ;
 
-	string_ptr = (char * *) 
+	string_ptr = (char * *)
 		realloc (string_ptr, string_ptr_allocated * sizeof(char *)) ;
-	string_uct = (int *)    
+	string_uct = (int *)
 		realloc (string_uct, string_ptr_allocated * sizeof(int)) ;
-	string_dontfree = (char *)   
+	string_dontfree = (char *)
 		realloc (string_dontfree, string_ptr_allocated * sizeof(char)) ;
 
 	if (!string_ptr || !string_uct || !string_dontfree)
@@ -150,7 +150,7 @@ void string_dump ()
 	{
 		if (string_uct[i] == 0)
 		{
-			if (string_ptr[i]) 
+			if (string_ptr[i])
 			{
                                 if (!string_dontfree[i])
                                         free(string_ptr[i]) ;
@@ -194,9 +194,9 @@ void string_load (file * fp)
 {
 	int * string_offset, n ;
 
-	string_count = dcb.NStrings ;
-	string_used  = dcb.SText ;
-	file_seek (fp, dcb.OStrings, SEEK_SET) ;
+	string_count = dcb.data.NStrings ;
+	string_used  = dcb.data.SText ;
+	file_seek (fp, dcb.data.OStrings, SEEK_SET) ;
 	string_offset = (int *) malloc (4 * string_count) ;
 	if (!string_offset)
 		gr_error ("string_load: not enough memory\n") ;
@@ -208,8 +208,8 @@ void string_load (file * fp)
 	}
 	if (string_count + 128 > string_ptr_allocated)
 		string_alloc (string_count + 512 - string_ptr_allocated) ;
-	
-	file_seek (fp, dcb.OText, SEEK_SET) ;
+
+	file_seek (fp, dcb.data.OText, SEEK_SET) ;
 	file_read (fp, string_mem, string_used) ;
 
 	for (n = 0 ; n < string_count ; n++)
@@ -233,7 +233,7 @@ void string_use (int code)
 {
 	string_uct[code]++ ;
     if (report_string)
-        gr_con_printf ("[STRING] String %d used (count: %d)\n", 
+        gr_con_printf ("[STRING] String %d used (count: %d)\n",
                         code, string_uct[code]) ;
 }
 
@@ -261,7 +261,7 @@ void string_discard (int code)
 
 	string_uct[code]-- ;
     if (report_string)
-            gr_con_printf ("[STRING] String %d released (count: %d)\n", 
+            gr_con_printf ("[STRING] String %d released (count: %d)\n",
                     code, string_uct[code]) ;
 	if (string_uct[code] < 1 && code > 0)
 	{
@@ -276,7 +276,7 @@ void string_discard (int code)
 		/*
 		if (code == string_count-1)
 		{
-			while (string_count > 1 && 
+			while (string_count > 1 &&
 			       string_ptr[string_count-1] == 0)
 				string_count--;
 		}
@@ -371,7 +371,7 @@ int string_new (const char * ptr)
  *		ptr				Pointer to the text buffer at start position
  *		count			Number of characters
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      ID of the new string
  */
 
@@ -635,7 +635,7 @@ int string_substr (int code, int first, int last)
  *		first			Character to start the search
  *						(negative to search backwards)
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Result of the comparison
  */
 
@@ -676,7 +676,7 @@ int string_find (int code1, int code2, int first)
  *  PARAMS:
  *		code			Internal code of original string
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Code of the resulting string
  */
 
@@ -690,7 +690,7 @@ int string_ucase (int code)
 	bptr = (char *)malloc(strlen(str)+1) ;
 	assert (bptr) ;
 
-	for (ptr = bptr; *str ; ptr++, str++) 
+	for (ptr = bptr; *str ; ptr++, str++)
 		*ptr = TOUPPER(*str) ;
 	*ptr = 0 ;
 	id = string_getid() ;
@@ -708,7 +708,7 @@ int string_ucase (int code)
  *  PARAMS:
  *		code			Internal code of original string
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Code of the resulting string
  */
 
@@ -722,7 +722,7 @@ int string_lcase (int code)
 	bptr = (char *)malloc(strlen(str)+1) ;
 	assert (bptr) ;
 
-	for (ptr = bptr; *str ; ptr++, str++) 
+	for (ptr = bptr; *str ; ptr++, str++)
 		*ptr = TOLOWER(*str) ;
 	*ptr = 0 ;
 	id = string_getid() ;
@@ -734,12 +734,12 @@ int string_lcase (int code)
 /*
  *  FUNCTION : string_strip
  *
- *  Create a copy of a string, without any leading or ending blanks 
+ *  Create a copy of a string, without any leading or ending blanks
  *
  *  PARAMS:
  *		code			Internal code of original string
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Code of the resulting string
  */
 
@@ -754,11 +754,11 @@ int string_strip (int code)
 	bptr = ostr;
 	assert (bptr);
 
-	while (*ptr == ' ' || *ptr == '\n' || *ptr == '\r' || *ptr == '\t') 
+	while (*ptr == ' ' || *ptr == '\n' || *ptr == '\r' || *ptr == '\t')
 		ptr++;
-	while (*ptr) 
+	while (*ptr)
 		*bptr++ = *ptr++;
-	while (bptr > ostr && (bptr[-1] == ' ' || bptr[-1] == '\n' || bptr[-1] == '\r' || bptr[-1] == '\t')) 
+	while (bptr > ostr && (bptr[-1] == ' ' || bptr[-1] == '\n' || bptr[-1] == '\r' || bptr[-1] == '\t'))
 		bptr--;
 	*bptr = 0;
 	return id ;
@@ -773,7 +773,7 @@ int string_strip (int code)
  *		number			Number to format
  *		spec			Format specification
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Code of the resulting string
  */
 
@@ -800,7 +800,7 @@ int string_format (double number, int dec, char point, char thousands)
 	{
 		if (dec < 0)
 		{
-			while (*s == '0' && s >= buffer) 
+			while (*s == '0' && s >= buffer)
 				s--;
 			if (*s == '.')
 				*s-- = 0;
@@ -842,7 +842,7 @@ int string_format (double number, int dec, char point, char thousands)
  *		code1			Code of the first string
  *		code2			Code of the second string
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Result of the comparison
  */
 
@@ -871,7 +871,7 @@ int string_casecmp (int code1, int code2)
  *		total			Total length of the final string
  *		align			0 = align to the right; 1 = align to the left
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      Result of the comparison
  */
 

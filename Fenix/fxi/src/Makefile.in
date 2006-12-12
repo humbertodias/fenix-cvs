@@ -91,9 +91,10 @@ am__quote = @am__quote@
 install_sh = @install_sh@
 bin_PROGRAMS = fxi
 
-INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc 
+INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc
 
-fxi_LDADD = $(SDL_LIBS) -lz -ldl -lpng -lSDL_mixer -lvorbisfile -lvorbis 
+fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
+#-lvorbisfile -lvorbis
 
 fxi_SOURCES = main.c dcbr.c instance.c strings.c \
         i_main.c i_debug.c i_func.c \
@@ -106,30 +107,30 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c
 
 
-#hacer un if con mmx para activarlo o no 
+#hacer un if con mmx para activarlo o no
 noinst_HEADERS = ../inc/fxi.h    ../../include/files.h ../../include/xctype.h \
           ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
 
 subdir = fxi/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = fxi$(EXEEXT)
+bin_PROGRAMS = ../../bin/fxi$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
-am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
-	strings.$(OBJEXT) i_main.$(OBJEXT) i_debug.$(OBJEXT) \
-	i_func.$(OBJEXT) g_main.$(OBJEXT) g_maps.$(OBJEXT) \
-	g_blit.$(OBJEXT) g_texts.$(OBJEXT) g_pal.$(OBJEXT) \
-	g_draw.$(OBJEXT) g_systexts.$(OBJEXT) g_console.$(OBJEXT) \
-	g_scroll.$(OBJEXT) g_flic.$(OBJEXT) g_mode7.$(OBJEXT) \
-	img_png.$(OBJEXT) img_pcx.$(OBJEXT) sound.$(OBJEXT) \
-	pathfind.$(OBJEXT) fnc_exports.$(OBJEXT) g_conversion.$(OBJEXT) \
-	g_font.$(OBJEXT) g_fpg.$(OBJEXT) g_blendop.$(OBJEXT) \
-	f_bgload.$(OBJEXT) f_cd.$(OBJEXT) f_sort.$(OBJEXT) \
-	fbm.$(OBJEXT) fgc.$(OBJEXT) fpl.$(OBJEXT) f_joystick.$(OBJEXT) \
-	i_copy.$(OBJEXT) dirs.$(OBJEXT) regex.$(OBJEXT) files.$(OBJEXT) \
-	xctype.$(OBJEXT) g_profiler.$(OBJEXT) i_saveload.$(OBJEXT) \
-	mmx_scale2x.$(OBJEXT) mmx_main.$(OBJEXT)
+am_fxi_OBJECTS = ../obj/main.$(OBJEXT) ../obj/dcbr.$(OBJEXT) ../obj/instance.$(OBJEXT) \
+	../obj/strings.$(OBJEXT) ../obj/i_main.$(OBJEXT) ../obj/i_debug.$(OBJEXT) \
+	../obj/i_func.$(OBJEXT) ../obj/g_main.$(OBJEXT) ../obj/g_maps.$(OBJEXT) \
+	../obj/g_blit.$(OBJEXT) ../obj/g_texts.$(OBJEXT) ../obj/g_pal.$(OBJEXT) \
+	../obj/g_draw.$(OBJEXT) ../obj/g_systexts.$(OBJEXT) ../obj/g_console.$(OBJEXT) \
+	../obj/g_scroll.$(OBJEXT) ../obj/g_flic.$(OBJEXT) ../obj/g_mode7.$(OBJEXT) \
+	../obj/img_png.$(OBJEXT) ../obj/img_pcx.$(OBJEXT) ../obj/sound.$(OBJEXT) \
+	../obj/pathfind.$(OBJEXT) ../obj/fnc_exports.$(OBJEXT) ../obj/g_conversion.$(OBJEXT) \
+	../obj/g_font.$(OBJEXT) ../obj/g_fpg.$(OBJEXT) ../obj/g_blendop.$(OBJEXT) \
+	../obj/f_bgload.$(OBJEXT) ../obj/f_cd.$(OBJEXT) ../obj/f_sort.$(OBJEXT) \
+	../obj/fbm.$(OBJEXT) ../obj/fgc.$(OBJEXT) ../obj/fpl.$(OBJEXT) ../obj/f_joystick.$(OBJEXT) \
+	../obj/i_copy.$(OBJEXT) ../../obj/dirs.$(OBJEXT) ../../obj/regex.$(OBJEXT) ../../obj/files.$(OBJEXT) \
+	../../obj/xctype.$(OBJEXT) ../obj/g_profiler.$(OBJEXT) ../obj/i_saveload.$(OBJEXT) \
+	../obj/mmx_scale2x.$(OBJEXT) ../obj/mmx_main.$(OBJEXT)
 fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 fxi_LDFLAGS =
@@ -207,16 +208,16 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
-dirs.$(OBJEXT): ../../common/dirs.c
-regex.$(OBJEXT): ../../common/regex.c
-files.$(OBJEXT): ../../common/files.c
-xctype.$(OBJEXT): ../../common/xctype.c
-fxi$(EXEEXT): $(fxi_OBJECTS) $(fxi_DEPENDENCIES) 
-	@rm -f fxi$(EXEEXT)
+../../obj/dirs.$(OBJEXT): ../../common/dirs.c
+../../obj/regex.$(OBJEXT): ../../common/regex.c
+../../obj/files.$(OBJEXT): ../../common/files.c
+../../obj/xctype.$(OBJEXT): ../../common/xctype.c
+../../bin/fxi$(EXEEXT): $(fxi_OBJECTS) $(fxi_DEPENDENCIES)
+	@rm -f ../../bin/fxi$(EXEEXT)
 	$(LINK) $(fxi_LDFLAGS) $(fxi_OBJECTS) $(fxi_LDADD) $(LIBS)
 
 mostlyclean-compile:
-	-rm -f *.$(OBJEXT) core *.core
+	-rm -f ../obj/*.$(OBJEXT) ../../obj/*.$(OBJEXT) core *.core
 
 distclean-compile:
 	-rm -f *.tab.c
@@ -268,65 +269,65 @@ distclean-compile:
 distclean-depend:
 	-rm -rf ./$(DEPDIR)
 
-.c.o:
+../obj/%.o: %.c
 @AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(COMPILE) -c `test -f '$<' || echo '$(srcdir)/'`$<
+	$(COMPILE) -c `test -f $< || echo '$(srcdir)/'`$< -o $@
 
-.c.obj:
+../obj/%.obj: %.c
 @AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(COMPILE) -c `cygpath -w $<`
+	$(COMPILE) -c `cygpath -w $<` -o $@
 
-dirs.o: ../../common/dirs.c
-@AMDEP_TRUE@	source='../../common/dirs.c' object='dirs.o' libtool=no @AMDEPBACKSLASH@
+../../obj/dirs.o: ../../common/dirs.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/dirs.Po' tmpdepfile='$(DEPDIR)/dirs.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.o `test -f '../../common/dirs.c' || echo '$(srcdir)/'`../../common/dirs.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-dirs.obj: ../../common/dirs.c
-@AMDEP_TRUE@	source='../../common/dirs.c' object='dirs.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/dirs.obj: ../../common/dirs.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/dirs.Po' tmpdepfile='$(DEPDIR)/dirs.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.obj `cygpath -w ../../common/dirs.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
 
-regex.o: ../../common/regex.c
-@AMDEP_TRUE@	source='../../common/regex.c' object='regex.o' libtool=no @AMDEPBACKSLASH@
+../../obj/regex.o: ../../common/regex.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/regex.Po' tmpdepfile='$(DEPDIR)/regex.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.o `test -f '../../common/regex.c' || echo '$(srcdir)/'`../../common/regex.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-regex.obj: ../../common/regex.c
-@AMDEP_TRUE@	source='../../common/regex.c' object='regex.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/regex.obj: ../../common/regex.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/regex.Po' tmpdepfile='$(DEPDIR)/regex.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.obj `cygpath -w ../../common/regex.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
 
-files.o: ../../common/files.c
-@AMDEP_TRUE@	source='../../common/files.c' object='files.o' libtool=no @AMDEPBACKSLASH@
+../../obj/files.o: ../../common/files.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.o `test -f '../../common/files.c' || echo '$(srcdir)/'`../../common/files.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-files.obj: ../../common/files.c
-@AMDEP_TRUE@	source='../../common/files.c' object='files.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/files.obj: ../../common/files.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.obj `cygpath -w ../../common/files.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
 
-xctype.o: ../../common/xctype.c
-@AMDEP_TRUE@	source='../../common/xctype.c' object='xctype.o' libtool=no @AMDEPBACKSLASH@
+../../obj/xctype.o: ../../common/xctype.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.o `test -f '../../common/xctype.c' || echo '$(srcdir)/'`../../common/xctype.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `test -f $< || echo '$(srcdir)/'`$<
 
-xctype.obj: ../../common/xctype.c
-@AMDEP_TRUE@	source='../../common/xctype.c' object='xctype.obj' libtool=no @AMDEPBACKSLASH@
+../../obj/xctype.obj: ../../common/xctype.c
+@AMDEP_TRUE@	source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' @AMDEPBACKSLASH@
 @AMDEP_TRUE@	$(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.obj `cygpath -w ../../common/xctype.c`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o $@ `cygpath -w $<`
 CCDEPMODE = @CCDEPMODE@
 uninstall-info-am:
 

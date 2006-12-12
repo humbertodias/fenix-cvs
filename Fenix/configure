@@ -1544,9 +1544,15 @@ else
   DO_MAP_FALSE=
 fi
 
+COMMON_LIBS=" -lz"
 
 if test "$target_os" = "linux-gnu"; then
 	COMMON_CFLAGS=" -Wall -DTARGET_linux"
+fi
+
+if test "$target_os" = "mingw32"; then
+	COMMON_CFLAGS="-I/usr/include/libpng10/ -DTARGET_win32"
+	COMMON_LIBS="-lz -lshlwapi"
 fi
 
 am__api_version="1.6"
@@ -3621,7 +3627,7 @@ if test "${ac_cv_lib_png_png_read_info+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   ac_check_lib_save_LIBS=$LIBS
-LIBS="-lpng -lz -lm $LIBS"
+LIBS="-L/usr/local/lib -lpng -lz -lm $LIBS"
 cat >conftest.$ac_ext <<_ACEOF
 /* confdefs.h.  */
 _ACEOF
@@ -3835,7 +3841,7 @@ if test "${ac_cv_lib_z_gzsetparams+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   ac_check_lib_save_LIBS=$LIBS
-LIBS="-lz  $LIBS"
+LIBS="-L/usr/local/lib -lz  $LIBS"
 cat >conftest.$ac_ext <<_ACEOF
 /* confdefs.h.  */
 _ACEOF
@@ -4354,7 +4360,7 @@ if test "${ac_cv_lib_SDL_mixer_main+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   ac_check_lib_save_LIBS=$LIBS
-LIBS="-lSDL_mixer  $LIBS"
+LIBS="-L/usr/local/lib -lSDL_mixer  $LIBS"
 cat >conftest.$ac_ext <<_ACEOF
 /* confdefs.h.  */
 _ACEOF

@@ -38,7 +38,7 @@
 /* rellena la estructura global "token" con los datos del mismo.          */
 /* ---------------------------------------------------------------------- */
 
-int line_count = 1 ;
+int line_count = 0 ; // Se pone a 0, ya que lo incremente con cada \n, y hasta no obtener un \n no se procesa la linea (Splinter)
 int current_file = 0 ;
 
 static int disable_defines = 0;
@@ -89,11 +89,11 @@ static int 			id_if;
  *  This function is used by preprocessor()
  *  with a #ifdef, #ifndef or #if directive.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      id1			Identifier of ending directive (i.e. id_endif)
  *		id2			Alternative ending directive (i.e. id_else) or 0 if none
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -108,7 +108,11 @@ void preprocessor_jumpto(int id, int id2)
 		if (*source_ptr == '\n')
 		{
 			source_ptr++;
-			while (ISSPACE(*source_ptr)) source_ptr++;
+			while (ISSPACE(*source_ptr)) {
+			    if (*source_ptr == '\n') line_count++ ;
+				source_ptr++;
+			}
+
 			if (*source_ptr == '#')
 			{
 				source_ptr++;
@@ -135,10 +139,10 @@ void preprocessor_jumpto(int id, int id2)
  *  is called just after the macro name is read (next token
  *  should be a '(' if any parameters needed)
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -195,7 +199,7 @@ void preprocessor_expand (DEFINE * def)
 	}
 
 	if (count != def->param_count-1 || *source_ptr != ')')
-		compile_error(MSG_INCORRECT_PARAMC);
+		compile_error(MSG_INCORRECT_PARAMC, string_get(def->code), def->param_count-1 );
 	source_ptr++;
 
 	/* Expand the macro */
@@ -210,46 +214,50 @@ void preprocessor_expand (DEFINE * def)
 	{
 		begin = source_ptr;
 		while (ISSPACE(*source_ptr) && *source_ptr != '\n') source_ptr++;
-		if (*source_ptr && *source_ptr != '\n')
-		{
-			token_next();
-			if (token.type == IDENTIFIER)
-			{
-				/* Next token is an identifier. Search for parameter */
 
-				for (i = 0 ; i < def->param_count ; i++)
-				{
-					if (def->param_id[i] == token.code)
-						break;
-				}
-				if (i != def->param_count)
-				{
-					/* Parameter found - expand it */
-
-					part = param_right[i] - param_left[i];
-					if (size + part + 1 >= allocated)
-					{
-						allocated += ((part + 256) & ~ 127);
-						text = (char *)realloc(text, part);
-					}
-					text[size++] = ' ';
-					memcpy (text + size, param_left[i], part);
-					size += part;
-					continue;
-				}
-			}
-
-			/* No parameter found - copy the token */
-
-			part = source_ptr - begin;
-			if (size + part + 1 >= allocated)
-			{
-				allocated += ((part + 256) & ~127);
-				text = (char *)realloc(text, part);
-			}
-			memcpy (text + size, begin, part);
-			size += part;
-		}
+        if (*source_ptr ) {
+    	    if ( *source_ptr != '\n') {
+    			token_next();
+    			if (token.type == IDENTIFIER)
+    			{
+    				/* Next token is an identifier. Search for parameter */
+    
+    				for (i = 0 ; i < def->param_count ; i++)
+    				{
+    					if (def->param_id[i] == token.code)
+    						break;
+    				}
+    				if (i != def->param_count)
+    				{
+    					/* Parameter found - expand it */
+    
+    					part = param_right[i] - param_left[i];
+    					if (size + part + 1 >= allocated)
+    					{
+    						allocated += ((part + 256) & ~ 127);
+    						text = (char *)realloc(text, part);
+    					}
+    					text[size++] = ' ';
+    					memcpy (text + size, param_left[i], part);
+    					size += part;
+    					continue;
+    				}
+    			}
+    
+    			/* No parameter found - copy the token */
+    
+    			part = source_ptr - begin;
+    			if (size + part + 1 >= allocated)
+    			{
+    				allocated += ((part + 256) & ~127);
+    				text = (char *)realloc(text, part);
+    			}
+    			memcpy (text + size, begin, part);
+    			size += part;
+    		} else {
+                if (*source_ptr == '\n') line_count++ ;
+            }
+        }
 	}
 	text[size] = 0;
 	source_ptr = old_source;
@@ -268,10 +276,10 @@ void preprocessor_expand (DEFINE * def)
  *
  *  The function moves source_ptr to the next line.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -279,7 +287,7 @@ void preprocessor ()
 {
 	int i, ifdef;
 	const char * ptr;
-	
+
 	static int initialized = 0;
 
 	if (!initialized)
@@ -372,7 +380,7 @@ void preprocessor ()
 		{
 			if (defines[i].code == token.code)
 			{
-				if (ifdef) 
+				if (ifdef)
 				{
 					disable_defines = 0;
 					return;
@@ -445,6 +453,7 @@ void token_init (const char * source, int file)
 
 	if (sources == MAX_SOURCES)
 		compile_error (MSG_TOO_MANY_INCLUDES) ;
+
 	if (!source)
 	{
 		fprintf (stdout, "token_init: no source\n") ;
@@ -480,7 +489,7 @@ void token_init (const char * source, int file)
 
 	/* Use the new source */
 
-	line_count = 1;
+	line_count = 0;
 	source_ptr = clean_source;
 	source_start = clean_source;
 	use_saved = 0;
@@ -542,14 +551,14 @@ void token_next ()
 
 	while (1)
 	{
-		while (ISSPACE(*source_ptr)) 
+		while (ISSPACE(*source_ptr))
 		{
-			if (*source_ptr == '\n') 
+			if (*source_ptr == '\n')
 			{
 				line_count++ ;
 				for (source_ptr++ ; ISSPACE(*source_ptr) ; source_ptr++)
 				{
-					if (*source_ptr == '\n') 
+					if (*source_ptr == '\n')
 						line_count++ ;
 				}
 				if (*source_ptr != '#')
@@ -574,7 +583,7 @@ void token_next ()
 					return ;
 				}
 				token_endfile() ;
-				if (!source_ptr) 
+				if (!source_ptr)
 				{
 					token.type = NOTOKEN;
 					return;
@@ -582,7 +591,7 @@ void token_next ()
 			}
 			continue;
 		}
-		
+
 		/* Ignora comentarios */
 
 		if (*source_ptr == '/' && *(source_ptr+1) == '*')
@@ -605,8 +614,8 @@ void token_next ()
 		{
 			while (*source_ptr != '\n' && *source_ptr)
 				source_ptr++ ;
-			
-			if (*source_ptr) 
+
+			if (*source_ptr)
 			{
 				source_ptr++ ;
 				line_count++ ;
@@ -636,7 +645,7 @@ void token_next ()
 		{
 			if (source_ptr[1] == '<')
 			{
-				if (source_ptr[2] == '=') len = 3 ; 
+				if (source_ptr[2] == '=') len = 3 ;
 				else                      len = 2 ;
 			}
 			else if (source_ptr[1] == '>')	  len = 2 ;
@@ -647,7 +656,7 @@ void token_next ()
 		{
 			if (source_ptr[1] == '>')
 			{
-				if (source_ptr[2] == '=') len = 3 ; 
+				if (source_ptr[2] == '=') len = 3 ;
 				else                      len = 2 ;
 			}
 			else if (source_ptr[1] == '=')	  len = 2 ;
@@ -658,10 +667,10 @@ void token_next ()
 		{
 			if (source_ptr[1] == '|')
 			{
-				if (source_ptr[2] == '=') len = 3 ; 
+				if (source_ptr[2] == '=') len = 3 ;
 				else                      len = 2 ;
 			}
-			else if (source_ptr[1] == '=')    len = 2 ; 
+			else if (source_ptr[1] == '=')    len = 2 ;
 			else                              len = 1 ;
 		}
 		else if (*source_ptr == '=')
@@ -679,21 +688,21 @@ void token_next ()
 		else if (strchr("!&^%*+-/", *source_ptr))
 		{
 			if (source_ptr[1] == '=')	  len = 2 ;
-			else if (strchr("+-&", *source_ptr) && 
+			else if (strchr("+-&", *source_ptr) &&
 			    source_ptr[1] == *source_ptr) len = 2 ;
 			else                              len = 1 ;
 		}
 
 		if (len)
 		{
-			strncpy (buffer, source_ptr, len) ; 
+			strncpy (buffer, source_ptr, len) ;
 			buffer[len] = 0 ;
 			source_ptr += len ;
 			token.code = identifier_search_or_add(buffer) ;
 			token.type = IDENTIFIER ;
 			return ;
 		}
-		
+
 		/* Numbers */
 
 		if (ISNUM(*source_ptr))
@@ -712,9 +721,9 @@ void token_next ()
 			{
 				ptr = source_ptr ;
 				while (ISALNUM(*ptr)) ptr++ ;
-				if (*ptr == 'h' || *ptr == 'H') 
+				if (*ptr == 'h' || *ptr == 'H')
 					base = 16 ;
-				if (*ptr == 'o' || *ptr == 'O') 
+				if (*ptr == 'o' || *ptr == 'O')
 					base = 8 ;
 			}
 
@@ -808,7 +817,7 @@ void token_next ()
 				token.code = string_new(buffer);
 				return;
 			}
-			
+
 			/* Include */
 
 			if (token.code == identifier_include && !use_saved)

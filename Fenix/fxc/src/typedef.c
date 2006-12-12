@@ -49,8 +49,7 @@ TYPEDEF typedef_reduce (TYPEDEF base)
 {
 	TYPEDEF t = base ;
 
-	memmove (&t.chunk[0], &t.chunk[1], 
-		 sizeof(TYPECHUNK) * (MAX_TYPECHUNKS-1)) ;
+	memmove (&t.chunk[0], &t.chunk[1], sizeof(TYPECHUNK) * (MAX_TYPECHUNKS-1)) ;
 	t.depth-- ;
 	return t ;
 }
@@ -59,8 +58,7 @@ TYPEDEF typedef_enlarge (TYPEDEF base)
 {
 	TYPEDEF t = base ;
 
-	memmove (&t.chunk[1], &t.chunk[0], 
-		 sizeof(TYPECHUNK) * (MAX_TYPECHUNKS-1)) ;
+	memmove (&t.chunk[1], &t.chunk[0], sizeof(TYPECHUNK) * (MAX_TYPECHUNKS-1)) ;
 	t.depth++ ;
 	return t ;
 }
@@ -186,7 +184,7 @@ static int     named_count = 0 ;
 TYPEDEF * typedef_by_name (int code)
 {
 	int n ;
-	
+
 	for (n = 0 ; n < named_count ; n++)
 		if (named_codes[n] == code)
 			return &named_types[n] ;

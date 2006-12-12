@@ -29,7 +29,7 @@
  * DESCRIPTION : Implements FENIX language function handlers
  *
  * HISTORY:  0.80 - Solved leak problem in instance_destroy()
- * 
+ *
  */
 
 #include <stdio.h>
@@ -78,10 +78,10 @@ static int instance_maxid =  FIRST_INSTANCE_ID-2 ;
  *  identifiers, but there is little point currently because
  *  an array is not used to access them.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      A new, unused instance identifier
  */
 
@@ -102,10 +102,10 @@ int instance_getid()
  *  The new instance uses the same code pointer as the father
  *  (it begins execution at the same line, instead of the first one)
  *
- *  PARAMS : 
+ *  PARAMS :
  *      father			Pointer to the original instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the new instance
  */
 
@@ -118,23 +118,38 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	assert (r != 0) ;
 
 	r->pridata = (int *) malloc (father->private_size + 4) ;
+	r->pubdata = (int *) malloc (father->public_size + 4) ;
 	r->locdata = (int *) malloc (local_size + 4) ;
 	r->code    = father->code ;
 	r->codeptr = father->codeptr ;
 	r->proc    = father->proc ;
 
 	r->private_size = father->private_size ;
+	r->public_size  = father->public_size ;
 
-	memcpy (r->pridata, father->pridata, father->private_size) ;
-	memcpy (r->locdata, father->locdata, local_size) ;
+	if ( father->private_size > 0 ) {
+	    memcpy (r->pridata, father->pridata, father->private_size) ;
+	}
+	if ( father->public_size > 0 ) {
+	    memcpy (r->pubdata, father->pubdata, father->public_size) ;
+	}
+	if ( local_size > 0 ) {
+	    memcpy (r->locdata, father->locdata, local_size) ;
+	}
 
 	/* Actualiza las cuentas de uso de las cadenas */
 
-	for (n = 0 ; n < r->proc->string_count ; n++)
+	for (n = 0 ; n < r->proc->string_count ; n++) {
 		string_use (PRIDWORD(r, r->proc->strings[n])) ;
+	}
 
-	for (n = 0 ; n < local_strings ; n++)
+	for (n = 0 ; n < r->proc->pubstring_count ; n++) {
+		string_use (PUBDWORD(r, r->proc->pubstrings[n])) ;
+	}
+
+	for (n = 0 ; n < local_strings ; n++) {
 		string_use (LOCDWORD(r, localstr[n])) ;
+	}
 
 	/* Inicializa datos DIV */
 
@@ -167,7 +182,7 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 
 	last_instance = r ;
 	if (!first_instance) first_instance = r ;
-	
+
 	return r ;
 }
 
@@ -179,11 +194,11 @@ INSTANCE * instance_duplicate (INSTANCE * father)
  *    - Marks all local and private strings
  *    - Updates all parents local family variables
  *
- *  PARAMS : 
+ *  PARAMS :
  *      proc			Pointer to the procedure definition
  *		father			Pointer to the father instance (may be NULL)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the new instance
  */
 
@@ -197,6 +212,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	assert (r != 0) ;
 
 	r->pridata = (int *) malloc (proc->private_size + 4) ;
+	r->pubdata = (int *) malloc (proc->public_size + 4) ;
 	r->locdata = (int *) malloc (local_size + 4) ;
 	r->code    = proc->code ;
 	r->codeptr = proc->code ;
@@ -205,9 +221,15 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r->private_size = proc->private_size ;
 	r->first_run    = 1 ;
 
-	memcpy (r->pridata, proc->pridata, proc->private_size) ;
-	memcpy (r->locdata, localdata, local_size) ;
-
+      if ( proc->private_size > 0 ) {
+	    memcpy (r->pridata, proc->pridata, proc->private_size) ;
+      }
+      if ( proc->public_size > 0 ) {
+ 	    memcpy (r->pubdata, proc->pubdata, proc->public_size) ;
+      }
+      if ( local_size > 0 ) {
+	    memcpy (r->locdata, localdata, local_size) ;
+      }
 	/* Inicializa datos DIV */
 
 	LOCDWORD(r, PROCESS_ID)   = instance_getid() ;
@@ -231,6 +253,9 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	for (n = 0 ; n < proc->string_count ; n++)
 		string_use (PRIDWORD(r, proc->strings[n])) ;
 
+	for (n = 0 ; n < proc->pubstring_count ; n++)
+		string_use (PUBDWORD(r, proc->pubstrings[n])) ;
+
 	for (n = 0 ; n < local_strings ; n++)
 		string_use (LOCDWORD(r, localstr[n])) ;
 
@@ -245,7 +270,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 
 	last_instance = r ;
 	if (!first_instance) first_instance = r ;
-	
+
 	/* The called_by pointer should be set only when the caller
 	 * is waiting for this process to return */
 
@@ -267,10 +292,10 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
  *  Returns a instance, given its ID. This is actually
  *  slow, it should use a better search method.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      id				Integer ID of the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the found instance or NULL if not found
  */
 
@@ -312,10 +337,10 @@ INSTANCE * instance_getsmallbro (INSTANCE * i)
  *  Destroy all instances. Simply calls instance_destroy
  *  for any and every instance in existence.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      except			Don't destroy this instance (used for LET_ME_ALONE)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -342,10 +367,10 @@ void instance_destroy_all (INSTANCE * except)
  *    - Updates all parents local family variables
  *    - Frees any memory involved
  *
- *  PARAMS : 
+ *  PARAMS :
  *      r			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -364,6 +389,9 @@ void instance_destroy (INSTANCE * r)
 
 	for (n = 0 ; n < r->proc->string_count ; n++)
 		string_discard (PRIDWORD(r, r->proc->strings[n])) ;
+
+	for (n = 0 ; n < r->proc->pubstring_count ; n++)
+		string_discard (PUBDWORD(r, r->proc->pubstrings[n])) ;
 
 	for (n = 0 ; n < local_strings ; n++)
 		string_discard (LOCDWORD(r, localstr[n])) ;
@@ -453,10 +481,12 @@ void instance_destroy (INSTANCE * r)
 			son = instance_get (LOCDWORD(son,SMALLBRO)) ;
 		}
 	}
-	
+
 	if (r->stack)
 		free (r->stack) ;
+
 	free (r->locdata) ;
+	free (r->pubdata) ;
 	free (r->pridata) ;
 	free (r) ;
 }
@@ -465,12 +495,12 @@ void instance_destroy (INSTANCE * r)
  *  FUNCTION : instance_update_bbox
  *
  *  Update the internal bounding box local variables in a instance
- *  (Offsets BBOX_X0, BBOX_Y0, BBOX_X1, BBOX_Y1). 
+ *  (Offsets BBOX_X0, BBOX_Y0, BBOX_X1, BBOX_Y1).
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -500,18 +530,18 @@ void instance_update_bbox (INSTANCE * i)
 
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
-	if (scalex == 100 && scaley == 100) 
+	if (scalex == 100 && scaley == 100)
 		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
-	gr_get_bbox (&dest, r, x, y, 
-		LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS), 
+	gr_get_bbox (&dest, r, x, y,
+		LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS),
 		LOCDWORD(i,XGRAPH) ? 0 : LOCDWORD(i,ANGLE),
 		scalex, scaley, gr) ;
 
 	if (LOCDWORD(i, CTYPE) == 1)	/* c_scroll */
 	{
 		n = 0 ;
-		if (LOCDWORD(i, CFLAGS)) 
+		if (LOCDWORD(i, CFLAGS))
 		{
 			while (!(LOCDWORD(i, CFLAGS) & (1 << n))) n++ ;
 			n++ ;
@@ -534,10 +564,10 @@ void instance_update_bbox (INSTANCE * i)
  *
  *  Returns 1 if the instance is visible (has a valid visible graphic)
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the instance is visible, 0 otherwise
  */
 
@@ -559,10 +589,10 @@ int instance_visible (INSTANCE * i)
  *  are used to detect any aspect change in a instance. Use
  *  instance_poschanged() to compare current position with the stored one.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -589,10 +619,10 @@ void instance_posupdate (INSTANCE * i)
  *  currents values, and returns 1 if there is any difference. Used
  *  to detect changes in a visible process's aspect or position.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if there is any change, 0 otherwise
  */
 
@@ -623,10 +653,10 @@ int instance_poschanged (INSTANCE * i)
  *
  *  Returns the instance graphic or NULL if there is none
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i			Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the graphic or NULL if none
  */
 
@@ -664,10 +694,10 @@ GRAPH * instance_graph (INSTANCE * i)
  *
  *  Given an instance pointer, returns TRUE if it is still valid.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i				Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the instance pointer is in the global instance list, 0 otherwise
  */
 
@@ -689,10 +719,10 @@ int instance_exists (INSTANCE * i)
  *  Gets the next instance pointer until no more instances are
  *  returned. Instances are returned sorted by priority.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the next priority on the list or NULL
  *		if there is no more instances. The next call in this
  *		case will return a pointer to the first instance
@@ -751,7 +781,7 @@ INSTANCE * instance_next_by_priority()
 					i->prev_by_priority = j;
 					i->next_by_priority = j->next_by_priority;
 					j->next_by_priority = i;
-					
+
 					if (i->next_by_priority)
 						i->next_by_priority->prev_by_priority = i;
 					break;
@@ -771,7 +801,7 @@ INSTANCE * instance_next_by_priority()
 				{
 					// But some instance was found with a lower priority
 
-					while (best_prev->next_by_priority && 
+					while (best_prev->next_by_priority &&
 						LOCDWORD(best_prev->next_by_priority, PRIORITY) < LOCDWORD(i, PRIORITY))
 					{
 						best_prev = best_prev->next_by_priority;
@@ -785,7 +815,7 @@ INSTANCE * instance_next_by_priority()
 				{
 					// But some instance was found with a higher priority
 
-					while (best_next->prev_by_priority && 
+					while (best_next->prev_by_priority &&
 						LOCDWORD(best_next->prev_by_priority, PRIORITY) > LOCDWORD(i, PRIORITY))
 					{
 						best_next = best_next->prev_by_priority;
@@ -834,10 +864,10 @@ INSTANCE * instance_next_by_priority()
  *  Adds an instance to the dirty instances list. This is a list of all
  *  instances which priority changed since the last execution.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      i				Pointer to the instance
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 

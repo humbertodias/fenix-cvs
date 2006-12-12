@@ -37,19 +37,23 @@ typedef struct _instance
 {
 	void             * locdata ;
 	void             * pridata ;
+	void             * pubdata ;
+
 	int              * code ;
 	int              * codeptr ;
 
 	struct _procdef  * proc ;
 
 	int              private_size ;
+	int              public_size ;
+
 	int				 first_run ;
 
 	/* General list - unsorted */
 
 	struct _instance * next ;
 	struct _instance * prev ;
-	
+
 	/* Dirty instances list */
 
 	struct _instance * next_dirty;
@@ -80,9 +84,15 @@ INSTANCE ;
 #define LOCDWORD(a,b) ( *(Sint32 *) ((Uint8 *)(a->locdata)+b) )
 #define LOCWORD(a,b)  ( *(Uint16 *) ((Uint8 *)(a->locdata)+b) )
 #define LOCBYTE(a,b)  ( *(Uint8  *) ((Uint8 *)(a->locdata)+b) )
+
 #define PRIDWORD(a,b) ( *(Sint32 *) ((Uint8 *)(a->pridata)+b) )
 #define PRIWORD(a,b)  ( *(Uint16 *) ((Uint8 *)(a->pridata)+b) )
 #define PRIBYTE(a,b)  ( *(Uint8  *) ((Uint8 *)(a->pridata)+b) )
+
+#define PUBDWORD(a,b) ( *(Sint32 *) ((Uint8 *)(a->pubdata)+b) )
+#define PUBWORD(a,b)  ( *(Uint16 *) ((Uint8 *)(a->pubdata)+b) )
+#define PUBBYTE(a,b)  ( *(Uint8  *) ((Uint8 *)(a->pubdata)+b) )
+
 #define GLODWORD(b)   ( *(Sint32 *) ((Uint8 *)(globaldata)+b) )
 #define GLOWORD(b)    ( *(Uint16 *) ((Uint8 *)(globaldata)+b) )
 #define GLOBYTE(b)    ( *(Uint8  *) ((Uint8 *)(globaldata)+b) )

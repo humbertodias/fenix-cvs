@@ -93,7 +93,7 @@ bin_PROGRAMS = map
 
 INCLUDES = $(COMMON_CFLAGS)
 
-map_LDADD = -lz  -lungif -lpng
+map_LDADD = $(COMMON_LIBS) -lz  -lungif -lpng
 
 map_SOURCES = map.c
 subdir = map
@@ -157,7 +157,7 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
-map$(EXEEXT): $(map_OBJECTS) $(map_DEPENDENCIES) 
+map$(EXEEXT): $(map_OBJECTS) $(map_DEPENDENCIES)
 	@rm -f map$(EXEEXT)
 	$(LINK) $(map_LDFLAGS) $(map_OBJECTS) $(map_LDADD) $(LIBS)
 
@@ -326,10 +326,6 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	mostlyclean-generic tags uninstall uninstall-am \
 	uninstall-binPROGRAMS uninstall-info-am
 
-
-#AM_CXXFLAGS = -I/usr/include/SDL -I../../include -I../inc
-
-#INCLUDES=-I/usr/include/SDL -I../../include -I../inc -DTARGET_linux
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:

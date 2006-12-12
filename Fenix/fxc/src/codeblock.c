@@ -51,10 +51,10 @@
  *
  *  This function will be called once for each existing code block.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      code			Pointer to the codeblock to modify
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -79,7 +79,7 @@ void codeblock_postprocess (CODEBLOCK * code)
 			}
 			ptr[1] = proc->typeid ;
 		}
-		if (*ptr == MN_JUMP    || *ptr == MN_JFALSE || 
+		if (*ptr == MN_JUMP    || *ptr == MN_JFALSE ||
 		    *ptr == MN_JNOCASE || *ptr == MN_CLONE)
 		{
 			ptr++ ;
@@ -120,10 +120,10 @@ void codeblock_postprocess (CODEBLOCK * code)
  *  Initializes a new code block and allocates initial data
  *  for all its internal structs.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      c			Pointer to the codeblock to initialize
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -157,11 +157,11 @@ void codeblock_init(CODEBLOCK * c)
  *  internal data of the code block. Shouldn't be used
  *  outside this module.
  *
- *  PARAMS : 
+ *  PARAMS :
  *      c			Pointer to the codeblock
  *		count		Additional size in number of members
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -198,7 +198,7 @@ static void codeblock_label_alloc (CODEBLOCK * c, int count)
 	}
 }
 
-int  codeblock_loop_add (CODEBLOCK * c) 
+int  codeblock_loop_add (CODEBLOCK * c)
 {
 	return c->loop_count++ ;
 }
@@ -269,7 +269,7 @@ void codeblock_setpos(CODEBLOCK * c, CODEBLOCK_POS p)
 
 void codeblock_add_block (CODEBLOCK * c, CODEBLOCK_POS from, CODEBLOCK_POS to)
 {
-	if (c->current+(to.current - from.current)+2 >= c->reserved) 
+	if (c->current+(to.current - from.current)+2 >= c->reserved)
 		codeblock_alloc (c, (to.current - from.current + 34) & 0x1F) ;
 
 	memcpy (c->data + c->current, c->data + from.current, 4*(to.current - from.current));
@@ -312,17 +312,19 @@ void codeblock_add (CODEBLOCK * c, int code, int param)
 			codeblock_stepback(c);
 			return ;
 		}
-		else if ((code & 0xFF) == MN_INDEX)
+		else if ((code & MN_MASK) == MN_INDEX)
 		{
 			if (c->data[c->previous] == MN_INDEX)
 			{
 				c->data[c->previous+1] += param ;
 				return ;
 			}
-			if ((c->data[c->previous] & 0xFF) == MN_GLOBAL
-			 || (c->data[c->previous] & 0xFF) == MN_LOCAL
-			 || (c->data[c->previous] & 0xFF) == MN_PRIVATE
-			 || (c->data[c->previous] & 0xFF) == MN_REMOTE)
+			if ((c->data[c->previous] & MN_MASK) == MN_GLOBAL
+			 || (c->data[c->previous] & MN_MASK) == MN_LOCAL
+			 || (c->data[c->previous] & MN_MASK) == MN_PUBLIC
+			 || (c->data[c->previous] & MN_MASK) == MN_REMOTE_PUBLIC
+			 || (c->data[c->previous] & MN_MASK) == MN_PRIVATE
+			 || (c->data[c->previous] & MN_MASK) == MN_REMOTE)
 			{
 				c->data[c->previous+1] += param ;
 				return ;
@@ -330,10 +332,10 @@ void codeblock_add (CODEBLOCK * c, int code, int param)
 		}
 		else if (code == MN_POP)
 		{
-			switch (c->data[c->previous] & 0xFF)
+			switch (c->data[c->previous] & MN_MASK)
 			{
 				case MN_LET:
-					c->data[c->previous] = MN_LETNP | (c->data[c->previous] & ~0xFF);
+					c->data[c->previous] = MN_LETNP | (c->data[c->previous] & ~MN_MASK);
 					return ;
 				case MN_CALL:
 					c->data[c->previous] = MN_PROC ;
@@ -343,23 +345,29 @@ void codeblock_add (CODEBLOCK * c, int code, int param)
 					return ;
 			}
 		}
-		else if ((code & 0xFF) == MN_PTR)
+		else if ((code & MN_MASK) == MN_PTR)
 		{
 			/* Mismo caso */
 
-			switch (c->data[c->previous] & 0xFF)
+			switch (c->data[c->previous] & MN_MASK)
 			{
 				case MN_PRIVATE:
-					c->data[c->previous] = MN_GET_PRIV | (c->data[c->previous] & ~0xFF) ;
+					c->data[c->previous] = MN_GET_PRIV   | (c->data[c->previous] & ~MN_MASK) ;
 					return ;
 				case MN_LOCAL:
-					c->data[c->previous] = MN_GET_LOCAL | (c->data[c->previous] & ~0xFF) ;
+					c->data[c->previous] = MN_GET_LOCAL  | (c->data[c->previous] & ~MN_MASK) ;
+					return ;
+				case MN_PUBLIC:
+					c->data[c->previous] = MN_GET_PUBLIC | (c->data[c->previous] & ~MN_MASK) ;
+					return ;
+				case MN_REMOTE_PUBLIC:
+					c->data[c->previous] = MN_GET_REMOTE_PUBLIC | (c->data[c->previous] & ~MN_MASK) ;
 					return ;
 				case MN_GLOBAL:
-					c->data[c->previous] = MN_GET_GLOBAL | (c->data[c->previous] & ~0xFF) ;
+					c->data[c->previous] = MN_GET_GLOBAL | (c->data[c->previous] & ~MN_MASK) ;
 					return ;
 				case MN_REMOTE:
-					c->data[c->previous] = MN_GET_REMOTE | (c->data[c->previous] & ~0xFF) ;
+					c->data[c->previous] = MN_GET_REMOTE | (c->data[c->previous] & ~MN_MASK) ;
 					return ;
 			}
 		}
@@ -367,10 +375,11 @@ void codeblock_add (CODEBLOCK * c, int code, int param)
 
 	c->previous2 = c->previous;
 	c->previous  = c->current ;
-
 	c->data[c->current++] = code ;
-	if (MN_PARAMS(code) > 0) 
+
+	if (MN_PARAMS(code) > 0) {
 		c->data[c->current++] = param ;
+    }
 
 	if (c->current+2 >= c->reserved) codeblock_alloc (c, 32) ;
 }

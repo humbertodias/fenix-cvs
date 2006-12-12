@@ -146,6 +146,12 @@ mnemonics[] =
 	{ "DEBUG", MN_DEBUG, 1 },
 	{ "------", MN_SENTENCE, 1 },
 
+	{ "PUBLIC", MN_PUBLIC, 1 },
+	{ "GET_PUBLIC", MN_GET_PUBLIC, 1 },
+
+	{ "REMOTE_PUBLIC", MN_REMOTE_PUBLIC, 1 },
+	{ "GET_REMOTE_PUBLIC", MN_GET_REMOTE_PUBLIC, 1 },
+
 	{ 0, -1 }
 } ;
 
@@ -156,7 +162,7 @@ void mnemonic_dump (int i, int param)
 
 	while (mnemonics[n].name)
 	{
-		if (mnemonics[n].code == (i & 0xFF))
+		if (mnemonics[n].code == (i & MN_MASK))
 		{
 			switch (MN_TYPEOF(i))
 			{
@@ -185,13 +191,19 @@ void mnemonic_dump (int i, int param)
 					printf ("         ") ;
 					break ;
 			}
-			printf ("%-12s", mnemonics[n].name) ;
-			if (i == MN_SYSCALL || i == MN_SYSPROC)
+
+			printf ("%-20s", mnemonics[n].name) ;
+			if (i == MN_SYSCALL || i == MN_SYSPROC) {
 				printf ("%-8s", sysproc_name(param)) ;
-			else if (i == (MN_PUSH | MN_FLOAT))
+			} else if (i == (MN_PUSH | MN_FLOAT)) {
 				printf ("%-8f", *(float *)&param) ;
-			else if (i & MN_1_PARAMS)
-				printf ("%-8d", param) ;
+			} else {
+			    switch(MN_PARAMS(i)){
+			        case    1:
+				            printf ("%-8d", param) ;
+			                break;
+			    }
+			}
 			printf ("\n") ;
 		}
 		n++ ;
@@ -206,7 +218,7 @@ void codeblock_dump (CODEBLOCK * c)
 		showdir = 0 ;
 		for (n = 0 ; n < c->label_count ; n++)
 		{
-			if (c->labels[n] == i) 
+			if (c->labels[n] == i)
 			{
 				if (!showdir) printf ("\n") ;
 				printf ("Label %d:\n", n) ;
@@ -233,7 +245,7 @@ void codeblock_dump (CODEBLOCK * c)
 		else
 			printf ("\t") ;
 
-		mnemonic_dump (c->data[i], c->data[i+1]) ;
+		mnemonic_dump (c->data[i], c->data[i+1] );
 
 	}
 	printf ("%d:\n", i) ;

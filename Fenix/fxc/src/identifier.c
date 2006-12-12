@@ -49,7 +49,9 @@ int identifier_hash_value (const char * string)
 	int t = 0 ;
 	const char * ptr = string ;
 
-	while (*ptr) t = (t << 1) | *ptr++ ;
+/*	while (*ptr) t = (t << 1) | *ptr++ ; */
+	while (*ptr) t = (t << 3) | ( (*ptr++) & 0x07 ) ; /* Mejor dispersion en el hashing */
+
 	return (t & 63) ;
 }
 
@@ -92,16 +94,18 @@ void identifier_init ()
 
 void identifier_dump ()
 {
-	int i ;
+	int i, ii ;
 	identifier * ptr ;
 
 	printf ("---- %d identifiers ----\n", identifier_count) ;
 	for (i = 0 ; i < 64 ; i++)
 	{
 		ptr = identifier_hash[i] ;
+		ii = 0;
 		while (ptr)
 		{
-			printf ("%4d: %-32s [%04d]\n", ptr->code, ptr->name, i) ;
+			ii++;
+			printf ("%4d: %-32s [%04d] [%3d]\n", ptr->code, ptr->name, i, ii) ;
 			ptr = ptr->next ;
 		}
 	}
@@ -130,7 +134,7 @@ int identifier_add_as (const char * string, int code)
 	w->next = identifier_hash[hash] ;
 	identifier_hash[hash] = w ;
 	identifier_count++ ;
-	
+
 	return 1 ;
 }
 
@@ -170,8 +174,9 @@ int i ;
 		ptr = identifier_hash[i] ;
 		while (ptr)
 		{
-			if (ptr->code == code)
+			if (ptr->code == code) {
 				return ptr->line ;
+			}
 			ptr = ptr->next ;
 		}
 	}
@@ -189,8 +194,9 @@ int i ;
 		ptr = identifier_hash[i] ;
 		while (ptr)
 		{
-			if (ptr->code == code)
+			if (ptr->code == code) {
 				return ptr->f ;
+			}
 			ptr = ptr->next ;
 		}
 	}
@@ -207,8 +213,9 @@ const char * identifier_name (int code)
 		ptr = identifier_hash[i] ;
 		while (ptr)
 		{
-			if (ptr->code == code)
+			if (ptr->code == code) {
 				return ptr->name ;
+			}
 			ptr = ptr->next ;
 		}
 	}

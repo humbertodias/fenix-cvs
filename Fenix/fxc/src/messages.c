@@ -53,7 +53,7 @@
 #define MSG_INVALID_PARAM       "Parameter name invalid"
 #define MSG_INVALID_PARAMT      "Parameter type invalid"
 #define MSG_TOO_MANY_PARAMS     "Too many parameters in a definition"
-#define MSG_INCORRECT_PARAMC    "Incorrect number of parameters"
+#define MSG_INCORRECT_PARAMC    "Incorrect number of parameters. Function: %s MinParams: %d."
 #define MSG_NO_BEGIN            "BEGIN expected"
 #define MSG_NO_END              "END expected"
 #define MSG_ELSE_WOUT_IF        "ELSE without IF"
@@ -75,7 +75,7 @@
 #define MSG_VARIABLE_REQUIRED   "Variable required"
 #define MSG_STRUCT_REQUIRED     "Struct required"
 #define MSG_DIVIDE_BY_ZERO      "Division by zero"
-#define MSG_TYPES_NOT_THE_SAME  "Values are of incompatible type" 
+#define MSG_TYPES_NOT_THE_SAME  "Values are of incompatible type"
 #define MSG_CONSTANT_EXP        "Constant value expected"
 #define MSG_STRING_EXP          "String expected"
 #define MSG_NO_LOOP             "Out of loop"
@@ -103,6 +103,7 @@
 #define MSG_CONVERSION			"Unsupported data type cast"
 #define MSG_PROC_ALREADY_DEFINED "Process already defined"
 #define MSG_FRAME_REQUIRES_INT  "FRAME requires an INT return value type"
+#define MSG_VARIABLE_ERROR         "Variable already defined as process, expected type or variable name"
 
 #else
 
@@ -134,7 +135,7 @@
 #define MSG_INVALID_PARAM       "Nombre de parametro incorrecto"
 #define MSG_INVALID_PARAMT      "Tipo de parametro incorrecto"
 #define MSG_TOO_MANY_PARAMS     "Demasiados parametros en definicion de proceso"
-#define MSG_INCORRECT_PARAMC    "El numero de parametros es incorrecto"
+#define MSG_INCORRECT_PARAMC    "El numero de parametros es incorrecto. Funcion: %s Parametros Minimos: %d"
 #define MSG_NO_BEGIN            "Se esperaba BEGIN"
 #define MSG_NO_END              "Se esperaba END"
 #define MSG_ELSE_WOUT_IF        "ELSE sin IF"
@@ -156,7 +157,7 @@
 #define MSG_VARIABLE_REQUIRED   "Se requiere una variable"
 #define MSG_STRUCT_REQUIRED     "Se requiere una estructura"
 #define MSG_DIVIDE_BY_ZERO      "Division por cero"
-#define MSG_TYPES_NOT_THE_SAME  "Los datos no son del mismo tipo" 
+#define MSG_TYPES_NOT_THE_SAME  "Los datos no son del mismo tipo"
 #define MSG_CONSTANT_EXP        "Se esperaba un valor constante"
 #define MSG_STRING_EXP          "Se esperaba una cadena"
 #define MSG_NO_LOOP             "Fuera de bucle"
@@ -184,5 +185,6 @@
 #define MSG_CONVERSION			"Conversión de tipo de dato no soportada"
 #define MSG_PROC_ALREADY_DEFINED "Proceso ya definido"
 #define MSG_FRAME_REQUIRES_INT  "FRAME requiere que el proceso devuelva un tipo INT"
+#define MSG_VARIABLE_ERROR         "Variable definida como proceso, se espera tipo o nombre de variable"
 
 #endif

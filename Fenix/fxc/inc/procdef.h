@@ -50,6 +50,7 @@
 #define PROC_USES_FRAME 	0x01
 #define PROC_USES_LOCALS	0x02
 #define PROC_FUNCTION		0x04
+#define PROC_USES_PUBLICS   0x08
 
 typedef struct _sentence
 {
@@ -64,6 +65,11 @@ typedef struct _procdef
 {
 	VARSPACE * privars ;
 	segment  * pridata ;
+
+    /* (2006/11/19 23:15 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+	VARSPACE * pubvars ;
+	segment  * pubdata ;
+	/* (2006/11/19 23:15 GMT-03:00, Splinter - jj_arg@yahoo.com) */
 
 	int typeid ;
 	int identifier ;
@@ -82,6 +88,7 @@ typedef struct _procdef
 PROCDEF ;
 
 extern int procdef_count ;
+extern int procdef_maxid ;
 
 extern int       procdef_getid() ;
 extern PROCDEF * procdef_new (int typeid, int identifier) ;
