@@ -2617,6 +2617,64 @@ int compile_sentence_end ()
 
 extern int dcb_options ;
 
+void basetype_describe (char * buffer, BASETYPE t)
+{
+	switch (t)
+	{
+		case TYPE_INT:
+			sprintf (buffer, "INT") ;
+			return ;
+
+		case TYPE_DWORD:
+			sprintf (buffer, "DWORD") ;
+			return ;
+
+		case TYPE_SHORT:
+			sprintf (buffer, "SHORT") ;
+			return ;
+
+		case TYPE_WORD:
+			sprintf (buffer, "WORD") ;
+			return ;
+
+		case TYPE_BYTE:
+			sprintf (buffer, "BYTE") ;
+			return ;
+
+		case TYPE_CHAR:
+			sprintf (buffer, "CHAR") ;
+			return ;
+
+		case TYPE_SBYTE:
+			sprintf (buffer, "SIGNED BYTE") ;
+			return ;
+
+		case TYPE_STRING:
+			sprintf (buffer, "STRING") ;
+			return ;
+
+		case TYPE_FLOAT:
+			sprintf (buffer, "FLOAT") ;
+			return ;
+
+		case TYPE_STRUCT:
+		    sprintf (buffer, "STRUCT") ;
+
+		case TYPE_ARRAY:
+			sprintf (buffer, "ARRAY") ;
+			return ;
+
+		case TYPE_POINTER:
+			sprintf (buffer, "POINTER") ;
+			return ;
+
+		case TYPE_UNDEFINED:
+		default:
+			sprintf (buffer, "<UNDEFINED>") ;
+			return ;
+	}
+}
+
 void compile_block (PROCDEF * p)
 {
     int loop, last_loop, et1, et2 ;

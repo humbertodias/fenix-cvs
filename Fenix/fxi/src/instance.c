@@ -398,11 +398,15 @@ void instance_destroy (INSTANCE * r)
 
 	/* Quita la instancia de la lista */
 
-	if (r->prev) r->prev->next  = r->next ;
-	else         first_instance = r->next ;
+	if (r->prev)
+	    r->prev->next  = r->next ;
+	else
+	    first_instance = r->next ;
 
-	if (r->next) r->next->prev = r->prev ;
-	else         last_instance = r->prev ;
+	if (r->next)
+	    r->next->prev = r->prev ;
+	else
+	    last_instance = r->prev ;
 
 	if (first_instance == r)
 		first_instance = r->next ;

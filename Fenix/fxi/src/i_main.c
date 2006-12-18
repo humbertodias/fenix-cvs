@@ -51,24 +51,35 @@ int must_exit = 0 ;
 int stack[16384] ;
 int * stack_gptr = stack ;
 
-char * stack_dump()
+#ifdef DEBUG
+void stack_dump()
 {
-    static char buffer[2048] ;
     int * ptr = stack  ;
-
-    buffer[0] = 0 ;
+    int i=0;
 
     while (ptr < stack_gptr)
     {
-        sprintf (buffer + strlen(buffer), "%08X ", *ptr++) ;
+        printf ( "%08X ", *ptr++) ;
+        if (i==4){
+            i=0;
+            printf("\n");
+        } else {
+            i++;
+        }
         if (ptr > stack_gptr + 4)
         {
-            strcat (buffer, " ...") ;
+            printf ( " ...") ;
             break ;
         }
     }
-    return buffer ;
+
+    if ( i ){
+        printf("\n");
+    }
+
+    return ;
 }
+#endif
 
 static int compare_instances (const void * ptr1, const void * ptr2)
 {
@@ -91,17 +102,16 @@ void instance_go_all ()
     while (first_instance)
     {
         /* Ejecuta uno a uno todos los procesos */
-
         i_count = 0 ;
 
         while (i = instance_next_by_priority())
         {
-            if (LOCDWORD(i,SAVED_STATUS) != 2)
+            if (LOCDWORD(i,SAVED_STATUS) != STATUS_RUNNING)
                 continue;
 
             if (LOCDWORD(i,FRAME_PERCENT) < 100)
             {
-                if (LOCDWORD(i,SAVED_STATUS) == 2)
+                if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
                 {
                     LOCDWORD(i,TYPE_SCAN) = 0;
                     LOCDWORD(i,ID_SCAN) = 0;
@@ -125,20 +135,20 @@ void instance_go_all ()
             {
                 INSTANCE * next = i->next ;
 
-                if (LOCDWORD(i,STATUS) == 1)
+                if (LOCDWORD(i,STATUS) == STATUS_KILLED)
                 {
                     instance_destroy (i) ;
                 }
                 else
                 {
-                    if (LOCDWORD(i,SAVED_STATUS) == 2)
+                    if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
                     {
                         LOCDWORD(i,FRAME_PERCENT) -= 100 ;
                     }
 
                     LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
 
-                    if (LOCDWORD(i,SAVED_STATUS) == 2)
+                    if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
                     {
                         if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
                         {
@@ -157,11 +167,11 @@ void instance_go_all ()
 
             gprof_frame();
             gprof_begin ("Waiting for next frame");
-                gr_wait_frame() ;
+            gr_wait_frame() ;
             gprof_end   ("Waiting for next frame");
 
             gprof_begin ("Drawing");
-                gr_draw_frame() ;
+            gr_draw_frame() ;
             gprof_end   ("Drawing");
 
             gprof_begin ("Interpreter");
@@ -233,7 +243,8 @@ int instance_go (INSTANCE * r)
     if (debug)
     {
         stack_gptr = stack_ptr ;
-        printf ("%-40s [%4d] ", stack_dump(), (ptr - r->code)) ;
+        stack_dump();
+        printf ("%45s [%4d] ", " ", (ptr - r->code)) ;
         mnemonic_dump (*ptr, ptr[1]) ;
         printf("\n");
         fflush(stdout) ;
@@ -292,10 +303,9 @@ int instance_go (INSTANCE * r)
             proc = procdef_get (ptr[1]) ;
             if (!proc) gr_error ("Error: Procedimiento desconocido\n") ;
 
-            if (proc->flags & (PROC_USES_FRAME | PROC_USES_LOCALS | PROC_USES_PUBLICS ))
+            if (proc->flags & (PROC_USES_FRAME | PROC_USES_LOCALS | PROC_USES_PUBLICS))
             {
                 /* Process uses FRAME or locals, must create an instance */
-
                 i = instance_new (proc, r) ;
                 for (n = 0 ; n < proc->params ; n++)
                     PRIDWORD(i,4*n) = stack_ptr[-proc->params+n] ;
@@ -306,6 +316,7 @@ int instance_go (INSTANCE * r)
                     *stack_ptr++ = instance_go (i) ;
                 else
                     instance_go (i);
+
                 gprof_begin (getid(r->proc->id));
                 ptr += 2 ;
 
@@ -334,32 +345,26 @@ int instance_go (INSTANCE * r)
                 /* This process can be called locally: create a private
                    memory area using the stack */
 
+                /* Solo privadas, si usa otro tipo de variables es una instancia */
+
                 int * old_data      = private_data;
-                int * old_pubdata   = public_data;
 
                 private_data = stack_ptr - proc->params;
-
-                if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - proc->public_size/4 - 128 - 128) // 128 + 128 = 256 = reservado variables publicas y privadas
+                if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - 128) // 128 = reservado variables privadas
                     gr_error ("Stack overflow!");
 
-                stack_ptr += ( proc->private_size/4 - proc->params + proc->public_size/4 ) ;
+                stack_ptr += ( proc->private_size/4 - proc->params /*+ proc->public_size/4*/ ) ;
 
                 if (proc->private_size > proc->params*4) {
                     memcpy ((Uint32 *)private_data + proc->params, proc->pridata + proc->params, proc->private_size - proc->params*4);
                 }
 
-                public_data  = (char *)private_data + proc->private_size;
-
-                if (proc->public_size > 0) {
-                    memcpy (public_data, proc->pubdata, proc->public_size);
-                }
-
                 /* Save the previous process frame (see MN_RETURN) */
                 *stack_ptr++ = *ptr;                            // Instruccion Actual (stack_ptr[-6] in return)
                 *stack_ptr++ = (Sint32) base_code;              // Base Code Actual   (stack_ptr[-5] in return)
-                *stack_ptr++ = (Sint32) (ptr+2);                //                    (stack_ptr[-4] in return)
-                *stack_ptr++ = (Sint32) old_data;               //                    (stack_ptr[-3] in return)
-                *stack_ptr++ = (Sint32) old_pubdata;            //                    (stack_ptr[-2] in return)
+                *stack_ptr++ = (Sint32) proc;                   // Proc Actual        (stack_ptr[-4] in return)
+                *stack_ptr++ = (Sint32) (ptr+2);                //                    (stack_ptr[-3] in return)
+                *stack_ptr++ = (Sint32) old_data;               //                    (stack_ptr[-2] in return)
                 base_code = ptr = proc->code;
             }
             break ;
@@ -394,6 +399,7 @@ int instance_go (INSTANCE * r)
             *stack_ptr++ = (int) ((Uint8 *)private_data + ptr[1]);
             ptr += 2 ;
             break ;
+
         case MN_PUBLIC:
         case MN_PUBLIC | MN_UNSIGNED:
         case MN_PUBLIC | MN_WORD:
@@ -405,6 +411,7 @@ int instance_go (INSTANCE * r)
             *stack_ptr++ = (int) ((Uint8 *)public_data + ptr[1]);
             ptr += 2 ;
             break ;
+
         case MN_LOCAL:
         case MN_LOCAL | MN_UNSIGNED:
         case MN_LOCAL | MN_WORD:
@@ -416,6 +423,7 @@ int instance_go (INSTANCE * r)
             *stack_ptr++ = (int) &LOCDWORD(r, ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_GLOBAL:
         case MN_GLOBAL | MN_UNSIGNED:
         case MN_GLOBAL | MN_WORD:
@@ -427,6 +435,7 @@ int instance_go (INSTANCE * r)
             *stack_ptr++ = (int) &GLODWORD(ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_REMOTE:
         case MN_REMOTE | MN_UNSIGNED:
         case MN_REMOTE | MN_WORD:
@@ -442,6 +451,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr[-1] = (int) &LOCDWORD(i, ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_REMOTE_PUBLIC:
         case MN_REMOTE_PUBLIC | MN_UNSIGNED:
         case MN_REMOTE_PUBLIC | MN_WORD:
@@ -457,30 +467,35 @@ int instance_go (INSTANCE * r)
                 stack_ptr[-1] = (int) &PUBDWORD(i, ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_PRIV:
         case MN_GET_PRIV | MN_FLOAT:
         case MN_GET_PRIV | MN_UNSIGNED:
             *stack_ptr++ = *(int *) ((Uint8 *)private_data + ptr[1]);
             ptr += 2 ;
             break ;
+
         case MN_GET_PUBLIC:
         case MN_GET_PUBLIC | MN_FLOAT:
         case MN_GET_PUBLIC | MN_UNSIGNED:
             *stack_ptr++ = *(int *) ((Uint8 *)public_data + ptr[1]);
             ptr += 2 ;
             break ;
+
         case MN_GET_LOCAL:
         case MN_GET_LOCAL | MN_FLOAT:
         case MN_GET_LOCAL | MN_UNSIGNED:
             *stack_ptr++ = LOCDWORD(r, ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_GLOBAL:
         case MN_GET_GLOBAL | MN_FLOAT:
         case MN_GET_GLOBAL | MN_UNSIGNED:
             *stack_ptr++ = GLODWORD(ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_REMOTE:
         case MN_GET_REMOTE | MN_FLOAT:
         case MN_GET_REMOTE | MN_UNSIGNED:
@@ -491,6 +506,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr[-1] = LOCDWORD(i,ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_REMOTE_PUBLIC:
         case MN_GET_REMOTE_PUBLIC | MN_FLOAT:
         case MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
@@ -501,6 +517,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr[-1] = PUBDWORD(i,ptr[1]) ;
             ptr += 2 ;
             break ;
+
         case MN_PTR:
         case MN_PTR | MN_UNSIGNED:
         case MN_PTR | MN_FLOAT:
@@ -515,26 +532,31 @@ int instance_go (INSTANCE * r)
             string_use ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_PRIV | MN_STRING:
             *stack_ptr++ = *(int *) ((Uint8 *)private_data + ptr[1]);
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_PUBLIC | MN_STRING:
             *stack_ptr++ = *(int *) ((Uint8 *)public_data + ptr[1]);
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_LOCAL | MN_STRING:
             *stack_ptr++ = LOCDWORD(r, ptr[1]) ;
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_GLOBAL | MN_STRING:
             *stack_ptr++ = GLODWORD(ptr[1]) ;
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_REMOTE | MN_STRING:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
@@ -544,6 +566,7 @@ int instance_go (INSTANCE * r)
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_GET_REMOTE_PUBLIC | MN_STRING:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
@@ -553,11 +576,13 @@ int instance_go (INSTANCE * r)
             string_use     ( stack_ptr[-1] ) ;
             ptr += 2 ;
             break ;
+
         case MN_STRING | MN_PTR:
             stack_ptr[-1] = *(Sint32 *)stack_ptr[-1] ;
             string_use     ( stack_ptr[-1] ) ;
             ptr++ ;
             break ;
+
         case MN_STRING | MN_POP:
             string_discard ( stack_ptr[-1] ) ;
             stack_ptr-- ;
@@ -1081,7 +1106,7 @@ int instance_go (INSTANCE * r)
             break ;
 
         case MN_POINTER2STR:
-            stack_ptr[-ptr[1]-1] = string_ptoa(*(void * *)&stack_ptr[-ptr[1]-1]) ;
+            stack_ptr[-ptr[1]-1] = string_ptoa(*(void **)&stack_ptr[-ptr[1]-1]) ;
             string_use (stack_ptr[-ptr[1]-1]) ;
             ptr += 2 ;
             break ;
@@ -1126,8 +1151,7 @@ int instance_go (INSTANCE * r)
 
         case MN_STRACAT:
             n = stack_ptr[-1];
-            strncat (*(char **)(&stack_ptr[-2]), string_get(n),
-                ptr[1] - strlen(*(char **)(&stack_ptr[-2]))) ;
+            strncat (*(char **)(&stack_ptr[-2]), string_get(n),ptr[1] - strlen(*(char **)(&stack_ptr[-2]))) ;
             ((char *)(stack_ptr[-2]))[ptr[1]] = 0;
             stack_ptr[-2] = stack_ptr[-1];
             stack_ptr--;
@@ -1589,30 +1613,20 @@ int instance_go (INSTANCE * r)
             goto break_all ;
 
         case MN_END:
-            if (private_data == r->pridata) /* Esto sera para el Main Process (?) */
+            if (private_data == r->pridata) /* Esto es una nueva instancia */
             {
-                LOCDWORD (r,STATUS)=1 ;
+                LOCDWORD (r,STATUS)= STATUS_KILLED ;
                 stack_gptr = stack_ptr ;
                 goto break_all ;
             }
 
             return_value = LOCDWORD(r, PROCESS_ID);
             *stack_ptr++ = return_value;
-            if (private_data == r->pridata) /* Esto sera para el Main Process (?) */
-            {
-                /* The process is not inside a stack-call */
-
-                LOCDWORD (r,STATUS) = 1 ;
-                stack_ptr-- ;
-                stack_gptr = stack_ptr ;
-                goto break_all ;
-            }
 
         case MN_RETURN:
-
-            if (private_data == r->pridata)
+            if (private_data == r->pridata) /* Esto es una nueva instancia */
             {
-                LOCDWORD (r,STATUS) = 1 ;
+                LOCDWORD (r,STATUS) = STATUS_KILLED ;
                 stack_ptr-- ;
                 stack_gptr = stack_ptr ;
                 return_value = *stack_ptr ;
@@ -1620,15 +1634,24 @@ int instance_go (INSTANCE * r)
             }
 
             /* The process is inside a stack-call */
+            proc         = (PROCDEF *)stack_ptr[-4]; // Recupero el proc de la funcion corriente
+
+            { // Splinter, descarto todas las strings privadas, (como es una funcion y no una instancia, solo hay privadas)
+                int ii;
+                for ( ii=0; ii < (int) proc->private_size/4; ii++ ){
+                    if ( proc->pritypes[ii] == TYPE_STRING ) {
+                        string_discard(private_data[ii]);
+                    }
+                }
+            }
 
             return_value = stack_ptr[-1];
-            ptr = (int *)stack_ptr[-4];
+            ptr = (int *)stack_ptr[-3];
             base_code = (int *)stack_ptr[-5];
 
             int * temp = private_data;
-            private_data = (int *)stack_ptr[-3];
-            public_data  = (int *)stack_ptr[-2];
-            
+            private_data = (int *)stack_ptr[-2];
+
             if (stack_ptr[-6] == MN_CALL) {
                 /* Save a return value */
                 stack_ptr = temp;
@@ -1636,6 +1659,7 @@ int instance_go (INSTANCE * r)
             } else {
                 stack_ptr = temp;
             }
+
             break;
 
         /* Otros */
@@ -1671,7 +1695,7 @@ int instance_go (INSTANCE * r)
     if (stack_ptr == stack)
     {
         r->codeptr = ptr ;
-        if (LOCDWORD (r, STATUS) != 2)
+        if (LOCDWORD (r, STATUS) != STATUS_RUNNING)
             break ;
     }
 #endif
@@ -1683,7 +1707,7 @@ break_all:
 
     /* Check for waiting parent */
 
-    if (r->called_by && LOCDWORD(r, STATUS) == 1 && instance_exists(r->called_by))
+    if (r->called_by && LOCDWORD(r, STATUS) == STATUS_KILLED && instance_exists(r->called_by))
     {
         /* We're returning and the parent is waiting: wake it up */
         if (! ((*r->called_by->stack) & STACK_NO_RETURN_VALUE) )
@@ -1694,13 +1718,13 @@ break_all:
     /* The process should be destroyed immediately,
      * it is a function-type one */
 
-    if (!*ptr || *ptr == MN_RETURN)
+    if (!*ptr || *ptr == MN_RETURN ||*ptr== MN_END) // Splinter
     {
         instance_destroy (r);
         if (was_visible)
             object_list_dirty = 1;
     }
-    else if (LOCDWORD(r, STATUS) != 1 && r->first_run)
+    else if (LOCDWORD(r, STATUS) != STATUS_KILLED && r->first_run)
     {
         r->first_run = 0;
         object_list_dirty = 1;

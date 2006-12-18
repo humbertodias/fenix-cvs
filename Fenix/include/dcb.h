@@ -61,7 +61,7 @@
 /* Estructura del fichero .dcb */
 
 /* Please update the version's high-number between Fenix versions */
-#define DCB_VERSION 0x0400
+#define DCB_VERSION 0x0500
 
 #define DCB_ID_SIZE sizeof(DCB_ID)
 
@@ -152,6 +152,8 @@ typedef struct          /* Cabecera de cada proceso     */
     Uint32  SPublic ;
     Uint32  SCode ;
 
+    Uint32  OPriTypes ;
+
     Uint32  OPrivate ;
     Uint32  OPriVars ;
     Uint32  OPriStrings ;
@@ -173,6 +175,8 @@ typedef struct          /* Cabecera de cada proceso     */
     DCB_SENTENCE    * sentence ;
     DCB_VAR         * privar ;
     DCB_VAR         * pubvar ;
+
+	BASETYPE        * pritypes; // Splinter
 }
 __PACKED
 DCB_PROC ;
