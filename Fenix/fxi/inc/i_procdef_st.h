@@ -53,8 +53,6 @@ typedef struct _procdef
 	int id ;
 	int type ;
 	int flags ;
-
-	BASETYPE    * pritypes ; // Splinter
 }
 PROCDEF ;
 

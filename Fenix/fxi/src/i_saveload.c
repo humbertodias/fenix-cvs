@@ -52,15 +52,15 @@ static int loadtype (file * fp, void * data, DCB_TYPEDEF * var);
  *  FUNCTION : loadvars
  *
  *  Load data from memory to a given file at the current file offset,
- *  using a varspace's type information 
+ *  using a varspace's type information
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually read
  *
  */
@@ -86,13 +86,13 @@ int loadvars (file * fp, void * data, DCB_VAR * var, int nvars)
  *  Load data from memory to a given file at the current file offset,
  *  using type information stored in memory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually read
  *
  */
@@ -115,15 +115,15 @@ int loadtypes (file * fp, void * data, DCB_TYPEDEF * var, int nvars)
  *  FUNCTION : savevars
  *
  *  Save data from memory to a given file at the current file offset,
- *  using a varspace's type information 
+ *  using a varspace's type information
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually written
  *
  */
@@ -149,13 +149,13 @@ int savevars (file * fp, void * data, DCB_VAR * var, int nvars)
  *  Save data from memory to a given file at the current file offset,
  *  using type information stored in memory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually written
  *
  */
@@ -181,12 +181,12 @@ int savetypes (file * fp, void * data, DCB_TYPEDEF * var, int nvars)
  *  using the given type information. This is a convenience function
  *  used by both savevars and savetypes.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the variable type
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually written
  *
  */
@@ -199,7 +199,7 @@ static int savetype (file * fp, void * data, DCB_TYPEDEF * var)
 	const char * str;
 	int len;
 	int partial;
-	
+
 	for (;;)
 	{
 		switch (var->BaseType[n])
@@ -245,9 +245,7 @@ static int savetype (file * fp, void * data, DCB_TYPEDEF * var)
 			case TYPE_STRUCT:
 				for (; count ; count--)
 				{
-					partial = savevars(fp, data, 
-						dcb.varspace_vars[var->Members], 
-						dcb.varspace[var->Members].NVars);
+					partial = savevars(fp, data, dcb.varspace_vars[var->Members], dcb.varspace[var->Members].NVars);
 					data = (Uint8*)data + partial;
 					result += partial;
 				}
@@ -268,12 +266,12 @@ static int savetype (file * fp, void * data, DCB_TYPEDEF * var)
  *  using the given type information. This is a convenience function
  *  used by both loadvars and loadtypes.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		data			Pointer to the data
  *		var				Pointer to the variable type
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually written
  *
  */
@@ -286,7 +284,7 @@ static int loadtype (file * fp, void * data, DCB_TYPEDEF * var)
 	char * str;
 	int len;
 	int partial;
-	
+
 	for (;;)
 	{
 		switch (var->BaseType[n])
@@ -346,8 +344,8 @@ static int loadtype (file * fp, void * data, DCB_TYPEDEF * var)
 			case TYPE_STRUCT:
 				for (; count ; count--)
 				{
-					partial = loadvars(fp, data, 
-						dcb.varspace_vars[var->Members], 
+					partial = loadvars(fp, data,
+						dcb.varspace_vars[var->Members],
 						dcb.varspace[var->Members].NVars);
 					result += partial;
 					data = (Uint8*)data + partial;

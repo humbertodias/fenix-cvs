@@ -89,6 +89,102 @@ static int compare_instances (const void * ptr1, const void * ptr2)
     return LOCDWORD(i2,PRIORITY) - LOCDWORD(i1,PRIORITY) ;
 }
 
+
+static int freevars(void * data, DCB_VAR * var, int nvars);
+static int freetype(int * data, DCB_TYPEDEF * var);
+static void freefuncstrings( PROCDEF * proc, int * data );
+
+static int freevars(void * data, DCB_VAR * var, int nvars)
+{
+	int result = 0;
+	int partial;
+
+	for (; nvars > 0; nvars--, var++)
+	{
+		partial = freetype (data, &var->Type);
+		data = (Uint8*) data + partial;
+		result += partial;
+	}
+	return result;
+}
+
+
+static int freetype(int * data, DCB_TYPEDEF * var)
+{
+	int n = 0;
+	int count = 1;
+	int result = 0;
+	int partial;
+
+	for (;n<MAX_TYPECHUNKS;)
+	{
+		switch (var->BaseType[n])
+		{
+			case    TYPE_FLOAT:
+
+			case    TYPE_INT:
+			case    TYPE_DWORD:
+			case    TYPE_POINTER:
+				    for (; count ; count--) {
+					    result += 4;
+					    data = (Uint8*)data + 4;
+				    }
+				    break;
+
+			case    TYPE_SHORT:
+			case    TYPE_WORD:
+				    for (; count ; count--) {
+					    result += 2;
+					    data = (Uint8*)data + 2;
+				    }
+				    break;
+
+			case    TYPE_BYTE:
+			case    TYPE_SBYTE:
+		    case    TYPE_CHAR:
+				    result += count;
+				    break;
+
+			case    TYPE_STRING:
+				    for (; count ; count--) {
+                        string_discard(*(Uint32 *)data);
+                        data   = (Uint8*)data + 4;
+				        result += 4;
+                    }
+				    break;
+
+			case    TYPE_ARRAY:
+				    count *= var->Count[n];
+				    n++;
+				    continue;
+
+			case    TYPE_STRUCT:
+				    for (; count ; count--) {
+					    partial = freevars(data, dcb.varspace_vars[var->Members], dcb.varspace[var->Members].NVars);
+					    data = (Uint8*)data + partial;
+					    result += partial;
+				    }
+				    break;
+
+			default:
+				    break;
+		}
+		break;
+	}
+	return result;
+}
+
+static void freefuncstrings( PROCDEF * proc, int * data )
+{
+    // Splinter, descarto todas las strings privadas, (como es una funcion y no una instancia, solo hay privadas)
+    int i, partial, s = 0, r;
+
+    for ( i=0; s < proc->private_size; i++ ){
+        r = freetype((Uint8 *)data + s, &dcb.proc[proc->type].privar[i].Type);
+        s += r;
+    }
+}
+
 void instance_go_all ()
 {
     INSTANCE * i;
@@ -230,6 +326,7 @@ int instance_go (INSTANCE * r)
 
     if (!r)
         return 0 ;
+
     if (debug)
         printf ("***** INSTANCE %d ENTRY\n", LOCDWORD(r,PROCESS_ID)) ;
 
@@ -1635,16 +1732,7 @@ int instance_go (INSTANCE * r)
 
             /* The process is inside a stack-call */
 
-            PROCDEF * proc_aux  = (PROCDEF *)stack_ptr[-4]; // Recupero el proc de la funcion corriente
-
-            { // Splinter, descarto todas las strings privadas, (como es una funcion y no una instancia, solo hay privadas)
-                int ii;
-                for ( ii=0; ii < (int) proc_aux->private_size/4; ii++ ){
-                    if ( proc_aux->pritypes[ii] == TYPE_STRING ) {
-                        string_discard(private_data[ii]);
-                    }
-                }
-            }
+            freefuncstrings((PROCDEF *)stack_ptr[-4], private_data); // stack_ptr[-4] = Recupero el proc de la funcion corriente
 
             return_value = stack_ptr[-1];
             ptr = (int *)stack_ptr[-3];
@@ -1745,4 +1833,3 @@ break_all:
 
     return return_value;
 }
-      

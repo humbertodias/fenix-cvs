@@ -152,8 +152,6 @@ typedef struct          /* Cabecera de cada proceso     */
     Uint32  SPublic ;
     Uint32  SCode ;
 
-    Uint32  OPriTypes ;
-
     Uint32  OPrivate ;
     Uint32  OPriVars ;
     Uint32  OPriStrings ;
@@ -175,8 +173,6 @@ typedef struct          /* Cabecera de cada proceso     */
     DCB_SENTENCE    * sentence ;
     DCB_VAR         * privar ;
     DCB_VAR         * pubvar ;
-
-	BASETYPE        * pritypes; // Splinter
 }
 __PACKED
 DCB_PROC ;

@@ -250,11 +250,6 @@ int dcb_load_from (file * fp, int offset)
 			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
 			file_seek (fp, offset + dcb.proc[n].data.OPriVars, SEEK_SET) ;
 			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
-
-            /* Splinter, Para corregir tema de strings no liberadas */
- 		    procs[n].pritypes = (BASETYPE *) malloc(sizeof(BASETYPE) * dcb.proc[n].data.NPriVars) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPriTypes, SEEK_SET) ;
-			file_read (fp, procs[n].pritypes, sizeof(BASETYPE) * dcb.proc[n].data.NPriVars) ;
 		}
 
 		if (dcb.proc[n].data.NPubVars)
