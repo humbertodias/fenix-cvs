@@ -252,13 +252,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	dcb.data.NImports     = nimports ;
 	dcb.data.NSourceFiles = n_files ;
 
-	if (!(options & DCB_DEBUG))
-	{
-		dcb.data.NID      = 0 ;
-		dcb.data.NLocVars = 0 ;
-		dcb.data.NGloVars = 0 ;
-	}
-
 	/* 2. Crear tabla de procesos */
 
 	dcb.proc = (DCB_PROC *) malloc(sizeof(DCB_PROC) * dcb.data.NProcs) ;
@@ -290,13 +283,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 		SPrivate += dcb.proc[n].data.SPrivate ;
 		SPublic  += dcb.proc[n].data.SPublic ;
 
-		if (!(options & DCB_DEBUG))
-		{
-			dcb.proc[n].data.NPriVars   = 0 ;
-			dcb.proc[n].data.NPubVars   = 0 ;
-			dcb.proc[n].data.NSentences = 0 ;
-		}
-
 		dcb.proc[n].sentence = (DCB_SENTENCE *) malloc(sizeof(DCB_SENTENCE) * dcb.proc[n].data.NSentences) ;
 
 		for (i = 0 ; i < dcb.proc[n].data.NSentences ; i++)
@@ -309,7 +295,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
         /* Splinter, tipos de parametros */
         dcb.proc[n].pritypes = (BASETYPE *) malloc(sizeof(BASETYPE) * dcb.proc[n].data.NPriVars) ;
-
       	for (i = 0 ; i < dcb.proc[n].data.NPriVars ; i++) {
             dcb.proc[n].pritypes[i] = procs[n]->privars->vars[i].type.chunk[0].type;
        	}
@@ -394,14 +379,12 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	}
 
 	for (n = 0 ; n < dcb.data.NProcs ; n++)
-        {
-                dcb.proc[n].data.OSentences  = offset ; offset += DCB_SENTENCE_SIZE * dcb.proc[n].data.NSentences ;
+    {
+        dcb.proc[n].data.OSentences  = offset ; offset += DCB_SENTENCE_SIZE * dcb.proc[n].data.NSentences ;
         /* Parametros */
-                if (dcb.proc[n].data.NPriVars) {
-                    dcb.proc[n].data.OPriTypes  = offset ; offset += sizeof(BASETYPE) * dcb.proc[n].data.NPriVars ;
-                }
-                /* Privadas */
-                dcb.proc[n].data.OPriVars    = offset ; offset += DCB_VAR_SIZE * dcb.proc[n].data.NPriVars ;
+        dcb.proc[n].data.OPriTypes  = offset ; offset += sizeof(BASETYPE) * dcb.proc[n].data.NPriVars ;
+        /* Privadas */
+        dcb.proc[n].data.OPriVars    = offset ; offset += DCB_VAR_SIZE * dcb.proc[n].data.NPriVars ;
 		dcb.proc[n].data.OPriStrings = offset ; offset += 4 * dcb.proc[n].data.NPriStrings ;
 		dcb.proc[n].data.OPrivate    = offset ; offset += dcb.proc[n].data.SPrivate ;
 		/* Publicas */
@@ -460,9 +443,7 @@ int dcb_save (const char * filename, int options, const char * stubname)
     {
         file_write (fp, dcb.proc[n].sentence, DCB_SENTENCE_SIZE * dcb.proc[n].data.NSentences) ;
         /* Parametros */
-        if (dcb.proc[n].data.NPriVars) {
-            file_write (fp, dcb.proc[n].pritypes, sizeof(BASETYPE) * dcb.proc[n].data.NPriVars) ;
-        }
+        file_write (fp, dcb.proc[n].pritypes, sizeof(BASETYPE) * dcb.proc[n].data.NPriVars) ;
         /* Privadas */
         file_write (fp, dcb.proc[n].privar, DCB_VAR_SIZE * dcb.proc[n].data.NPriVars) ;
 		file_write (fp, procs[n]->privars->stringvars, 4 * dcb.proc[n].data.NPriStrings) ;
@@ -537,17 +518,12 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	printf ("    Datos privados:   %8d bytes\n", SPrivate) ;
 	printf ("    Datos publicos:   %8d bytes\n", SPublic) ;
 	printf ("            Codigo:   %8d bytes\n", SCode) ;
-
-	if (options & DCB_DEBUG)
-	{
 	printf ("Variables globales:   %8d variables \n", dcb.data.NGloVars) ;
 	printf (" Variables locales:   %8d variables \n", dcb.data.NLocVars) ;
 	printf ("Variables privadas:   %8d variables\n", NPriVars) ;
 	printf ("Variables publicas:   %8d variables\n", NPubVars) ;
 	printf ("   Identificadores:   %8d identificadores\n", dcb.data.NID) ;
 	printf ("       Estructuras:   %8d estructuras\n", dcb.data.NVarSpaces) ;
-	}
-
 	printf ("           Cadenas:   %8d cadenas  (%d bytes)\n", dcb.data.NStrings, dcb.data.SText) ;
 
 	if (dcb.data.NFiles) {

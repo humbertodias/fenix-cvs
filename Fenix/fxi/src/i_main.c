@@ -353,7 +353,7 @@ int instance_go (INSTANCE * r)
                 if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - 128) // 128 = reservado variables privadas
                     gr_error ("Stack overflow!");
 
-                stack_ptr += ( proc->private_size/4 - proc->params /*+ proc->public_size/4*/ ) ;
+                stack_ptr += ( proc->private_size/4 - proc->params ) ;
 
                 if (proc->private_size > proc->params*4) {
                     memcpy ((Uint32 *)private_data + proc->params, proc->pridata + proc->params, proc->private_size - proc->params*4);
@@ -1634,12 +1634,13 @@ int instance_go (INSTANCE * r)
             }
 
             /* The process is inside a stack-call */
-            proc         = (PROCDEF *)stack_ptr[-4]; // Recupero el proc de la funcion corriente
+
+            PROCDEF * proc_aux  = (PROCDEF *)stack_ptr[-4]; // Recupero el proc de la funcion corriente
 
             { // Splinter, descarto todas las strings privadas, (como es una funcion y no una instancia, solo hay privadas)
                 int ii;
-                for ( ii=0; ii < (int) proc->private_size/4; ii++ ){
-                    if ( proc->pritypes[ii] == TYPE_STRING ) {
+                for ( ii=0; ii < (int) proc_aux->private_size/4; ii++ ){
+                    if ( proc_aux->pritypes[ii] == TYPE_STRING ) {
                         string_discard(private_data[ii]);
                     }
                 }
@@ -1744,3 +1745,4 @@ break_all:
 
     return return_value;
 }
+      
