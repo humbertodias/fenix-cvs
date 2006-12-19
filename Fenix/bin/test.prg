@@ -22,7 +22,7 @@ BEGIN
         map = new_map (320, 200, 8) ;
         map_clear (0, map, 0) ;
         option = 0 ;
-        REPEAT 
+        REPEAT
                 IF key(_1): option = 1; END
                 IF key(_2): option = 2; END
                 IF key(_3): option = 3; END
@@ -66,19 +66,19 @@ BEGIN
 
         Header ("400 sprites") ;
         FROM x = 0 TO 400: FallingObject(100, 100, 0, 0); END
-        WHILE !key(_ESC): FRAME; END; 
+        WHILE !key(_ESC): FRAME; END;
         signal (TYPE FallingObject, S_KILL) ;
         WHILE  key(_ESC): FRAME; END;
         Header ("100 rotating sprites") ;
         FROM x = 0 TO 100: FallingObject(101, 100, 0, rand(500,1000)); END
         WHILE !key(_ESC): FRAME; END
         signal (TYPE FallingObject, S_KILL) ;
-        WHILE  key(_ESC): FRAME; END; 
+        WHILE  key(_ESC): FRAME; END;
         Header ("100 sprites with transparency") ;
         FROM x = 0 TO 100: FallingObject(100, 100, 4, 0); END
         WHILE !key(_ESC): FRAME; END
         signal (TYPE FallingObject, S_KILL) ;
-        WHILE  key(_ESC): FRAME; END; 
+        WHILE  key(_ESC): FRAME; END;
         Header ("100 scaled up sprites") ;
         FROM x = 0 TO 100: FallingObject(100, 150, 0, 0); END
         WHILE !key(_ESC): FRAME; END
@@ -100,16 +100,16 @@ BEGIN
                 IF (x > 305 || x < 15) xspeed = -xspeed; END
                 y += yspeed++ ;
                 IF (yspeed < -14) yspeed = -14; END
-                IF (y > 180) 
-                        yspeed = -inispeed ; 
-                        IF (inispeed > 1) 
-                                inispeed--; 
-                        ELSE              
-                                inispeed = 15; 
+                IF (y > 180)
+                        yspeed = -inispeed ;
+                        IF (inispeed > 1)
+                                inispeed--;
+                        ELSE
+                                inispeed = 15;
                         END
                 END
                 IF (out_region(ID, 0)) y = -rand(20, 100) ; inispeed = 15 ; END
-                 
+
                 angle += angleinc ;
                 FRAME ;
         END
@@ -231,7 +231,7 @@ BEGIN
         scroll[0].flags2 = 129 ;
         scroll[1].flags2 = 129 ;
         scroll[2].flags2 = 129 ;
-        scroll[3].flags2 = 129 ; 
+        scroll[3].flags2 = 129 ;
         Header ("Scroll test") ;
         REPEAT: FRAME; UNTIL key(_esc);
         fade_off() ;
@@ -245,13 +245,13 @@ PROCESS ScrollSphere (x, y, graph)
 BEGIN
         priority = 100 ;
         ctype = c_scroll;
-        LOOP 
+        LOOP
                 IF (key(_right)) x += 4 ; END
                 IF (key(_left))  x -= 4 ; END
                 IF (key(_down))  y += 4 ; END
                 IF (key(_up))    y -= 4 ; END
                 IF (key(_space)) x = y = 0 ; END
-                FRAME; 
+                FRAME;
         END
 END
 
@@ -294,6 +294,7 @@ BEGIN
                         Mode7Object (a, b, 100) ;
                 END
         END
+        FRAME;
         LOOP
                 m7[0].z = m7[0].height ;
                 m7[1].z = m7[1].height ;
@@ -334,7 +335,7 @@ BEGIN
                         height = 0 ;
                         speed = rand(5, 15) ;
                 END
-                FRAME; 
+                FRAME;
         END
 END
 
@@ -405,7 +406,7 @@ BEGIN
                 xput (0, graphic, 160, 100, 0, 400, 0, 0) ;
                 x = mouse.x / 4 - (40-WIDTH/2);
                 y = mouse.y / 4 - (25-HEIGHT/2);
-                
+
                 IF mouse.left:
                         drawing_color (wall_color) ;
                         draw_line (x, y, last_x, last_y) ;
@@ -434,7 +435,7 @@ BEGIN
                 IF key(_space):
                         FRAME ;
                         ClearRoute() ;
-                        IF !path_find(0, graphic, start_x, start_y, 
+                        IF !path_find(0, graphic, start_x, start_y,
                                 end_x, end_y, PF_NODIAG):
                                 delete_text(title) ;
                                 title = write (0, 160, 6, 1, "The path is blocked") ;
@@ -491,7 +492,7 @@ END
 
 PRIVATE proc ;
 BEGIN
-        
+
         FULL_SCREEN = FALSE ;
         LOOP
                 proc = Menu() ;
