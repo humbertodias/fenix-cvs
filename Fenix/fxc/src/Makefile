@@ -59,11 +59,11 @@ POST_INSTALL = :
 NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
-build_alias = 
+build_alias =
 build_triplet = i686-pc-mingw32
-host_alias = 
+host_alias =
 host_triplet = i686-pc-mingw32
-target_alias = 
+target_alias =
 target_triplet = i686-pc-mingw32
 
 OBJCOMMONDIR=../../obj/
@@ -77,9 +77,9 @@ CC = gcc
 COMMON_CFLAGS = -I/usr/include/libpng10/ -DTARGET_win32
 COMMON_LIBS = -lz -lshlwapi
 DEPDIR = .deps
-DO_FXC = 
-DO_FXI = 
-DO_MAP = 
+DO_FXC =
+DO_FXI =
+DO_MAP =
 INSTALL_STRIP_PROGRAM = ${SHELL} $(install_sh) -c -s
 MAINT = #
 PACKAGE = fenix
@@ -94,10 +94,10 @@ SDL_CONFIG = /usr/local/bin/sdl-config
 SDL_LIBS = -L/usr/local/lib -lmingw32 -lSDLmain -lSDL -mwindows
 endif
 
-STRIP = 
+STRIP =
 VERSION = 0.85cvs
 am__include = include
-am__quote = 
+am__quote =
 install_sh = /c/Fenix/install-sh
 bin_PROGRAMS = fxc
 
@@ -128,11 +128,11 @@ fxc_OBJECTS = $(am_fxc_OBJECTS)
 fxc_DEPENDENCIES =
 fxc_LDFLAGS =
 
-DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.85cvs\" -DPACKAGE_STRING=\"fenix\ 0.85cvs\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.85cvs\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
+DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.85cvs\" -DPACKAGE_STRING=\"fenix\ 0.85cvs\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.85cvs\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1
 DEFAULT_INCLUDES =  -I. -I$(srcdir)
 CPPFLAGS = -I/usr/local/include -L/usr/local/include
-LDFLAGS = 
-LIBS = 
+LDFLAGS =
+LIBS =
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
 DEP_FILES = ./$(DEPDIR)/c_code.Po ./$(DEPDIR)/c_data.Po \

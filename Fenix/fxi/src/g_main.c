@@ -2404,6 +2404,7 @@ void gr_error (const char *fmt, ...)
 #else
 	fprintf (stderr, "%s\n", text) ;
 #endif
+
 	do_exit (1) ;
 }
 

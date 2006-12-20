@@ -36,7 +36,7 @@
  *  VERSION
  */
 
-#define VERSION "FXI 0.86e " __DATE__ " " __TIME__
+#define VERSION "FXI 0.86g " __DATE__ " " __TIME__
 
 /*
  *  HEADER FILES
@@ -67,7 +67,7 @@
 #define TYPE_FLOAT  4
 #define TYPE_POINTER 19
 #endif
-	
+
 /*
  *  ENDIANESS TRICKS
  */

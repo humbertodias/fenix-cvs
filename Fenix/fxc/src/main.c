@@ -38,7 +38,7 @@
 
 #include "fxc.h"
 
-#define VERSION "FXC 0.86e (" __DATE__ " " __TIME__ ")"
+#define VERSION "FXC 0.86g (" __DATE__ " " __TIME__ ")"
 
 #include "messages.c"
 #include "errors.h"
