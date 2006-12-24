@@ -30,7 +30,7 @@
  *
  * HISTORY:	0.82 - New extended FONT format. Font functions moved to g_font.
  *          0.74 - gr_text_new_var modified to support data types
- *			0.74 - gr_text_put_all modified to suppor new data types 
+ *			0.74 - gr_text_put_all modified to suppor new data types
  *			0.72 - Corrected gr_text_bitmap (WRITE_IN_MAP)
  */
 
@@ -50,7 +50,7 @@
 int fntcolor8 = -1 ;
 Uint16 fntcolor16 = 0xFFFF ;
 
-typedef struct _text 
+typedef struct _text
 {
 	int on ;		/* 1 - Texto ; 2 - VarSTR; 3 - VarINT; 4 - VarFLOAT; 5 - VarWORD; 6 - VarBYTE */
 	int fontid ;
@@ -91,13 +91,13 @@ char *strrev(char *str)
 /*
  *  FUNCTION : get_text
  *
- *  Returns the character string of a given text 
+ *  Returns the character string of a given text
  *  (may be the representation of a integer or float value)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		text			Pointer to the text object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      String contained within the text
  *
  */
@@ -108,7 +108,7 @@ static const char * get_text (TEXT * text)
 	char * aux;
 	int w;
 
-	switch (text->on) 
+	switch (text->on)
 	{
 		case TEXT_TEXT:
 			return text->text;
@@ -149,7 +149,7 @@ static const char * get_text (TEXT * text)
 			return (const char *)(text->var);
 	}
 
-	return "";
+	return NULL;
 }
 
 /*
@@ -157,11 +157,11 @@ static const char * get_text (TEXT * text)
  *
  *  Returns information about a text object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		text			Pointer to the text object
  *		bbox			Region to update with the text bounding box
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the text has changed since last frame
  *
  */
@@ -172,6 +172,10 @@ static int info_text (TEXT * text, REGION * bbox)
 	int x, y, width, height;
 	REGION prev = *bbox;
 	FONT * font;
+
+    // Splinter
+    if (!str)
+        return 0;
 
 	/* Calculate the text dimensions */
 
@@ -278,11 +282,11 @@ static int info_text (TEXT * text, REGION * bbox)
  *
  *  Draws a text object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		text			Pointer to the text object
  *		clip			Clipping region
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -293,6 +297,10 @@ void draw_text (TEXT * text, REGION * clip)
 	int save8, save16;
 	int x, y, width, height;
 	FONT * font;
+
+    // Splinter
+    if (!str)
+        return;
 
 	/* Calculate the text dimensions */
 
@@ -368,13 +376,13 @@ void draw_text (TEXT * text, REGION * clip)
  *
  *  Create a new text, using a fixed text string
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fontid			Font number
  *		x, y			Screen coordinates
  *		alignment		Alignment
  *		text			Pointer to text
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -415,7 +423,7 @@ int gr_text_new_var (int fontid, int x, int y, int alignment, const void * var, 
 	texts[textid].on = type ;
 	if (type > 1)
 		texts[textid].var = var ;
-	
+
 	return textid ;
 }
 
@@ -475,10 +483,13 @@ int gr_text_widthn (int fontid, const unsigned char * text, int n)
 
 	if (fontid < 0 || fontid > 255 || !fonts[fontid])
 		gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
-	
+
+	if (!text || !*text)
+		return 0;
+
 	f = fonts[fontid] ;
-	
-	while (*text && n--) 
+
+	while (*text && n--)
 	{
 		switch (f->charset)
 		{
@@ -504,12 +515,13 @@ int gr_text_margintop (int fontid, const unsigned char * text)
 		gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
 		return 0;
 	}
-	
+
+	if (!text || !*text)
+		return 0;
+
 	f = fonts[fontid] ;
 
-	if (!*text)
-		return 0;
-	while (*text) 
+	while (*text)
 	{
 		switch (f->charset)
 		{
@@ -539,23 +551,23 @@ int gr_text_height (int fontid, const unsigned char * text)
 		return 0;
 	}
 
+	if (!text || !*text)
+		return 0;
+
 	margin = gr_text_margintop (fontid, text);
 	f = fonts[fontid] ;
 
-	if (!*text)
-		return 0;
-
-	while (*text) 
+	while (*text)
 	{
 		if (f->glyph[*text].bitmap)
 		{
 			switch (f->charset)
 			{
 				case CHARSET_ISO8859:
-					if (l < f->glyph[dos_to_win[*text]].yoffset 
+					if (l < f->glyph[dos_to_win[*text]].yoffset
 						  + (int)f->glyph[dos_to_win[*text]].bitmap->height)
 					{
-						l = f->glyph[dos_to_win[*text]].yoffset 
+						l = f->glyph[dos_to_win[*text]].yoffset
 						  + (int)f->glyph[dos_to_win[*text]].bitmap->height ;
 					}
 					break;
@@ -582,19 +594,22 @@ void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const u
 
 	if (!dest) dest = scrbitmap ;
 
-        if (fontid < 0 || fontid > 255 || !fonts[fontid])
-                gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+	if (!text || !*text)
+        return;
 
-        f = fonts[fontid] ;
+    if (fontid < 0 || fontid > 255 || !fonts[fontid])
+        gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+
+    f = fonts[fontid] ;
 
 	/* Se permite imprimir texto antes de inicializar los globales */
 
 	flags = globaldata ? GLODWORD(TEXT_FLAGS) : 0 ;
-	
+
 
 	save8 = syscolor8;
 	save16 = syscolor16;
-	
+
 	if (fntcolor8 == -1)
 	{
 		gr_setcolor (dest->depth == 8 ? gr_find_nearest_color(255,255,255):gr_rgb(255,255,255));
@@ -621,10 +636,10 @@ void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const u
 		}
 
 		ch = f->glyph[current_char].bitmap ;
-		if (ch) 
+		if (ch)
 		{
-			gr_blit (dest, clip, x + f->glyph[current_char].xoffset, 
-				              y + f->glyph[current_char].yoffset, 
+			gr_blit (dest, clip, x + f->glyph[current_char].xoffset,
+				              y + f->glyph[current_char].yoffset,
 							  flags, ch) ;
 		}
 		x += f->glyph[current_char].xadvance ;
@@ -640,12 +655,16 @@ GRAPH * gr_text_bitmap (int fontid, const char * text, int alignment)
 	GRAPH * gr ;
 	int x, y ;
 	FONT   * f ;
-        
-        if (fontid < 0 || fontid > 255 || !fonts[fontid])
-                gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
 
-        f = fonts[fontid] ;
-	
+    if (fontid < 0 || fontid > 255 || !fonts[fontid])
+       gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+
+	// Splinter
+	if (!text || !*text)
+        return NULL;
+
+    f = fonts[fontid] ;
+
 	/* Un refresco de paleta en mitad de gr_text_put puede provocar efectos
 	 * desagradables al modificar el tipo de letra del sistema */
 
@@ -719,6 +738,6 @@ void gr_text_setcolor (int c)
 }
 
 int gr_text_getcolor()
-{	
+{
 	return ((enable_16bits)?fntcolor16:fntcolor8) ;
 }
