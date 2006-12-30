@@ -2600,7 +2600,7 @@ int compile_sentence_end ()
     if (token.type == NOTOKEN)
         return 1;
 
-    if (token.type == IDENTIFIER && token.code == identifier_semicolon) /* ";" or ":" */
+    if (token.type == IDENTIFIER && token.code == identifier_semicolon) /* ";" */
         return 0 ;
 
     /*
@@ -2698,7 +2698,7 @@ void compile_block (PROCDEF * p)
                 token.code == identifier_elseif)    /* "ELSEIF" */
                 break ;
 
-            if (token.code == identifier_semicolon) /* ";" or ":" */
+            if (token.code == identifier_semicolon) /* ";" */
                 continue ;
 
             if (token.code == identifier_colon)     /* ":" */
@@ -2742,7 +2742,7 @@ void compile_block (PROCDEF * p)
                 if (dcb_options & DCB_DEBUG)
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 token_next() ;
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
                     token_back() ;
                     compile_expresion (0,0,TYPE_DWORD) ;
@@ -2762,7 +2762,7 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_debug) /* "DEBUG" */
             {
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 codeblock_add (code, MN_DEBUG, 0) ;
                 compile_sentence_end() ;
                 continue ;
@@ -2775,7 +2775,7 @@ void compile_block (PROCDEF * p)
                 if (dcb_options & DCB_DEBUG)
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 token_next() ;
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
                     token_back() ;
                     compile_expresion (0,0,p->type) ;
@@ -2820,7 +2820,7 @@ void compile_block (PROCDEF * p)
                         token_back() ;
                         compile_expresion (0, 0, TYPE_DWORD);
                         token_next() ;
-                        if (token.type != IDENTIFIER || token.code != identifier_colon) /* ":" */
+                        if (token.type != IDENTIFIER || (token.code != identifier_semicolon && token.code != identifier_colon)) /* ";" or ":" */
                             compile_error (MSG_EXPECTED, "(") ;
                     }
                     else
@@ -2878,7 +2878,7 @@ void compile_block (PROCDEF * p)
 
                 /* Inicializadores */
                 token_next() ;
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
                     token_back() ;
                     do
@@ -2887,9 +2887,9 @@ void compile_block (PROCDEF * p)
                         codeblock_add (code, MN_POP, 0) ;
                         token_next() ;
                     }
-                    while (token.type == IDENTIFIER && token.code == identifier_comma) ;    /* "," */
+                    while (token.type == IDENTIFIER && token.code == identifier_comma) ; /* "," */
                 }
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                     compile_error (MSG_EXPECTED, ";") ;
                 codeblock_loop_start (code, loop, code->current) ;
 
@@ -2898,7 +2898,7 @@ void compile_block (PROCDEF * p)
 
                 /* Condiciones */
                 token_next() ;
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
                     token_back() ;
                     do
@@ -2907,9 +2907,9 @@ void compile_block (PROCDEF * p)
                         codeblock_add (code, MN_BRFALSE, loop) ;
                         token_next() ;
                     }
-                    while (token.type == IDENTIFIER && token.code == identifier_comma) ;    /* "," */
+                    while (token.type == IDENTIFIER && token.code == identifier_comma) ; /* "," */
                 }
-                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                     compile_error (MSG_EXPECTED, ";") ;
                 codeblock_add (code, MN_JUMP, et2) ;
 
@@ -3039,7 +3039,7 @@ void compile_block (PROCDEF * p)
                             compile_error (MSG_EXPECTED, ";") ;
                         compile_block(p) ;
                     }
-                    else if (token.type == IDENTIFIER && token.code == identifier_semicolon)    /* ";" or ":" */
+                    else if (token.type == IDENTIFIER && token.code == identifier_semicolon)    /* ";" */
                         continue ;
                     else if (token.type == IDENTIFIER && token.code == identifier_end)  /* "END" */
                         break ;
@@ -3056,14 +3056,14 @@ void compile_block (PROCDEF * p)
             {
                 loop = codeblock_loop_add (code) ;
                 codeblock_loop_start (code, loop, code->current) ;
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
 
                 last_loop = code->loop_active ;
                 code->loop_active = loop ;
                 compile_block(p) ;
                 code->loop_active = last_loop ;
 
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 codeblock_add (code, MN_REPEAT, loop) ;
                 codeblock_loop_end (code, loop, code->current) ;
                 continue ;
@@ -3176,13 +3176,13 @@ void compile_block (PROCDEF * p)
             {
                 loop = codeblock_loop_add (code) ;
                 codeblock_loop_start (code, loop, code->current) ;
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
 
                 last_loop = code->loop_active ;
                 code->loop_active = loop ;
                 compile_block(p) ;
                 code->loop_active = last_loop ;
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
 
                 if (token.type != IDENTIFIER || token.code != identifier_until) /* "UNTIL" */
                     compile_error (MSG_EXPECTED, "UNTIL") ;
@@ -3199,7 +3199,7 @@ void compile_block (PROCDEF * p)
                     token_back() ;
                     compile_expresion (0, 0, TYPE_DWORD) ;
                     token_next() ;
-                    if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" or ":" */
+                    if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                         compile_error (MSG_EXPECTED, ";") ;
                 }
                 codeblock_add (code, MN_REFALSE, loop) ;
@@ -3217,23 +3217,23 @@ void compile_block (PROCDEF * p)
                     token_back() ;
                     loop = codeblock_loop_add (code) ;
                     codeblock_loop_start (code, loop, code->current) ;
-                                        if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                     compile_expresion (0, 0, TYPE_DWORD) ;
                     token_next() ;
-                    if (token.type != IDENTIFIER || token.code != identifier_colon) /* ":" */
+                    if (token.type != IDENTIFIER || (token.code != identifier_semicolon && token.code != identifier_colon ) ) /* ";" or ":" */
                         compile_error (MSG_EXPECTED, ";") ;
                 }
                 else
                 {
                     loop = codeblock_loop_add (code) ;
                     codeblock_loop_start (code, loop, code->current) ;
-                                        if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                     compile_expresion (0, 0, TYPE_DWORD) ;
                     token_next() ;
                     if (token.type != IDENTIFIER || token.code != identifier_rightp) /* ")" */
                         compile_error (MSG_EXPECTED, ")") ;
                 }
-                                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 codeblock_add (code, MN_BRFALSE, loop) ;
 
                 last_loop = code->loop_active ;
