@@ -1548,6 +1548,7 @@ COMMON_LIBS=" -lz"
 
 if test "$target_os" = "linux-gnu"; then
 	COMMON_CFLAGS=" -Wall -DTARGET_linux"
+	COMMON_LIBS="$COMMON_LIBS -Wl,-Bdynamic -lc -Wl,--dynamic-linker /lib/ld-linux.so.2"
 fi
 
 if test "$target_os" = "mingw32"; then
