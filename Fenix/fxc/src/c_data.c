@@ -141,8 +141,9 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
             }
         }
         token_next() ;
-        if (token.type == IDENTIFIER && token.code == identifier_comma)
+        if (token.type == IDENTIFIER && token.code == identifier_comma){
             continue ;
+        }
         token_back() ;
         break ;
     }
@@ -161,13 +162,13 @@ static BASETYPE get_basetype (VARSPACE * v)
         while (typedef_is_array(t)) {
             t = typedef_reduce(t) ;
         }
-        
+
         if (typedef_is_struct(t)) {
             newtype = get_basetype (typedef_members(t))  ;
         } else {
             newtype = typedef_base(t) ;
         }
-        
+
         if (type != TYPE_UNDEFINED && type != newtype) {
             return TYPE_UNDEFINED ;
         }
@@ -210,19 +211,19 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
             if ((elements % n->count) != 0) {
                 compile_error (MSG_NOT_ENOUGH_INIT);
             }
-    
+
             /* Note - don't ignore a trailing comma! */
             elements = compile_struct_data (n, data, size, 0) ;
-    
+
             if (elements >= n->count) {
                 size -= (elements / n->count);
             }
-    
+
             token_next() ;
             if (token.type != IDENTIFIER || token.code != identifier_rightp) {
                 compile_error (MSG_EXPECTED, ")") ;
             }
-            
+
             token_next() ;
             if ((elements % n->count) == 0 && size > 0 && token.type == IDENTIFIER && token.code == identifier_comma) {
                 continue;
@@ -230,73 +231,73 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
             token_back() ;
             return elements ;
         }
-    
+
         /* Allow empty initialization */
         if (token.type == IDENTIFIER && token.code == identifier_semicolon) {
             return 0 ;
         }
         token_back() ;
-    
+
         for (;;) {
             TYPEDEF next_type = n->vars[position].type ;
-    
+
             /* Next variable is a pointer */
-    
+
             if (typedef_is_pointer (next_type)) {
                 res = compile_expresion(1, 0, TYPE_DWORD) ;
                 if (!res.constant) {
                     compile_error (MSG_INCORRECT_PTR_INIT);
                 }
                 segment_add_as (data, 0, TYPE_POINTER) ;
-                
+
             } else if (typedef_is_array (next_type)) { /* Next variable is an array */
                 int elements = typedef_tcount(next_type) ;
                 BASETYPE base;
-    
+
                 /* Get the array base type */
-    
+
                 while (typedef_is_array(next_type)) {
                     next_type = typedef_reduce(next_type);
                 }
-                
+
                 base = typedef_base(next_type);
-    
+
                 /* Special case: array of structs */
-    
+
                 if (base == TYPE_STRUCT) {
                     compile_struct_data (next_type.varspace, data, elements, 1);
-                    
+
                 } else {
                     token_next();
-    
+
                     /* Special case: intializing char[] strings */
-    
+
                     if (token.type == STRING && next_type.chunk[1].type == TYPE_CHAR) {
                         const char * str = string_get(token.code) ;
                         int subcount = 0 ;
-                        
+
                         if ((int)strlen(str) > typedef_count(next_type)-1) {
                             compile_error(MSG_TOO_MANY_INIT) ;
                         }
-                        
+
                         while (*str) {
                             segment_add_as (data, *str++, TYPE_CHAR) ;
                             subcount++ ;
                         }
-                        
+
                         while (subcount++ < typedef_count(next_type)) {
                             segment_add_as (data, 0, TYPE_CHAR) ;
                         }
-                            
+
                     } else { /* Initializing normal arrays */
                         int has_parents = 1;
                         if (token.type != IDENTIFIER || token.code != identifier_leftp) {
                             has_parents = 0;
                             token_back();
                         }
-    
+
                         compile_array_data (n, data, elements, elements, &base) ;
-    
+
                         if (has_parents) {
                             token_next() ;
                             if (token.type != IDENTIFIER || token.code != token.type != identifier_rightp) {
@@ -307,7 +308,7 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
                 }
             } else if (typedef_is_struct (next_type)) { /* Next variable is another struct */
                 compile_struct_data (next_type.varspace, data, 1, 1) ;
-                
+
             } else { /* Next variable is a single type */
                 res = compile_expresion(1, 0, typedef_base(next_type)) ;
                 if (!res.constant) {
@@ -315,32 +316,32 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
                 }
                 segment_add_as (data, res.value, typedef_base(next_type)) ;
             }
-    
+
             position++ ;
             elements++ ;
             if (position == n->count && size < 2 && sub) {
                 break ;
             }
-    
+
             /* A comma should be here */
-    
+
             token_next() ;
             if (token.type == IDENTIFIER && token.code == identifier_semicolon) {
                 token_back();
                 break ;
             }
-            
+
             if (token.type == IDENTIFIER && token.code == identifier_rightp) {
                 token_back() ;
                 break ;
             }
-            
+
             if (token.type != IDENTIFIER || token.code != identifier_comma) {
                 compile_error (MSG_EXPECTED, ",") ;
             }
-    
+
             /* Wrap around for the next struct */
-    
+
             if (position == n->count) {
                 if (size == 1 && !sub) {
                     compile_error (MSG_TOO_MANY_INIT) ;
@@ -407,6 +408,8 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
     BASETYPE basetype = TYPE_UNDEFINED ;
     int is_pointer = 0 ;
     TYPEDEF type ;
+    TYPEDEF btype ;         // Usada para guardar tipo base en arrays (Splinter)
+    int this_is_array;      // Usada para determinar si recuperar tipo base en arrays (Splinter)
     expresion_result res ;
     segment * s = 0 ;
     VARSPACE * v = 0 ;
@@ -558,7 +561,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
             if ( proc ) {
                 compile_error (MSG_VARIABLE_ERROR);
             }
-            
+
             token_back() ;
             break ;
         }
@@ -590,6 +593,8 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         token_next() ;
 
         /* Compila una estructura no predefinida */
+
+        this_is_array = 0;
 
         if (!s && typedef_is_struct(type)) {
             VARSPACE * members ;
@@ -661,6 +666,10 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         } else if (token.type == IDENTIFIER && token.code == identifier_leftb) { /* Compila un array */
             total_count = 1 ;
 
+            // Para restaurar el tipo base
+            this_is_array = 1;
+            btype=type;
+
             while (token.type == IDENTIFIER && token.code == identifier_leftb) {
                 if (type.depth == MAX_TYPECHUNKS) {
                     compile_error (MSG_TOO_MANY_AL) ;
@@ -717,7 +726,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
                 data->current = n->vars[n->count].offset ;
                 compile_struct_data (type.varspace, data, typedef_count(type), 0);
                 data->current = i ;
-                
+
             } else if (token.type == IDENTIFIER && token.code == identifier_equal) {
                 i = compile_array_data (n, data, total_count, last_count, &basetype) ;
                 assert (basetype != TYPE_UNDEFINED) ;
@@ -738,7 +747,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
                 if (total_count == 0) {
                     compile_error (MSG_EXPECTED, "=") ;
                 }
-                
+
                 for (i = 0 ; i < total_count ; i++) {
                     segment_add_from (data, s) ;
                     for (j = 0 ; j < type.varspace->stringvar_count ; j++) {
@@ -765,7 +774,6 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
                 }
                 token_back() ;
             }
-
         } else if (s && token.type == IDENTIFIER && token.code == identifier_equal) { /* Compila una asignación de valores por defecto */
             segment_add_from (data, s) ;
             i = data->current ;
@@ -830,15 +838,19 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
 
         token_next() ;
         if (token.type == IDENTIFIER && token.code == identifier_comma) {
+            if (this_is_array) {
+                // Restauro el tipo base? Splinter
+                type=btype;
+            }
             continue ;
         }
-        
+
         if (token.type == IDENTIFIER && token.code == identifier_semicolon) {
             basetype = TYPE_UNDEFINED;
             is_pointer = 0 ;
             continue ;
         }
-        
+
         compile_error (MSG_EXPECTED, ";") ;
         token_back() ;
         break ;
@@ -848,7 +860,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         padding -= data->current % padding;
         data->current += padding;
         n->size += padding;
-        
+
         if (data->reserved <= data->current) {
             segment_alloc (data, data->reserved - data->current + 32);
         }
