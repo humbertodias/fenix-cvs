@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <limits.h>
 
-#ifdef TARGET_BeOS
+#ifdef TARGET_BEOS
 #include <dlfcn.h>
 #endif
 
@@ -310,7 +310,7 @@ void compile_import ()
     void        * library = NULL;
     dlfunc      RegisterFunctions ;
 
-#if defined( TARGET_linux ) || defined ( TARGET_BeOS ) || defined ( TARGET_MAC )
+#if defined( TARGET_Linux ) || defined ( TARGET_BEOS ) || defined ( TARGET_MAC ) || defined ( TARGET_BSD )
     char        soname[1024];
     char        * ptr;
 #endif
@@ -323,7 +323,7 @@ void compile_import ()
 
     filename = string_get(token.code) ;
 
-#if defined( TARGET_linux ) || defined ( TARGET_BeOS )
+#if defined( TARGET_Linux ) || defined ( TARGET_BEOS ) || defined ( TARGET_BSD )
     #define DLLEXT      ".so"
     #define SIZEDLLEXT  3
 
@@ -360,8 +360,7 @@ void compile_import ()
     snprintf (soname, 1024, "%s/%s" DLLEXT, files[path_file], filename);
 #endif
 
-
-#ifndef TARGET_win32
+#ifndef TARGET_Win32
     /* Clean the name (strip .DLL, and use lowercase) (Para operativos no WINDOWS) */
 
     for (ptr = soname ; *ptr ; ptr++)

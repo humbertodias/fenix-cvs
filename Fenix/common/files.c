@@ -96,7 +96,7 @@ int file_read (file * fp, void * buffer, int len)
 
 		xf = &x_file[fp->n] ;
 
-		if (len + xf->pos > xf->offset + xf->size) 
+		if (len + xf->pos > xf->offset + xf->size)
 		{
 			xf->eof = 1 ;
 			len = xf->size + xf->offset - xf->pos ;
@@ -109,7 +109,7 @@ int file_read (file * fp, void * buffer, int len)
 	if (fp->type == F_GZFILE)
 	{
 		int result = gzread (fp->gz, buffer, len) ;
-		if ((fp->error = result < 0) != 0) 
+		if ((fp->error = result < 0) != 0)
                         result = 0 ;
 		return result ;
 	}
@@ -166,9 +166,9 @@ int file_gets (file * fp, char * buffer, int len)
 		XFILE * xf ;
 		int l = 0, result = 0 ;
 		char * ptr = buffer ;
-		
+
 		xf = &x_file[fp->n] ;
-		
+
 		fseek (xf->fp, xf->pos, SEEK_SET) ;
 		while (l < len)
 		{
@@ -180,7 +180,7 @@ int file_gets (file * fp, char * buffer, int len)
 			fread (ptr, 1, 1, xf->fp) ;
 			result++ ;
 			xf->pos++ ;
-			if (*ptr++ == '\n') 
+			if (*ptr++ == '\n')
 				break ;
 		}
 		*ptr = 0 ;
@@ -190,7 +190,7 @@ int file_gets (file * fp, char * buffer, int len)
 	{
 		result = gzgets (fp->gz, buffer, len) ;
 	}
-	else 
+	else
 	{
 		result = fgets(buffer, len, fp->fp);
 	}
@@ -219,17 +219,17 @@ int file_gets (file * fp, char * buffer, int len)
 
 /* Escribe en un fichero binario un dato de tipo entero */
 
-int file_writeSint8 (file * fp, Sint8 * buffer) 
+int file_writeSint8 (file * fp, Sint8 * buffer)
 {
 	return file_write (fp, buffer, 1);
 }
 
-int file_writeUint8 (file * fp, Uint8 * buffer) 
+int file_writeUint8 (file * fp, Uint8 * buffer)
 {
 	return file_write (fp, buffer, 1);
 }
 
-int file_writeSint16 (file * fp, Sint16 * buffer) 
+int file_writeSint16 (file * fp, Sint16 * buffer)
 {
 	#if SDL_BYTEORDER == SDL_LIL_ENDIAN
 		return file_write (fp, buffer, 2);
@@ -239,16 +239,16 @@ int file_writeSint16 (file * fp, Sint16 * buffer)
 	#endif
 }
 
-int file_writeUint16 (file * fp, Uint16 * buffer) 
+int file_writeUint16 (file * fp, Uint16 * buffer)
 {
 	return file_writeSint16 (fp, buffer);
 }
 
-int file_writeSint32 (file * fp, Sint32 * buffer) 
+int file_writeSint32 (file * fp, Sint32 * buffer)
 {
 	#if SDL_BYTEORDER == SDL_LIL_ENDIAN
 		return file_write (fp, buffer, 4);
-	#else	
+	#else
 		       file_write (fp, (Uint8 *)buffer + 3, 1);
 		       file_write (fp, (Uint8 *)buffer + 2, 1);
 		       file_write (fp, (Uint8 *)buffer + 1, 1);
@@ -256,24 +256,24 @@ int file_writeSint32 (file * fp, Sint32 * buffer)
 	#endif
 }
 
-int file_writeUint32 (file * fp, Uint32 * buffer) 
+int file_writeUint32 (file * fp, Uint32 * buffer)
 {
 	return file_writeSint32 (fp, (Sint32 *)buffer);
 }
 
 /* Lee de un fichero binario un dato de tipo entero */
 
-int file_readSint8 (file * fp, Sint8 * buffer) 
+int file_readSint8 (file * fp, Sint8 * buffer)
 {
 	return file_read (fp, buffer, 1);
 }
 
-int file_readUint8 (file * fp, Uint8 * buffer) 
+int file_readUint8 (file * fp, Uint8 * buffer)
 {
 	return file_read (fp, buffer, 1);
 }
 
-int file_readSint16 (file * fp, Sint16 * buffer) 
+int file_readSint16 (file * fp, Sint16 * buffer)
 {
 	#if SDL_BYTEORDER == SDL_LIL_ENDIAN
 		return file_read (fp, buffer, 2);
@@ -283,16 +283,16 @@ int file_readSint16 (file * fp, Sint16 * buffer)
 	#endif
 }
 
-int file_readUint16 (file * fp, Uint16 * buffer) 
+int file_readUint16 (file * fp, Uint16 * buffer)
 {
 	return file_readSint16 (fp, buffer);
 }
 
-int file_readSint32 (file * fp, Sint32 * buffer) 
+int file_readSint32 (file * fp, Sint32 * buffer)
 {
 	#if SDL_BYTEORDER == SDL_LIL_ENDIAN
 		return file_read (fp, buffer, 4);
-	#else	
+	#else
 		       file_read (fp, (Uint8 *)buffer + 3, 1);
 		       file_read (fp, (Uint8 *)buffer + 2, 1);
 		       file_read (fp, (Uint8 *)buffer + 1, 1);
@@ -300,7 +300,7 @@ int file_readSint32 (file * fp, Sint32 * buffer)
 	#endif
 }
 
-int file_readUint32 (file * fp, Uint32 * buffer) 
+int file_readUint32 (file * fp, Uint32 * buffer)
 {
 	return file_readSint32 (fp, (Sint32 *)buffer);
 }
@@ -316,7 +316,7 @@ int file_write (file * fp, void * buffer, int len)
 
 		xf = &x_file[fp->n] ;
 
-		if (len + xf->pos > xf->offset + xf->size) 
+		if (len + xf->pos > xf->offset + xf->size)
 		{
 			xf->eof = 1 ;
 			len = xf->size + xf->offset - xf->pos ;
@@ -329,7 +329,7 @@ int file_write (file * fp, void * buffer, int len)
 	if (fp->type == F_GZFILE)
 	{
 		int result = gzwrite (fp->gz, buffer, len) ;
-		if ((fp->error = result < 0) != 0) 
+		if ((fp->error = result < 0) != 0)
                         result = 0 ;
 		return result < len ? 0 : len ;
 	}
@@ -367,7 +367,7 @@ int file_pos (file * fp)
 		return x_file[fp->n].pos - x_file[fp->n].offset ;
 	if (fp->type == F_GZFILE)
 		return gztell(fp->gz) ;
-	
+
 	return ftell (fp->fp) ;
 }
 
@@ -424,11 +424,8 @@ file * file_open (const char * filename, char * mode)
 
 	const char * c, * n ;
 	int i ;
-#ifdef TARGET_linux
+#ifdef PATH_SLASH
 	int j ;
-#endif
-#ifdef TARGET_BEOS
-	int j;
 #endif
 
 	file * f ;
@@ -451,11 +448,7 @@ file * file_open (const char * filename, char * mode)
 	name[2047] = 0;
 	strcpy (path, filename) ;
 	path[c-filename] = 0 ;
-#ifdef TARGET_linux
-	for (j = 0 ; path[j] ; j++)
-		if (path[j] == '\\') path[j] = '/' ;
-#endif
-#ifdef TARGET_BEOS
+#ifdef PATH_SLASH
 	for (j = 0 ; path[j] ; j++)
 		if (path[j] == '\\') path[j] = '/' ;
 #endif
@@ -480,21 +473,7 @@ file * file_open (const char * filename, char * mode)
 	if (strchr(name,'.'))
 	{
 		strcpy (here, strchr(name,'.') + 1) ;
-#ifdef TARGET_linux
-		strcat (here, "/") ;
-#endif
-
-#ifdef TARGET_MAC
-                strcat (here, "/");
-#endif
-
-#ifdef TARGET_BEOS
-                strcat (here, "/");
-#endif
-
-#ifdef TARGET_win32
-		strcat (here, "\\") ;
-#endif
+		strcat (here, PATH_SEP) ;
 		strcat (here, path) ;
 		strcat (here, name) ;
 		if (open_raw (f, here, mode)) return f ;
@@ -504,7 +483,7 @@ file * file_open (const char * filename, char * mode)
 	{
 		strcpy (here, possible_paths[i]) ;
 		strcat (here, name) ;
-#ifdef TARGET_linux
+#ifdef PASH_SLASH
 		for (j = 0 ; here[j] ; j++)
 			if (here[j] == '\\') here[j] = '/' ;
 #endif
@@ -541,7 +520,7 @@ void file_addp  (const char * path)
 	for (n = 0 ; truepath[n] ; n++)
 		if (truepath[n] == '/')
 			truepath[n] = '\\' ;
-	if (truepath[strlen(truepath)-1] != '\\') 
+	if (truepath[strlen(truepath)-1] != '\\')
 		strcat (truepath, "\\") ;
 
 	for (n = 0 ; n < 31 && possible_paths[n] ; n++) ;

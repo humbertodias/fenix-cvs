@@ -37,12 +37,12 @@
         #include <unistd.h>
         #define __stdcall
     #endif
-     #ifdef TARGET_linux
+     #ifdef TARGET_Linux
         #include <dlfcn.h>
         #include <unistd.h>
         #define __stdcall
     #endif
-     #ifdef TARGET_linuxPPC
+     #ifdef TARGET_LinuxPPC
         #include <dlfcn.h>
         #include <unistd.h>
         #define __stdcall
@@ -50,6 +50,11 @@
     #ifdef TARGET_BEOS
         #include <unistd.h>
 	#include <dlfcn.h>
+    #endif
+    #ifdef TARGET_BSD
+    	#include <unistd.h>
+	#include <dlfcn.h>
+	#define __stdcall
     #endif
 
     typedef void (__stdcall  * dlfunc) (void *(*)(char *), int (*)(char *, char *, int, void *));

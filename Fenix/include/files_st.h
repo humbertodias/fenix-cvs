@@ -46,6 +46,15 @@
 #define MAX_PATH	260
 #endif
 
+#ifdef TARGET_Win32
+#define PATH_SEP "\\"
+#define PATH_BACKSLASH
+#else
+#define PATH_SEP "/"
+#define PATH_SLASH
+#endif
+
+
 typedef struct
 {
     int     type ;

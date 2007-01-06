@@ -2055,7 +2055,7 @@ void gr_unlock_screen()
 			while (length--)
 				*extra++ = colorequiv[*original++];
 #ifndef TARGET_MAC
-#ifndef TARGET_linuxPPC
+#ifndef TARGET_LinuxPPC
 			AdMame2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
 				      screen->pixels, screen->pitch,
 					  scrbitmap->width, scrbitmap->height);
@@ -2064,7 +2064,7 @@ void gr_unlock_screen()
 		}
 		else
 		{
-#ifndef TARGET_linuxPPC
+#ifndef TARGET_LinuxPPC
 #ifndef TARGET_MAC
 			AdMame2x (scrbitmap->data, scrbitmap->pitch,
 				      screen->pixels, screen->pitch,

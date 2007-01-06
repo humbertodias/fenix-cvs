@@ -40,13 +40,7 @@
 #endif
 #include <stdlib.h>
 #include <string.h>
-#if defined(TARGET_MAC)
-#include <unistd.h>
-#elif defined(TARGET_BEOS)
-#include <unistd.h>
-#elif defined(TARGET_linux)
-#include <unistd.h>
-#elif defined(TARGET_linuxPPC)
+#if defined(TARGET_MAC) || defined(TARGET_BEOS) || defined(TARGET_Linux) || defined(TARGET_LinuxPPC) || defined(TARGET_BEOS)
 #include <unistd.h>
 #else
 #include <direct.h>
