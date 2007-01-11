@@ -70,6 +70,9 @@
 #ifdef TARGET_DC
 	#define OS_ID 5
 #endif
+#ifdef TARGET_BSD
+	#define OS_ID 6
+#endif
 #ifdef WIN32
 #include <windows.h>
 #endif

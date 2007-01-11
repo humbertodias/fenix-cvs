@@ -48,7 +48,7 @@ AUTOMAKE = ${SHELL} /c/Fenix/missing --run automake-1.7
 AWK = gawk
 CC = gcc
 CCDEPMODE = depmode=gcc3
-CFLAGS = -O3 -finline-functions -ffast-math
+CFLAGS = -O3 -finline-functions -ffast-math -I/usr/local/include
 COMMON_CFLAGS = -I/usr/local/include -DTARGET_Win32
 COMMON_LIBS = -L/usr/local/lib -lz -lshlwapi
 CPP = gcc -E

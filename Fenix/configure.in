@@ -51,8 +51,10 @@ case "$target_os" in
 	    ;;
 
     dragonfly*)
+        INCLUDES="-I/usr/local/include"
+	    LIBS="-pthread -L/usr/local/lib"
         COMMON_CFLAGS="-Wall -DTARGET_BSD"
-		;;
+	    ;;
 esac
 
 AM_INIT_AUTOMAKE(1.6)
@@ -64,18 +66,16 @@ AC_PROG_CC
 AC_CHECK_LIB(m,fabs,LIBS="$LIBS",AC_MSG_RESULT(math library not found))
 
 if test "x$enable_debug" = "xyes"; then
-	CFLAGS="-g"
+	CFLAGS="-g $INCLUDES"
 else
-	CFLAGS="-O3 -finline-functions -ffast-math"
+	CFLAGS="-O3 -finline-functions -ffast-math $INCLUDES"
 fi
 
 dnl librerias para todos
 
-AC_CHECK_LIB(png, png_read_info,[AC_CHECK_HEADER(png.h,,LIBS="$LIBS",)], AC_MSG_ERROR(*** PNG library not found ***), -lz -lm)
+AC_CHECK_LIB(png, png_read_info,[AC_CHECK_HEADER(png.h,LIBS="$LIBS",)], AC_MSG_ERROR(*** PNG library not found ***), -lz -lm)
 
-AC_CHECK_LIB(z, gzsetparams,
-             [AC_CHECK_HEADER(zlib.h,,LIBS="$LIBS",)],
-             [AC_MSG_ERROR(zlib library not found)])
+AC_CHECK_LIB(z, gzsetparams, [AC_CHECK_HEADER(zlib.h,LIBS="$LIBS",)], [AC_MSG_ERROR(zlib library not found)])
 
 dnl fxc o fxi (las SDL)
 if test "$fxc" = yes || test "$fxi" = yes; then

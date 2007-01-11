@@ -40,7 +40,7 @@
 #endif
 #include <stdlib.h>
 #include <string.h>
-#if defined(TARGET_MAC) || defined(TARGET_BEOS) || defined(TARGET_Linux) || defined(TARGET_LinuxPPC) || defined(TARGET_BEOS)
+#ifndef TARGET_Win32
 #include <unistd.h>
 #else
 #include <direct.h>

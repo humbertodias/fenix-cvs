@@ -1545,8 +1545,10 @@ case "$target_os" in
 	    ;;
 
     dragonfly*)
+        INCLUDES="-I/usr/local/include"
+	    LIBS="-pthread -L/usr/local/lib"
         COMMON_CFLAGS="-Wall -DTARGET_BSD"
-		;;
+	    ;;
 esac
 
 am__api_version="1.7"
@@ -3066,9 +3068,9 @@ fi
 
 
 if test "x$enable_debug" = "xyes"; then
-	CFLAGS="-g"
+	CFLAGS="-g $INCLUDES"
 else
-	CFLAGS="-O3 -finline-functions -ffast-math"
+	CFLAGS="-O3 -finline-functions -ffast-math $INCLUDES"
 fi
 
 
@@ -3718,8 +3720,6 @@ echo "${ECHO_T}$ac_cv_header_png_h" >&6
 
 fi
 if test $ac_cv_header_png_h = yes; then
-  :
-else
   LIBS="$LIBS"
 fi
 
@@ -3916,8 +3916,6 @@ echo "${ECHO_T}$ac_cv_header_zlib_h" >&6
 
 fi
 if test $ac_cv_header_zlib_h = yes; then
-  :
-else
   LIBS="$LIBS"
 fi
 
@@ -4361,7 +4359,7 @@ fi
 
 
 
-                                                                                ac_config_files="$ac_config_files  Makefile fxc/Makefile fxc/src/Makefile fxi/Makefile fxi/src/Makefile map/Makefile fpg/Makefile"
+                                                                      ac_config_files="$ac_config_files Makefile fxc/Makefile fxc/src/Makefile fxi/Makefile fxi/src/Makefile map/Makefile fpg/Makefile"
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
 # tests run on this system so they can be shared between configure
@@ -4971,14 +4969,13 @@ for ac_config_target in $ac_config_targets
 do
   case "$ac_config_target" in
   # Handling of arguments.
-  "" ) CONFIG_FILES="$CONFIG_FILES " ;;
-  "Makefile" ) CONFIG_FILES="$CONFIG_FILES Makefile" ;;
-  "fxc/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxc/Makefile" ;;
-  "fxc/src/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxc/src/Makefile" ;;
-  "fxi/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxi/Makefile" ;;
-  "fxi/src/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxi/src/Makefile" ;;
-  "map/Makefile" ) CONFIG_FILES="$CONFIG_FILES map/Makefile" ;;
-  "fpg/Makefile" ) CONFIG_FILES="$CONFIG_FILES fpg/Makefile" ;;
+  "Makefile" ) CONFIG_FILES="$CONFIG_FILES Makefile" ;;
+  "fxc/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxc/Makefile" ;;
+  "fxc/src/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxc/src/Makefile" ;;
+  "fxi/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxi/Makefile" ;;
+  "fxi/src/Makefile" ) CONFIG_FILES="$CONFIG_FILES fxi/src/Makefile" ;;
+  "map/Makefile" ) CONFIG_FILES="$CONFIG_FILES map/Makefile" ;;
+  "fpg/Makefile" ) CONFIG_FILES="$CONFIG_FILES fpg/Makefile" ;;
   "depfiles" ) CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
   *) { { echo "$as_me:$LINENO: error: invalid argument: $ac_config_target" >&5
 echo "$as_me: error: invalid argument: $ac_config_target" >&2;}
