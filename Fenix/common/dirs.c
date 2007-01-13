@@ -36,12 +36,12 @@
 #include "dirs.h"
 #include "xstrings.h"
 #include <string.h>
-#include <malloc.h>
+#include <stdlib.h>
 
 
 #ifdef WIN32
 int base_drive ;
-#endif 
+#endif
 
 char * base_dir ;
 
@@ -50,16 +50,16 @@ char * base_dir ;
  *
  *  Convert a path to the valid OS format
  *
- *  PARAMS : 
+ *  PARAMS :
  *		char * path:	path to convert
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      char *:			converted path
  *
  */
 
 char * dir_path_convert(const char * dir) {
-	
+
 	char *c,*p ;
 
 	p = strdup(dir) ;
@@ -83,9 +83,9 @@ char * dir_path_convert(const char * dir) {
  *
  *  Retrieve current directory
  *
- *  PARAMS : 
+ *  PARAMS :
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      STRING ID pointing to a system string with the current dir
  *
  */
@@ -114,21 +114,21 @@ char * dir_current(void) {
  *
  *  Retrieve current directory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		char * dir:		the new current directory
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		0			- FAILURE
  *		NON_ZERO	- SUCCESS
  *
  */
 
 int dir_change(const char * dir) {
-	
+
 	int r ;
 	char *c ;
-	
-	c = dir_path_convert(dir) ;		
+
+	c = dir_path_convert(dir) ;
 	r = chdir(c) ;
 	free(c) ;
 	return r ;
@@ -141,21 +141,21 @@ int dir_change(const char * dir) {
  *
  *  Retrieve current directory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		char * dir:		the directory to create
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		0			- FAILURE
  *		NON_ZERO	- SUCCESS
  *
  */
 
 int dir_create(const char * dir) {
-	
+
 	char *c ;
 	int r ;
 
-	c = dir_path_convert(dir) ;	
+	c = dir_path_convert(dir) ;
 	r = mkdir(c) ;
 	free(c) ;
 	return r ;
@@ -167,21 +167,21 @@ int dir_create(const char * dir) {
  *
  *  Retrieve current directory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		char * dir:		the directory to delete
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		0			- FAILURE
  *		NON_ZERO	- SUCCESS
  *
  */
 
 int dir_delete(const char * dir) {
-	
+
 	char *c ;
 	int r ;
 
-	c = dir_path_convert(dir) ;	
+	c = dir_path_convert(dir) ;
 	r = rmdir(c) ;
 	free(c) ;
 	return r ;
@@ -193,27 +193,27 @@ int dir_delete(const char * dir) {
  *
  *  Remove a given file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		char * filename: the file to delete
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		0			- FAILURE
  *		NON_ZERO	- SUCCESS
  *
  */
 
 int dir_deletefile(const char * filename) {
-	
+
 	char *c ;
 	int r ;
 
-	c = dir_path_convert(filename) ;	
+	c = dir_path_convert(filename) ;
 	r = unlink(c) ;
 
 	free(c) ;
 
 	if (r==-1) return 0 ;
 	else return 1 ;
-	
+
 
 }

@@ -1549,6 +1549,13 @@ case "$target_os" in
 	    LIBS="-pthread -L/usr/local/lib"
         COMMON_CFLAGS="-Wall -DTARGET_BSD"
 	    ;;
+
+    darwin*)
+            INCLUDES="-I/usr/local/include"
+	    LIBS="-L/usr/local/lib"
+            COMMON_CFLAGS="-Wall -DTARGET_MAC"
+	    ;;
+
 esac
 
 am__api_version="1.7"
