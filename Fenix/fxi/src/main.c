@@ -55,7 +55,7 @@
 #ifdef WIN32
 	#define OS_ID 0
 #endif
-#ifdef TARGET_linux
+#ifdef TARGET_Linux
 	#define OS_ID 1
 #endif
 #ifdef TARGET_BEOS
