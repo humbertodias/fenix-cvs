@@ -253,14 +253,14 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	dcb.data.NSourceFiles = n_files ;
 
     /* Splinter, Correccion para guardar info necesaria */
-/*
+
     if (!(options & DCB_DEBUG))
 	{
 	    dcb.data.NID      = 0 ;
-	    dcb.data.NLocVars = 0 ;
+/*	    dcb.data.NLocVars = 0 ;
 	    dcb.data.NGloVars = 0 ;
-	}
-*/
+*/	}
+
 	/* 2. Crear tabla de procesos */
 
 	dcb.proc = (DCB_PROC *) malloc(sizeof(DCB_PROC) * dcb.data.NProcs) ;

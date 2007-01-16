@@ -1,3 +1,7 @@
+0.87
+- Se cambia version a 0.87 que deberia haber sido asi a partir de los cambios de variables locales
+- Vuelve a tener sentido la compilacion con debug
+
 0.86
 
 - Fix de orden de codigos de instrucciones (sysprocs.h, cambio temporal). Caídas si se cargaban dlls con muchas funciones.
