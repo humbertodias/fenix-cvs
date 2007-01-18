@@ -36,7 +36,7 @@
  *  VERSION
  */
 
-#define VERSION "FXI 0.87 " __DATE__ " " __TIME__
+#define FXI_VERSION "FXI " VERSION " " __DATE__ " " __TIME__
 
 /*
  *  HEADER FILES

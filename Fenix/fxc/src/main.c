@@ -38,7 +38,7 @@
 
 #include "fxc.h"
 
-#define VERSION "FXC 0.87 (" __DATE__ " " __TIME__ ")"
+#define FXC_VERSION "FXC " VERSION " (" __DATE__ " " __TIME__ ")"
 
 #include "messages.c"
 #include "errors.h"
@@ -115,7 +115,7 @@ main (int argc, char **argv)
 	char stubname[256] = "";
 	int i, j ;
 
-	printf (VERSION " - Copyright (C) 1999 José Luis Cebrián Pagüe\n") ;
+	printf (FXC_VERSION " - Copyright (C) 1999 José Luis Cebrián Pagüe\n") ;
 	printf ("Fenix comes with ABSOLUTELY NO WARRANTY; see COPYING for details\n\n") ;
 
 	// Default lang to EN

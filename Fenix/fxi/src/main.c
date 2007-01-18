@@ -169,7 +169,7 @@ main (int argc, char **argv)
 
 	SDL_JoystickEventState (SDL_ENABLE) ;
 
-    gr_con_printf ("¬15" VERSION) ;
+    gr_con_printf ("¬15" FXI_VERSION) ;
 
 	if (fxi)
 	{
@@ -269,7 +269,7 @@ main (int argc, char **argv)
 
 		if (!filename)
 		{
-			gr_error (VERSION "\nCopyright(C) 2002 Fenix Team\nCopyright (C)1999 Jose Luis Cebrian\n"
+			gr_error ( FXI_VERSION "\nCopyright(C) 2002 Fenix Team\nCopyright (C)1999 Jose Luis Cebrian\n"
 				"Fenix comes with ABSOLUTELY NO WARRANTY; see COPYING for details\n\n"
 				"Usage: %s [options] file.dcb\n\n"
 				"   -d       Activate DEBUG mode\n"

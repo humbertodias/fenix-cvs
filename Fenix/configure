@@ -1540,7 +1540,7 @@ case "$target_os" in
     mingw32)
         INCLUDES="-I/usr/local/include"
 	    LIBS="-L/usr/local/lib"
-	    COMMON_CFLAGS="$INCLUDES -DTARGET_Win32"
+	    COMMON_CFLAGS="$INCLUDES -DTARGET_Win32 -DWIN32 -D_WIN32"
 	    COMMON_LIBS="$LIBS -lz -lshlwapi"
 	    ;;
 

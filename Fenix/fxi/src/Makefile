@@ -40,7 +40,7 @@ host_triplet = i686-pc-mingw32
 target_triplet = i686-pc-mingw32
 ACLOCAL = ${SHELL} /c/Fenix/missing --run aclocal-1.7
 AMDEP_FALSE = #
-AMDEP_TRUE =
+AMDEP_TRUE = 
 AMTAR = ${SHELL} /c/Fenix/missing --run tar
 AUTOCONF = ${SHELL} /c/Fenix/missing --run autoconf
 AUTOHEADER = ${SHELL} /c/Fenix/missing --run autoheader
@@ -49,45 +49,45 @@ AWK = gawk
 CC = gcc
 CCDEPMODE = depmode=gcc3
 CFLAGS = -O3 -finline-functions -ffast-math -I/usr/local/include
-COMMON_CFLAGS = -I/usr/local/include -DTARGET_Win32
+COMMON_CFLAGS = -I/usr/local/include -DTARGET_Win32 -DWIN32 -D_WIN32
 COMMON_LIBS = -L/usr/local/lib -lz -lshlwapi
 CPP = gcc -E
-CPPFLAGS =
+CPPFLAGS = 
 CYGPATH_W = echo
-DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.87cvs\" -DPACKAGE_STRING=\"fenix\ 0.87cvs\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.87cvs\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1
+DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.87cvs\" -DPACKAGE_STRING=\"fenix\ 0.87cvs\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.87cvs\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
 DEPDIR = .deps
-DO_FPG =
+DO_FPG = 
 DO_FPG_FALSE = #
-DO_FPG_TRUE =
-DO_FXC =
+DO_FPG_TRUE = 
+DO_FXC = 
 DO_FXC_FALSE = #
-DO_FXC_TRUE =
-DO_FXI =
+DO_FXC_TRUE = 
+DO_FXI = 
 DO_FXI_FALSE = #
-DO_FXI_TRUE =
-DO_MAP =
+DO_FXI_TRUE = 
+DO_MAP = 
 DO_MAP_FALSE = #
-DO_MAP_TRUE =
-ECHO_C =
+DO_MAP_TRUE = 
+ECHO_C = 
 ECHO_N = -n
-ECHO_T =
+ECHO_T = 
 EGREP = grep -E
 EXEEXT = .exe
 INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
 INSTALL_STRIP_PROGRAM = ${SHELL} $(install_sh) -c -s
-LDFLAGS =
-LIBOBJS =
+LDFLAGS = 
+LIBOBJS = 
 LIBS = -L/usr/local/lib
-LTLIBOBJS =
+LTLIBOBJS = 
 MAINT = #
-MAINTAINER_MODE_FALSE =
+MAINTAINER_MODE_FALSE = 
 MAINTAINER_MODE_TRUE = #
 MAKEINFO = ${SHELL} /c/Fenix/missing --run makeinfo
 OBJEXT = o
 PACKAGE = fenix
-PACKAGE_BUGREPORT =
+PACKAGE_BUGREPORT = 
 PACKAGE_NAME = fenix
 PACKAGE_STRING = fenix 0.87cvs
 PACKAGE_TARNAME = fenix
@@ -96,26 +96,26 @@ PATH_SEPARATOR = :
 SDL_CFLAGS = -I/usr/local/include/SDL -D_GNU_SOURCE=1 -Dmain=SDL_main
 SDL_CONFIG = /usr/local/bin/sdl-config
 SDL_LIBS = -L/usr/local/lib -lmingw32 -lSDLmain -lSDL -mwindows
-SET_MAKE =
+SET_MAKE = 
 SHELL = /bin/sh
-STRIP =
+STRIP = 
 VERSION = 0.87cvs
 ac_ct_CC = gcc
-ac_ct_STRIP =
+ac_ct_STRIP = 
 am__fastdepCC_FALSE = #
-am__fastdepCC_TRUE =
+am__fastdepCC_TRUE = 
 am__include = include
-am__quote =
+am__quote = 
 bindir = ${exec_prefix}/bin
 build = i686-pc-mingw32
-build_alias =
+build_alias = 
 build_cpu = i686
 build_os = mingw32
 build_vendor = pc
 datadir = ${prefix}/share
 exec_prefix = ${prefix}
 host = i686-pc-mingw32
-host_alias =
+host_alias = 
 host_cpu = i686
 host_os = mingw32
 host_vendor = pc
@@ -133,7 +133,7 @@ sbindir = ${exec_prefix}/sbin
 sharedstatedir = ${prefix}/com
 sysconfdir = ${prefix}/etc
 target = i686-pc-mingw32
-target_alias =
+target_alias = 
 target_cpu = i686
 target_os = mingw32
 target_vendor = pc
@@ -255,7 +255,7 @@ dirs.$(OBJEXT): ../../common/dirs.c
 regex.$(OBJEXT): ../../common/regex.c
 files.$(OBJEXT): ../../common/files.c
 xctype.$(OBJEXT): ../../common/xctype.c
-fxi$(EXEEXT): $(fxi_OBJECTS) $(fxi_DEPENDENCIES)
+fxi$(EXEEXT): $(fxi_OBJECTS) $(fxi_DEPENDENCIES) 
 	@rm -f fxi$(EXEEXT)
 	$(LINK) $(fxi_LDFLAGS) $(fxi_OBJECTS) $(fxi_LDADD) $(LIBS)
 

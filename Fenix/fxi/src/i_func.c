@@ -3798,7 +3798,7 @@ static int fxi_move_window(INSTANCE * my, int * params) {
     } SDL_SysWMinfo;
     */
 
-    res = XMoveWindow(wminfo.display, wminfo.window, params[0], params[1]);
+    res = XMoveWindow(wminfo.info.x11.display, wminfo.info.x11.window, params[0], params[1]);
 
 #endif
 
