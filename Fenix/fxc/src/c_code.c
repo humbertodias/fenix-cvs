@@ -2065,9 +2065,10 @@ expresion_result compile_subexpresion ()
 
             right = compile_expresion(0,0,TYPE_UNDEFINED) ;
 
-            if (typedef_base(right.type) == TYPE_DWORD && right.constant && right.value == 0) {
+            if ((typedef_base(right.type) == TYPE_DWORD || typedef_base(right.type) == TYPE_INT) && right.constant && right.value == 0) {
                 right.type = base.type ;
             }
+
             if (!typedef_is_pointer(right.type)) {
                 compile_error (MSG_NOT_A_POINTER) ;
             }

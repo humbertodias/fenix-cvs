@@ -28,7 +28,7 @@
  * FILE        : g_profiler.c
  * DESCRIPTION : Profiler module
  *
- * HISTORY:      0.81 - First version 
+ * HISTORY:      0.81 - First version
  */
 
 #include <string.h>
@@ -90,10 +90,10 @@ static int   gprof_activate = 1;
  *  Internal function used to allocate more profile samples. The number
  *  of profile entries has no internal limit.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		count			New value for gprof_allocated
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -140,11 +140,11 @@ static int gprof_allocate (int count)
  *		- Both are children of the same parent and a.average < b.average
  *		- The parent of a should be drawn before b or its parent
  *
- *  PARAMS : 
+ *  PARAMS :
  *		a				Pointer to a sample number
  *		b				Pointer to a sample number
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      < 1 if sample a should be drawn first
  *        0 if it does not matter
  *		> 1 if sample b should be drawn first
@@ -159,7 +159,7 @@ static int gprof_compare (const int * a, const int * b)
 		/* Both are top level */
 		if (samples[*a].parent == -1)
 			return *a - *b ;
-		
+
 		/* Children of the same parent */
 		timediff = (int)((history[*a].average - history[*b].average) * 100.0);
 		if (timediff == 0)
@@ -198,11 +198,11 @@ static int gprof_compare (const int * a, const int * b)
  *
  *  Internal function used to store a sample into the history
  *
- *  PARAMS : 
+ *  PARAMS :
  *		sample			Pointer to the sample object
  *      total			Time elapsed after frame start
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -253,10 +253,10 @@ static void gprof_store (int i, int total)
  *
  *  Initialize the profiler. This should be called at program startup once.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -287,11 +287,11 @@ void gprof_init()
  *
  *  Starts the timing of a program block
  *
- *  PARAMS : 
+ *  PARAMS :
  *		name		Name of the block (it must the same pointer each time,
  *					use a constant string or a constant pointer)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -366,10 +366,10 @@ void gprof_begin (const char * name)
  *
  *  End the timing of a program block
  *
- *  PARAMS : 
+ *  PARAMS :
  *		name		Name of the block (same pointer used in gprof_start!)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -427,10 +427,10 @@ void gprof_end (const char * name)
  *  Call this function at frame start time. It will close any opened
  *  profile samples and update the profiler history.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -539,10 +539,10 @@ void gprof_frame()
  *
  *  Dumps profiler history to a text file (in append mode)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -552,7 +552,7 @@ void gprof_dump (const char * filename)
 	int    n;
 	int    parents_of = -1;
 	FILE * f = fopen (filename, "a");
-	
+
 	if (f == NULL) return;
 
 	fputs ("\n", f);
@@ -582,7 +582,7 @@ void gprof_dump (const char * filename)
 
 		fprintf (f, "%6.02f :%6.02f :%6.02f :%6.02f :  ",
 			history[i].average, history[i].min, history[i].last);
-		
+
 		for (n = 0 ; n < samples[i].parent_count ; n++)
 			fputs ("  ", f);
 
@@ -604,10 +604,10 @@ void gprof_dump (const char * filename)
  *
  *  Reset the profile history
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -619,7 +619,7 @@ void gprof_reset ()
 		history[i].valid = 0;
 
 	gprof_frame_count = 0;
-	
+
 	if (!gprof_active)
 	{
 		gprof_activate = -2;
@@ -631,10 +631,10 @@ void gprof_reset ()
  *
  *  Draw the current profile history to a bitmap
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination graphic
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -702,20 +702,20 @@ void gprof_draw (GRAPH * dest)
 	{
 		i = list[c];
 		if (!history[i].valid) continue;
-		
+
 		if (show_worthless > 0 || !ISWORTHLESS(i))
 		{
 			if (ISWORTHLESS(i))
 				show_worthless--;
 
 			/* Write the history information */
-			
+
 			_snprintf (buffer, 100, "%5.01f %5.01f %5.01f %5.01f : ",
 				history[i].average, history[i].min, history[i].max, history[i].last);
-			
+
 			for (n = 0 ; n < samples[i].parent_count ; n++)
 				strncat (buffer, "  ", 99-strlen(buffer));
-			
+
 			strncat (buffer, samples[i].name, 99-strlen(buffer));
 			gr_sys_puts (dest, x, y+=CHARHEIGHT, buffer, 50);
 		}
@@ -739,10 +739,10 @@ void gprof_draw (GRAPH * dest)
  *
  *  Toggles the profiler
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination graphic
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 

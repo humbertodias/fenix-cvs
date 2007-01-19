@@ -800,24 +800,25 @@ void compile_process ()
        los datos declarados aquí tienen el mismo efecto que si son
        declarados externamente y afectarán a todos los procesos (Ya no va mas esto, ahora los datos locales son locales, Splinter) */
 
-    while ( token.type == IDENTIFIER &&
-                                        ( token.code == identifier_local  ||
+    while ( token.type == IDENTIFIER && ( token.code == identifier_local  ||
                                           token.code == identifier_public ||
                                           token.code == identifier_private ) ) {
         if ( token.code == identifier_local || token.code == identifier_public )
         {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
             /* Ahora las declaraciones locales, son solo locales al proceso, pero visibles desde todo proceso */
-            VARSPACE * v[] = { &global, &local, proc->privars, NULL };
-            compile_varspace (proc->pubvars, proc->pubdata, 1, 1, 0, v, DEFAULT_ALIGNMENT) ;
+            /* Se permite declarar local/publica una variable que haya sido declarada global, es una variable propia, no es la global */
+            VARSPACE * v[] = { &local, proc->privars, NULL };
+            compile_varspace ( proc->pubvars, proc->pubdata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
             token_next () ;
         }
 
         if ( token.code == identifier_private)
         {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
-            VARSPACE * v[] = { &local, &global, proc->pubvars, NULL };
-            compile_varspace (proc->privars, proc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT) ;
+            /* Se permite declarar privada una variable que haya sido declarada global, es una variable propia, no es la global */
+            VARSPACE * v[] = { &local, proc->pubvars, NULL };
+            compile_varspace ( proc->privars, proc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
             token_next () ;
         }
     }
@@ -899,11 +900,11 @@ void compile_program ()
         } else if (token.type == IDENTIFIER && token.code == identifier_local) {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
             VARSPACE * v[] = { &global, NULL };
-            compile_varspace (&local, localdata, 1, 1, 0, v, DEFAULT_ALIGNMENT) ;
+            compile_varspace ( &local, localdata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
         } else if (token.type == IDENTIFIER && token.code == identifier_global) {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
             VARSPACE * v[] = { &local, NULL };
-            compile_varspace (&global, globaldata, 1, 1, 0, v, DEFAULT_ALIGNMENT) ;
+            compile_varspace ( &global, globaldata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
         } else if (token.type == IDENTIFIER && token.code == identifier_private) {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
             VARSPACE * v[] = { &local, &global, NULL };
@@ -970,6 +971,7 @@ void compile_program ()
         printf ("\n---- Global variables\n\n") ;
         varspace_dump (&global, 0) ;
     }
+
     if (local.count && debug)
     {
         printf ("\n---- Local variables\n\n") ;
