@@ -43,9 +43,7 @@
  * - derivative works of the program are allowed.
  */
 
-#define MMX
-
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
 extern int MMX_available;
 #endif
 
@@ -183,200 +181,200 @@ static void internal_scale2x_32_def(Uint32* dst0,
   dst1[1] = src1[0];
 }
 
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
 static void internal_scale2x_16_mmx_single(Uint16* dst, const Uint16* src0, const Uint16* src1, const Uint16* src2, unsigned count) {
   /* always do the first and last run */
   count -= 2*4;
 
-#ifdef __GNUC__        
+  #ifdef __GNUC__
   __asm__ __volatile__(
-                       /* first run */
-                       /* set the current, current_pre, current_next registers */
-                       "pxor %%mm0,%%mm0\n" /* use a fake black out of screen */
-                       "movq 0(%1),%%mm7\n"
-                       "movq 8(%1),%%mm1\n"
-                       "psrlq $48,%%mm0\n"
-                       "psllq $48,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $16,%%mm2\n"
-                       "psrlq $16,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* first run */
+    /* set the current, current_pre, current_next registers */
+    "pxor %%mm0,%%mm0\n" /* use a fake black out of screen */
+    "movq 0(%1),%%mm7\n"
+    "movq 8(%1),%%mm1\n"
+    "psrlq $48,%%mm0\n"
+    "psllq $48,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $16,%%mm2\n"
+    "psrlq $16,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqw %%mm6,%%mm2\n"
-                       "pcmpeqw %%mm6,%%mm4\n"
-                       "pcmpeqw (%2),%%mm3\n"
-                       "pcmpeqw (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqw %%mm1,%%mm2\n"
-                       "pcmpeqw %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqw %%mm6,%%mm2\n"
+    "pcmpeqw %%mm6,%%mm4\n"
+    "pcmpeqw (%2),%%mm3\n"
+    "pcmpeqw (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqw %%mm1,%%mm2\n"
+    "pcmpeqw %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpcklwd %%mm4,%%mm2\n"
-                       "punpckhwd %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpcklwd %%mm4,%%mm2\n"
+    "punpckhwd %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
 
-                       /* next */
-                       "addl $8,%0\n"
-                       "addl $8,%1\n"
-                       "addl $8,%2\n"
-                       "addl $16,%3\n"
+    /* next */
+    "addl $8,%0\n"
+    "addl $8,%1\n"
+    "addl $8,%2\n"
+    "addl $16,%3\n"
 
-                       /* central runs */
-                       "shrl $2,%4\n"
-                       "jz 1f\n"
-                       ASM_JUMP_ALIGN
-                       "0:\n"
+    /* central runs */
+    "shrl $2,%4\n"
+    "jz 1f\n"
+    ASM_JUMP_ALIGN
+    "0:\n"
 
-                       /* set the current, current_pre, current_next registers */
-                       "movq -8(%1),%%mm0\n"
-                       "movq (%1),%%mm7\n"
-                       "movq 8(%1),%%mm1\n"
-                       "psrlq $48,%%mm0\n"
-                       "psllq $48,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $16,%%mm2\n"
-                       "psrlq $16,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* set the current, current_pre, current_next registers */
+    "movq -8(%1),%%mm0\n"
+    "movq (%1),%%mm7\n"
+    "movq 8(%1),%%mm1\n"
+    "psrlq $48,%%mm0\n"
+    "psllq $48,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $16,%%mm2\n"
+    "psrlq $16,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqw %%mm6,%%mm2\n"
-                       "pcmpeqw %%mm6,%%mm4\n"
-                       "pcmpeqw (%2),%%mm3\n"
-                       "pcmpeqw (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqw %%mm1,%%mm2\n"
-                       "pcmpeqw %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqw %%mm6,%%mm2\n"
+    "pcmpeqw %%mm6,%%mm4\n"
+    "pcmpeqw (%2),%%mm3\n"
+    "pcmpeqw (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqw %%mm1,%%mm2\n"
+    "pcmpeqw %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpcklwd %%mm4,%%mm2\n"
-                       "punpckhwd %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpcklwd %%mm4,%%mm2\n"
+    "punpckhwd %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
 
-                       /* next */
-                       "addl $8,%0\n"
-                       "addl $8,%1\n"
-                       "addl $8,%2\n"
-                       "addl $16,%3\n"
+    /* next */
+    "addl $8,%0\n"
+    "addl $8,%1\n"
+    "addl $8,%2\n"
+    "addl $16,%3\n"
 
-                       "decl %4\n"
-                       "jnz 0b\n"
-                       "1:\n"
+    "decl %4\n"
+    "jnz 0b\n"
+    "1:\n"
 
-                       /* final run */
-                       /* set the current, current_pre, current_next registers */
-                       "movq -8(%1),%%mm0\n"
-                       "movq (%1),%%mm7\n"
-                       "pxor %%mm1,%%mm1\n" /* use a fake black out of screen */
-                       "psrlq $48,%%mm0\n"
-                       "psllq $48,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $16,%%mm2\n"
-                       "psrlq $16,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* final run */
+    /* set the current, current_pre, current_next registers */
+    "movq -8(%1),%%mm0\n"
+    "movq (%1),%%mm7\n"
+    "pxor %%mm1,%%mm1\n" /* use a fake black out of screen */
+    "psrlq $48,%%mm0\n"
+    "psllq $48,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $16,%%mm2\n"
+    "psrlq $16,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqw %%mm6,%%mm2\n"
-                       "pcmpeqw %%mm6,%%mm4\n"
-                       "pcmpeqw (%2),%%mm3\n"
-                       "pcmpeqw (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqw %%mm1,%%mm2\n"
-                       "pcmpeqw %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqw %%mm6,%%mm2\n"
+    "pcmpeqw %%mm6,%%mm4\n"
+    "pcmpeqw (%2),%%mm3\n"
+    "pcmpeqw (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqw %%mm1,%%mm2\n"
+    "pcmpeqw %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpcklwd %%mm4,%%mm2\n"
-                       "punpckhwd %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
-                       "emms\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpcklwd %%mm4,%%mm2\n"
+    "punpckhwd %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
+    "emms\n"
 
-                       : "+r" (src0), "+r" (src1), "+r" (src2), "+r" (dst), "+r" (count)
-                       :
-                       : "cc"
-                       );
-#else
+    : "+r" (src0), "+r" (src1), "+r" (src2), "+r" (dst), "+r" (count)
+    :
+    : "cc"
+    );
+  #else
   __asm {
     mov eax, src0;
     mov ebx, src1;
     mov ecx, src2;
     mov edx, dst;
     mov esi, count;
-          
+
     /* first run */
     /* set the current, current_pre, current_next registers */
     pxor mm0,mm0; /* use a fake black out of screen */
@@ -495,7 +493,7 @@ static void internal_scale2x_16_mmx_single(Uint16* dst, const Uint16* src0, cons
     add ebx,8;
     add ecx,8;
     add edx,16;
-          
+
     dec esi;
     jnz label0;
   label1:
@@ -559,202 +557,202 @@ static void internal_scale2x_16_mmx_single(Uint16* dst, const Uint16* src0, cons
 
     emms;
   }
-#endif
+  #endif
 }
 
 static void internal_scale2x_32_mmx_single(Uint32* dst, const Uint32* src0, const Uint32* src1, const Uint32* src2, unsigned count) {
   /* always do the first and last run */
   count -= 2*2;
 
-#ifdef __GNUC__
+  #ifdef __GNUC__
   __asm__ __volatile__(
-                       /* first run */
-                       /* set the current, current_pre, current_next registers */
-                       "pxor %%mm0,%%mm0\n" /* use a fake black out of screen */
-                       "movq 0(%1),%%mm7\n"
-                       "movq 8(%1),%%mm1\n"
-                       "psrlq $32,%%mm0\n"
-                       "psllq $32,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $32,%%mm2\n"
-                       "psrlq $32,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* first run */
+    /* set the current, current_pre, current_next registers */
+    "pxor %%mm0,%%mm0\n" /* use a fake black out of screen */
+    "movq 0(%1),%%mm7\n"
+    "movq 8(%1),%%mm1\n"
+    "psrlq $32,%%mm0\n"
+    "psllq $32,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $32,%%mm2\n"
+    "psrlq $32,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqd %%mm6,%%mm2\n"
-                       "pcmpeqd %%mm6,%%mm4\n"
-                       "pcmpeqd (%2),%%mm3\n"
-                       "pcmpeqd (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqd %%mm1,%%mm2\n"
-                       "pcmpeqd %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqd %%mm6,%%mm2\n"
+    "pcmpeqd %%mm6,%%mm4\n"
+    "pcmpeqd (%2),%%mm3\n"
+    "pcmpeqd (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqd %%mm1,%%mm2\n"
+    "pcmpeqd %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpckldq %%mm4,%%mm2\n"
-                       "punpckhdq %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpckldq %%mm4,%%mm2\n"
+    "punpckhdq %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
 
-                       /* next */
-                       "addl $8,%0\n"
-                       "addl $8,%1\n"
-                       "addl $8,%2\n"
-                       "addl $16,%3\n"
+    /* next */
+    "addl $8,%0\n"
+    "addl $8,%1\n"
+    "addl $8,%2\n"
+    "addl $16,%3\n"
 
-                       /* central runs */
-                       "shrl $1,%4\n"
-                       "jz 1f\n"
-                       ASM_JUMP_ALIGN
-                       "0:\n"
+    /* central runs */
+    "shrl $1,%4\n"
+    "jz 1f\n"
+    ASM_JUMP_ALIGN
+    "0:\n"
 
-                       /* set the current, current_pre, current_next registers */
-                       "movq -8(%1),%%mm0\n"
-                       "movq (%1),%%mm7\n"
-                       "movq 8(%1),%%mm1\n"
-                       "psrlq $32,%%mm0\n"
-                       "psllq $32,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $32,%%mm2\n"
-                       "psrlq $32,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* set the current, current_pre, current_next registers */
+    "movq -8(%1),%%mm0\n"
+    "movq (%1),%%mm7\n"
+    "movq 8(%1),%%mm1\n"
+    "psrlq $32,%%mm0\n"
+    "psllq $32,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $32,%%mm2\n"
+    "psrlq $32,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqd %%mm6,%%mm2\n"
-                       "pcmpeqd %%mm6,%%mm4\n"
-                       "pcmpeqd (%2),%%mm3\n"
-                       "pcmpeqd (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqd %%mm1,%%mm2\n"
-                       "pcmpeqd %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqd %%mm6,%%mm2\n"
+    "pcmpeqd %%mm6,%%mm4\n"
+    "pcmpeqd (%2),%%mm3\n"
+    "pcmpeqd (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqd %%mm1,%%mm2\n"
+    "pcmpeqd %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpckldq %%mm4,%%mm2\n"
-                       "punpckhdq %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpckldq %%mm4,%%mm2\n"
+    "punpckhdq %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
 
-                       /* next */
-                       "addl $8,%0\n"
-                       "addl $8,%1\n"
-                       "addl $8,%2\n"
-                       "addl $16,%3\n"
+    /* next */
+    "addl $8,%0\n"
+    "addl $8,%1\n"
+    "addl $8,%2\n"
+    "addl $16,%3\n"
 
-                       "decl %4\n"
-                       "jnz 0b\n"
-                       "1:\n"
+    "decl %4\n"
+    "jnz 0b\n"
+    "1:\n"
 
-                       /* final run */
-                       /* set the current, current_pre, current_next registers */
-                       "movq -8(%1),%%mm0\n"
-                       "movq (%1),%%mm7\n"
-                       "pxor %%mm1,%%mm1\n" /* use a fake black out of screen */
-                       "psrlq $32,%%mm0\n"
-                       "psllq $32,%%mm1\n"
-                       "movq %%mm7,%%mm2\n"
-                       "movq %%mm7,%%mm3\n"
-                       "psllq $32,%%mm2\n"
-                       "psrlq $32,%%mm3\n"
-                       "por %%mm2,%%mm0\n"
-                       "por %%mm3,%%mm1\n"
+    /* final run */
+    /* set the current, current_pre, current_next registers */
+    "movq -8(%1),%%mm0\n"
+    "movq (%1),%%mm7\n"
+    "pxor %%mm1,%%mm1\n" /* use a fake black out of screen */
+    "psrlq $32,%%mm0\n"
+    "psllq $32,%%mm1\n"
+    "movq %%mm7,%%mm2\n"
+    "movq %%mm7,%%mm3\n"
+    "psllq $32,%%mm2\n"
+    "psrlq $32,%%mm3\n"
+    "por %%mm2,%%mm0\n"
+    "por %%mm3,%%mm1\n"
 
-                       /* current_upper */
-                       "movq (%0),%%mm6\n"
+    /* current_upper */
+    "movq (%0),%%mm6\n"
 
-                       /* compute the upper-left pixel for dst0 on %%mm2 */
-                       /* compute the upper-right pixel for dst0 on %%mm4 */
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "movq %%mm0,%%mm3\n"
-                       "movq %%mm1,%%mm5\n"
-                       "pcmpeqd %%mm6,%%mm2\n"
-                       "pcmpeqd %%mm6,%%mm4\n"
-                       "pcmpeqd (%2),%%mm3\n"
-                       "pcmpeqd (%2),%%mm5\n"
-                       "pandn %%mm2,%%mm3\n"
-                       "pandn %%mm4,%%mm5\n"
-                       "movq %%mm0,%%mm2\n"
-                       "movq %%mm1,%%mm4\n"
-                       "pcmpeqd %%mm1,%%mm2\n"
-                       "pcmpeqd %%mm0,%%mm4\n"
-                       "pandn %%mm3,%%mm2\n"
-                       "pandn %%mm5,%%mm4\n"
-                       "movq %%mm2,%%mm3\n"
-                       "movq %%mm4,%%mm5\n"
-                       "pand %%mm6,%%mm2\n"
-                       "pand %%mm6,%%mm4\n"
-                       "pandn %%mm7,%%mm3\n"
-                       "pandn %%mm7,%%mm5\n"
-                       "por %%mm3,%%mm2\n"
-                       "por %%mm5,%%mm4\n"
+    /* compute the upper-left pixel for dst0 on %%mm2 */
+    /* compute the upper-right pixel for dst0 on %%mm4 */
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "movq %%mm0,%%mm3\n"
+    "movq %%mm1,%%mm5\n"
+    "pcmpeqd %%mm6,%%mm2\n"
+    "pcmpeqd %%mm6,%%mm4\n"
+    "pcmpeqd (%2),%%mm3\n"
+    "pcmpeqd (%2),%%mm5\n"
+    "pandn %%mm2,%%mm3\n"
+    "pandn %%mm4,%%mm5\n"
+    "movq %%mm0,%%mm2\n"
+    "movq %%mm1,%%mm4\n"
+    "pcmpeqd %%mm1,%%mm2\n"
+    "pcmpeqd %%mm0,%%mm4\n"
+    "pandn %%mm3,%%mm2\n"
+    "pandn %%mm5,%%mm4\n"
+    "movq %%mm2,%%mm3\n"
+    "movq %%mm4,%%mm5\n"
+    "pand %%mm6,%%mm2\n"
+    "pand %%mm6,%%mm4\n"
+    "pandn %%mm7,%%mm3\n"
+    "pandn %%mm7,%%mm5\n"
+    "por %%mm3,%%mm2\n"
+    "por %%mm5,%%mm4\n"
 
-                       /* set *dst0 */
-                       "movq %%mm2,%%mm3\n"
-                       "punpckldq %%mm4,%%mm2\n"
-                       "punpckhdq %%mm4,%%mm3\n"
-                       "movq %%mm2,(%3)\n"
-                       "movq %%mm3,8(%3)\n"
-                       "emms\n"
+    /* set *dst0 */
+    "movq %%mm2,%%mm3\n"
+    "punpckldq %%mm4,%%mm2\n"
+    "punpckhdq %%mm4,%%mm3\n"
+    "movq %%mm2,(%3)\n"
+    "movq %%mm3,8(%3)\n"
+    "emms\n"
 
-                       : "+r" (src0), "+r" (src1), "+r" (src2), "+r" (dst), "+r" (count)
-                       :
-                       : "cc"
-                       );
-#else
+    : "+r" (src0), "+r" (src1), "+r" (src2), "+r" (dst), "+r" (count)
+    :
+    : "cc"
+    );
+  #else
   __asm {
     mov eax, src0;
     mov ebx, src1;
     mov ecx, src2;
     mov edx, dst;
     mov esi, count;
-    
+
     /* first run */
     /* set the current, current_pre, current_next registers */
     pxor mm0,mm0;
@@ -816,7 +814,7 @@ static void internal_scale2x_32_mmx_single(Uint32* dst, const Uint32* src0, cons
     shr esi,1;
     jz label1;
 label0:
-    
+
   /* set the current, current_pre, current_next registers */
     movq mm0,qword ptr [ebx-8];
     movq mm7,qword ptr [ebx];
@@ -876,7 +874,7 @@ label0:
     dec esi;
     jnz label0;
 label1:
-    
+
     /* final run */
     /* set the current, current_pre, current_next registers */
     movq mm0,qword ptr [ebx-8];
@@ -936,7 +934,7 @@ label1:
 
     emms;
   }
-#endif
+  #endif
 }
 
 static void internal_scale2x_16_mmx(Uint16* dst0, Uint16* dst1, const Uint16* src0, const Uint16* src1, const Uint16* src2, unsigned count) {
@@ -952,22 +950,21 @@ static void internal_scale2x_32_mmx(Uint32* dst0, Uint32* dst1, const Uint32* sr
 }
 #endif
 
-void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch,
-              Uint8 *dstPtr, Uint32 dstPitch, int width, int height)
+void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height)
 {
   Uint16 *dst0 = (Uint16 *)dstPtr;
   Uint16 *dst1 = dst0 + (dstPitch/2);
-  
+
   Uint16 *src0 = (Uint16 *)srcPtr;
   Uint16 *src1 = src0 + (srcPitch/2);
   Uint16 *src2 = src1 + (srcPitch/2);
 
   int count;
 
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
   if(MMX_available) {
     internal_scale2x_16_mmx(dst0, dst1, src0, src0, src1, width);
-  
+
     count = height;
 
     count -= 2;
@@ -986,7 +983,7 @@ void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch,
   } else {
 #endif
     internal_scale2x_16_def(dst0, dst1, src0, src0, src1, width);
-  
+
     count = height;
 
     count -= 2;
@@ -1002,7 +999,7 @@ void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch,
     dst0 += dstPitch;
     dst1 += dstPitch;
     internal_scale2x_16_def(dst0, dst1, src0, src1, src1, width);
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
   }
 #endif
 }
@@ -1012,17 +1009,17 @@ void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
 {
   Uint32 *dst0 = (Uint32 *)dstPtr;
   Uint32 *dst1 = dst0 + (dstPitch/4);
-  
+
   Uint32 *src0 = (Uint32 *)srcPtr;
   Uint32 *src1 = src0 + (srcPitch/4);
   Uint32 *src2 = src1 + (srcPitch/4);
 
   int count;
 
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
   if(MMX_available) {
     internal_scale2x_32_mmx(dst0, dst1, src0, src0, src1, width);
-  
+
     count = height;
 
     count -= 2;
@@ -1041,7 +1038,7 @@ void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
   } else {
 #endif
     internal_scale2x_32_def(dst0, dst1, src0, src0, src1, width);
-  
+
     count = height;
 
     count -= 2;
@@ -1057,7 +1054,7 @@ void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
     dst0 += dstPitch/2;
     dst1 += dstPitch/2;
     internal_scale2x_32_def(dst0, dst1, src0, src1, src1, width);
-#ifdef MMX
+#ifdef MMX_FUNCTIONS
   }
 #endif
 }

@@ -29,12 +29,14 @@
  * DESCRIPTION : Accelerated MMX routines for horizontal texture span
  *               drawing (used by g_blit.c)
  *
- * HISTORY:      0.82 - First version 
+ * HISTORY:      0.82 - First version
  */
 
 #include <SDL.h>
 
 #include "fxi.h"
+
+#ifdef MMX_FUNCTIONS
 
 /* Parameters for hspan_16to16_translucent */
 extern Sint16 * ghost1;
@@ -51,19 +53,19 @@ extern Sint8 (* ghost8)[256][256];
  *  unscaled, non-rotated case (for gr_blit). Texture/screen
  *  coordinates are already calculated in origin/dest pointers.
  *
- *  This file includes optimized Intel-MMX versions of those 
+ *  This file includes optimized Intel-MMX versions of those
  *  functions, and compiles under Visual C++ 6.0
  *
  *  There is one version of this function for each bit depth
  *  and blend effect configuration
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination pointer
  *		tex				Origin pointer
  *		pixels			Number of pixels to draw
  *		incs			Texture increment: must be 1 or -1
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -448,3 +450,5 @@ ending:
 		emms
 	}
 }
+
+#endif

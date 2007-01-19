@@ -39,8 +39,16 @@ AM_CONDITIONAL(DO_FPG, test "x$fpg" = "xyes")
 dnl Aqui es donde se chequeara el SO, pero solo hay una opcion xD
 case "$target_os" in
     linux-gnu)
-	    COMMON_CFLAGS="-Wall -DTARGET_Linux"
-	    COMMON_LIBS="$COMMON_LIBS -Wl,-Bdynamic -lc -Wl,--dynamic-linker /lib/ld-linux.so.2"
+        case "$target_cpu" in
+            powerpc*)
+	            COMMON_CFLAGS="-Wall -DTARGET_LinuxPPC -DTARGET_Linux"
+                ;;
+
+            *)
+	            COMMON_CFLAGS="-Wall -DTARGET_Linux"
+	            COMMON_LIBS="$COMMON_LIBS -Wl,-Bdynamic -lc -Wl,--dynamic-linker /lib/ld-linux.so.2"
+                ;;
+        esac
 	    ;;
 
     mingw32)

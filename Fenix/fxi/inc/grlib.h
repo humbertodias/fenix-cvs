@@ -364,7 +364,9 @@ extern void gprof_toggle();
 /* -------------------------------------------------- */
 
 #ifdef WIN32
-#define MMX_FUNCTIONS
+  #ifndef __GNUC__
+  #define MMX_FUNCTIONS
+  #endif
 
 extern int  MMX_available;
 
@@ -388,9 +390,7 @@ extern Uint8  * gr_alpha8  (int alpha);
 
 /* Rutinas del Mame's 2xScale algorithm */
 
-extern void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch,
-	Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
-extern void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
-    Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+extern void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+extern void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
 
 #endif

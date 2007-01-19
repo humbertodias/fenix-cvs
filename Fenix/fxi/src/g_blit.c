@@ -41,8 +41,6 @@
 
 #include "fxi.h"
 
-#undef MMX_FUNCTIONS
-
 /* Define some constants and strcuts used by the blitter */
 
 #ifndef M_PI
@@ -102,7 +100,7 @@ Uint8   * ghost8;
 ADDITIVE_BLEND *ablend;
 int bt;
 #ifdef WIN32
-#ifdef MMX_FUNCTIONS
+ #ifdef MMX_FUNCTIONS
 Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	Uint8 m[4], n[4];
 	if (!enable_16bits){
@@ -132,7 +130,7 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	}
 
 	if(!bt){
-#ifdef __GNUC__
+  #ifdef __GNUC__
         __asm__ __volatile__(
 			"movd (m), %mm0\n"
 			"movd (n), %mm1\n"
@@ -141,7 +139,7 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			"emms\n"
 
         );
-#else
+  #else
 		_asm{
 			movd mm0,m
 			movd mm1,n
@@ -149,9 +147,9 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			movd m,mm0
 			emms
 		}
-#endif
+  #endif
 	}else{
-#ifdef __GNUC__
+  #ifdef __GNUC__
         __asm__ __volatile__(
 			"movd (m), %mm0\n"
 			"movd (n), %mm1\n"
@@ -160,7 +158,7 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			"emms\n"
 
         );
-#else
+  #else
 		_asm{
 			movd mm0,m
 			movd mm1,n
@@ -168,15 +166,14 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 			movd m,mm0
 			emms
 		}
-#endif
+  #endif
 	}
 	if(enable_16bits)
 		return gr_rgb(m[0],m[1],m[2]);
 	else
 		return gr_find_nearest_color(m[0],m[1],m[2]);
-
 }
-#endif
+ #endif
 #endif
 
 Uint16 additive_blend(Uint16 A, Uint16 B){
@@ -1422,7 +1419,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 	{
 
 #ifdef WIN32
-		ablend=MMX_additive_blend;
+		ablend = MMX_additive_blend;
 #else
 		ablend = additive_blend;
 #endif

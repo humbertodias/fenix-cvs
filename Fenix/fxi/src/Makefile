@@ -152,7 +152,7 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		g_conversion.c g_font.c g_fpg.c g_blendop.c f_bgload.c \
 		f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
 		../../common/dirs.c ../../common/regex.c \
-		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c
+		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c mmx_hspan.c
 
 
 #hacer un if con mmx para activarlo o no
@@ -178,7 +178,7 @@ am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
 	fbm.$(OBJEXT) fgc.$(OBJEXT) fpl.$(OBJEXT) f_joystick.$(OBJEXT) \
 	i_copy.$(OBJEXT) dirs.$(OBJEXT) regex.$(OBJEXT) files.$(OBJEXT) \
 	xctype.$(OBJEXT) g_profiler.$(OBJEXT) i_saveload.$(OBJEXT) \
-	mmx_scale2x.$(OBJEXT) mmx_main.$(OBJEXT)
+	mmx_scale2x.$(OBJEXT) mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
 fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 fxi_LDFLAGS =
@@ -204,10 +204,10 @@ DEP_FILES = ./$(DEPDIR)/dcbr.Po ./$(DEPDIR)/dirs.Po \
 	./$(DEPDIR)/i_main.Po ./$(DEPDIR)/i_saveload.Po \
 	./$(DEPDIR)/img_pcx.Po ./$(DEPDIR)/img_png.Po \
 	./$(DEPDIR)/instance.Po ./$(DEPDIR)/main.Po \
-	./$(DEPDIR)/mmx_main.Po ./$(DEPDIR)/mmx_scale2x.Po \
-	./$(DEPDIR)/pathfind.Po ./$(DEPDIR)/regex.Po \
-	./$(DEPDIR)/sound.Po ./$(DEPDIR)/strings.Po \
-	./$(DEPDIR)/xctype.Po
+	./$(DEPDIR)/mmx_hspan.Po ./$(DEPDIR)/mmx_main.Po \
+	./$(DEPDIR)/mmx_scale2x.Po ./$(DEPDIR)/pathfind.Po \
+	./$(DEPDIR)/regex.Po ./$(DEPDIR)/sound.Po \
+	./$(DEPDIR)/strings.Po ./$(DEPDIR)/xctype.Po
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
@@ -301,6 +301,7 @@ include ./$(DEPDIR)/img_pcx.Po
 include ./$(DEPDIR)/img_png.Po
 include ./$(DEPDIR)/instance.Po
 include ./$(DEPDIR)/main.Po
+include ./$(DEPDIR)/mmx_hspan.Po
 include ./$(DEPDIR)/mmx_main.Po
 include ./$(DEPDIR)/mmx_scale2x.Po
 include ./$(DEPDIR)/pathfind.Po

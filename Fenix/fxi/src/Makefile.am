@@ -13,7 +13,7 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		g_conversion.c g_font.c g_fpg.c g_blendop.c f_bgload.c \
 		f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
 		../../common/dirs.c ../../common/regex.c \
-		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c
+		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c mmx_scale2x.c mmx_main.c mmx_hspan.c
 
 #hacer un if con mmx para activarlo o no
 noinst_HEADERS=../inc/fxi.h    ../../include/files.h ../../include/xctype.h \

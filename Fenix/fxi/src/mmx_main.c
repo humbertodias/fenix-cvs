@@ -28,7 +28,7 @@
  * FILE        : mmx_main.c
  * DESCRIPTION : MMX support routines (including CPUID)
  *
- * HISTORY:      0.82 - First version 
+ * HISTORY:      0.82 - First version
  */
 
 #include <SDL.h>
@@ -44,34 +44,38 @@ int MMX_available = 0;
  *  See if the current processor supports MMX and update the
  *  global variable mmx_available with either 1 or 0
  *
- *  PARAMS : 
+ *  PARAMS :
  *              None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if MMX available, 0 otherwise
  *
  */
 
 void MMX_init()
 {
-        int cpuid_processor;
-        int cpuid_features;
+#ifdef MMX_FUNCTIONS
+    int cpuid_processor;
+    int cpuid_features;
 
-#ifdef __GNUC__
-       __asm__ __volatile__ (
-               "movl $1, %%eax \n"
-               "cpuid \n"
-               : "=a" (cpuid_processor), "=d" (cpuid_features)
-               );
+  #ifdef __GNUC__
+     __asm__ __volatile__ (
+        "movl $1, %%eax \n"
+        "cpuid \n"
+            : "=a" (cpuid_processor), "=d" (cpuid_features)
+        );
+  #else
+    _asm
+    {
+        mov     eax,1
+        cpuid
+        mov     cpuid_processor, eax
+        mov     cpuid_features, edx
+    }
+  #endif
+
+    MMX_available = (cpuid_features & (1 << 23)) ? 1:0;
 #else
-        _asm
-        {
-                mov     eax,1
-                cpuid
-                mov     cpuid_processor, eax
-                mov     cpuid_features, edx
-        }
+    MMX_available = 0;
 #endif
-
-        MMX_available = (cpuid_features & (1 << 23)) ? 1:0;
 }
