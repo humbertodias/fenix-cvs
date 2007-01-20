@@ -1,3 +1,7 @@
+0.87a
+- Se corrije validaciones para controlar previa declaracion de variables. Ahora se permite declarar variables locales/publicas/privadas dentro de un proceso o funcion con el mismo nombre que las globales.
+- Se corrije error que impedia inicializar punteros a 0.
+
 0.87
 - Se cambia version a 0.87 que deberia haber sido asi a partir de los cambios de variables locales
 - Vuelve a tener sentido la compilacion con debug
