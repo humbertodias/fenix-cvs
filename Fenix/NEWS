@@ -1,3 +1,9 @@
+0.87b
+- Se agregan 2 nuevas funciones
+    PLAY_WAV(wav pointer, number of loops (-1 infinite loops)[, channel (-1 any channel)])
+    GET_TIMER(), devuelve un contador timer con precision en milisegundos.
+- Se corrije funcion move_window
+
 0.87a
 - Se corrije validaciones para controlar previa declaracion de variables. Ahora se permite declarar variables locales/publicas/privadas dentro de un proceso o funcion con el mismo nombre que las globales.
 - Se corrije error que impedia inicializar punteros a 0.
@@ -24,8 +30,5 @@
 - Se agrega claúsula PUBLICS en la consola de debug
 - Mejoras varias en el código
 - Otros bugs menores, que actualmente no recuerdo... :P
-
-Limitaciones:
-
-Ya que actualmente no se encuentra posibilidad de declarar previamente funciones y sus datos, las variables locales por proceso, solo son visibles a los procesos que se escriben luego del proceso a referenciar.
+Limitaciones: Ya que actualmente no se encuentra posibilidad de declarar previamente funciones y sus datos, las variables locales por proceso, solo son visibles a los procesos que se escriben luego del proceso a referenciar.
 

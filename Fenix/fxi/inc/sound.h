@@ -45,7 +45,7 @@ extern int      is_paused_song   ();
 extern int      set_song_volume  (int volume);
 
 extern int      load_wav			(const char * filename);
-extern int      play_wav			(int id , int loops);
+extern int      play_wav			(int id , int loops, int channel);
 extern int      unload_wav			(int id);
 extern int      stop_wav			(int id);
 extern int      pause_wav			(int id);

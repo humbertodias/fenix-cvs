@@ -50,7 +50,7 @@ extern "C" {
 #endif
 
 #if defined(MAIN_FILE) || !defined(MULTIPLE_FILES)
-#define FXEXTERN 
+#define FXEXTERN
 #else
 #define FXEXTERN extern
 #endif
@@ -831,7 +831,7 @@ FXEXTERN int  (*_set_song_volume)  (int volume);
 #define set_song_volume (*_set_song_volume)
 
 FXEXTERN int  (*_load_wav)			(const char * filename);
-FXEXTERN int  (*_play_wav)			(int id , int loops);
+FXEXTERN int  (*_play_wav)			(int id , int loops, int channel);
 FXEXTERN int  (*_unload_wav)		(int id);
 FXEXTERN int  (*_stop_wav)			(int id);
 FXEXTERN int  (*_pause_wav)			(int id);
@@ -1310,7 +1310,7 @@ void  (*FENIX_export)(char * name, char * paramtypes, int type, void * func)
 #define KEY_LEFTBRACKET  26
 #define KEY_LESS		 89
 #define KEY_LMETA		 56
-#define KEY_LSHIFT		 42	
+#define KEY_LSHIFT		 42
 #define KEY_M			 50
 #define KEY_MINUS		 12
 #define KEY_N			 49
@@ -1323,7 +1323,7 @@ void  (*FENIX_export)(char * name, char * paramtypes, int type, void * func)
 #define KEY_PLUS		 13
 #define KEY_Q			 16
 #define KEY_QUESTION	 92
-#define KEY_QUOTE		 41	
+#define KEY_QUOTE		 41
 #define KEY_R			 19
 #define KEY_RETURN		 28
 #define KEY_RIGHT		 77

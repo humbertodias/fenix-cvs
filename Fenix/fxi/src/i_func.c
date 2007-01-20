@@ -2734,7 +2734,7 @@ static int fxi_load_wav (INSTANCE * my, int * params)
 
 
 /*
- *  FUNCTION : fxi_play_mod
+ *  FUNCTION : fxi_play_wav
  *
  *  Play a WAV
  *
@@ -2751,7 +2751,30 @@ static int fxi_load_wav (INSTANCE * my, int * params)
 
 static int fxi_play_wav (INSTANCE * my, int * params)
 {
-    return(play_wav(params[0],params[1]));
+    return(play_wav(params[0],params[1],-1));
+}
+
+
+/*
+ *  FUNCTION : fxi_play_wav_channel
+ *
+ *  Play a WAV
+ *
+ *  PARAMS:
+ *      wav id;
+ *      number of loops (-1 infinite loops)
+ *      channel (-1 like fxi_play_wav)
+ *
+ *  RETURN VALUE:
+ *
+ *  -1 if there is any error
+ *  0 if all goes ok
+ */
+
+
+static int fxi_play_wav_channel (INSTANCE * my, int * params)
+{
+    return(play_wav(params[0],params[1],params[2]));
 }
 
 
@@ -3564,6 +3587,11 @@ static int fxi_free (INSTANCE * my, int * params)
     return 1 ;
 }
 
+static int fxi_get_timer (INSTANCE * my, int * params)
+{
+    return SDL_GetTicks() ;
+}
+
 /* Hora del día */
 
 static int fxi_time (INSTANCE * my, int * params)
@@ -3748,11 +3776,12 @@ static int fxi_move_window(INSTANCE * my, int * params) {
     SDL_SysWMinfo wminfo ;
 
     /* only usable in window mode */
-
-#ifdef WIN32
-
     if (full_screen) return 0 ;
 
+    SDL_VERSION(&wminfo.version);
+    if (!SDL_GetWMInfo(&wminfo) > 0) return 0 ;
+
+#ifdef WIN32
     /*
     typedef struct {
         SDL_version version;
@@ -3760,8 +3789,6 @@ static int fxi_move_window(INSTANCE * my, int * params) {
         HGLRC hglrc;
     } SDL_SysWMinfo;
     */
-
-    SDL_GetWMInfo(&wminfo);
 
     /* Set the new window position */
 
@@ -3778,8 +3805,10 @@ static int fxi_move_window(INSTANCE * my, int * params) {
 #endif
 
 #ifdef TARGET_Linux
-
-    if (full_screen) return 0 ;
+    Window root;
+    Window parent;
+    Window *children;
+    unsigned int children_count;
 
     /*
     typedef struct {
@@ -3798,13 +3827,26 @@ static int fxi_move_window(INSTANCE * my, int * params) {
     } SDL_SysWMinfo;
     */
 
-    res = XMoveWindow(wminfo.info.x11.display, wminfo.info.x11.window, params[0], params[1]);
+    XQueryTree( wminfo.info.x11.display,
+                wminfo.info.x11.window,
+                &root,
+                &parent,
+                &children,
+                &children_count);
+    wminfo.info.x11.lock_func();
+    res = XMoveWindow( wminfo.info.x11.display,
+                       parent,
+                       params[0],
+                       params[1]);
+    wminfo.info.x11.unlock_func();
+    if( children ) XFree(children);
 
 #endif
 
-// Missing BeOS & MAC support
+    // Missing BeOS & MAC support
     return res ;
 }
+
 
 /*
  * Auxiliary QSort functions
