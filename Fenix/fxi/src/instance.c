@@ -778,6 +778,9 @@ INSTANCE * instance_next_by_priority()
 			j = first_by_priority;
 			best_prev = best_next = NULL;
 
+            i->prev_by_priority = NULL;
+			i->next_by_priority = NULL;
+
 			while (j)
 			{
 				if (LOCDWORD(j, PRIORITY) == LOCDWORD(i, PRIORITY))
@@ -812,8 +815,11 @@ INSTANCE * instance_next_by_priority()
 					}
 					i->next_by_priority = best_prev->next_by_priority;
 					best_prev->next_by_priority = i;
+
 					if (i->next_by_priority)
 						i->next_by_priority->prev_by_priority = i;
+
+				    i->prev_by_priority = best_prev; /* Splinter */
 				}
 				else if (best_next)
 				{
@@ -824,12 +830,16 @@ INSTANCE * instance_next_by_priority()
 					{
 						best_next = best_next->prev_by_priority;
 					}
+
 					i->prev_by_priority = best_next->prev_by_priority;
 					best_next->prev_by_priority = i;
+
 					if (i->prev_by_priority)
 						i->prev_by_priority->next_by_priority = i;
 					else
 						first_by_priority = i;
+
+				    i->next_by_priority = best_next; /* Splinter */
 				}
 				else
 				{

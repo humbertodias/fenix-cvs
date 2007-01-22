@@ -72,7 +72,7 @@ DCB_HEADER dcb ;
 
 static int load_file (const char * filename, int n)
 {
-        char line[256] ;
+        char line[2048] ;
         int allocated = 16 ;
         int count = 0 ;
         char ** lines ;
@@ -90,7 +90,7 @@ static int load_file (const char * filename, int n)
 
         while (!file_eof(fp))
         {
-                file_gets (fp, line, 256) ;
+                file_gets (fp, line, 2048) ;
                 if (allocated == count)
                 {
                         allocated += 16 ;

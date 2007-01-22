@@ -193,10 +193,21 @@ void instance_go_all ()
 
     must_exit = 0 ;
 
+    if (debug) {
+        printf ("***** instance go all entry\n") ;
+    }
+
     gprof_begin ("Interpreter");
 
     while (first_instance)
     {
+#if DEBUG
+        if (debug) {
+            printf ("***** Ejecutando 1 a 1 las instancias\n") ;
+            fflush(stdout);
+        }
+#endif
+
         /* Ejecuta uno a uno todos los procesos */
         i_count = 0 ;
 
@@ -216,16 +227,33 @@ void instance_go_all ()
                     i_count++;
                 }
             }
+#if DEBUG
+        if (debug) {
+            printf ("***** instancia=%p ejecutada. i_count=%d\n", i, i_count ) ;
+            fflush(stdout);
+        }
+#endif
         }
 
+#if DEBUG
+        if (debug) {
+            printf ("***** Todas las instancias ejecutadas\n") ;
+            fflush(stdout);
+        }
+#endif
         /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
 
         if (!i_count)
         {
+#if DEBUG
+            if (debug) {
+                printf ("***** Dibujar, actualizar variables, etc\n") ;
+                fflush(stdout);
+            }
+#endif
             /* Honors the signal-changed status of the process and
              * saves so it is used in this loop the next frame
              */
-
             i = first_instance ;
             while (i)
             {
@@ -256,6 +284,13 @@ void instance_go_all ()
 
                 i = next ;
             }
+
+#if DEBUG
+        if (debug) {
+            printf ("***** Todo actualizado\n") ;
+            fflush(stdout);
+        }
+#endif
             if (!first_instance)
                 break ;
 
@@ -283,6 +318,12 @@ void instance_go_all ()
     }
 
     gprof_end ("Interpreter");
+
+#if DEBUG
+    if (debug) {
+        printf ("***** instance go all exit\n") ;
+    }
+#endif
 }
 
 int instance_go (INSTANCE * r)
@@ -327,8 +368,9 @@ int instance_go (INSTANCE * r)
     if (!r)
         return 0 ;
 
-    if (debug)
+    if (debug) {
         printf ("***** INSTANCE %d ENTRY\n", LOCDWORD(r,PROCESS_ID)) ;
+    }
 
     gprof_begin (getid(r->proc->id));
 
@@ -1753,25 +1795,25 @@ int instance_go (INSTANCE * r)
 
         /* Otros */
 
-#ifdef DEBUG
+//#ifdef DEBUG
         case MN_DEBUG:
             printf ("\n----- DEBUG -----\n") ;
             instance_dump_all() ;
             printf ("-----  END  -----\n") ;
             ptr++ ;
             break ;
-#endif
+//#endif
 
         case MN_SENTENCE:
-#ifdef DEBUG
             if (debug)
             {
+                printf ("%d:", ptr[1]  & 0xFFFFFF);
                 if (dcb.sourcecount[ptr[1] >> 24]) {
-                    printf ("%d: %s\n", ptr[1]  & 0xFFFFFF, dcb.sourcelines [ptr[1] >> 24] [(ptr[1] & 0xFFFFFF)-1]) ;
-                    fflush(stdout) ;
+                    printf (" %s", dcb.sourcelines [ptr[1] >> 24] [(ptr[1] & 0xFFFFFF)-1]) ;
                 }
+                printf ("\n");
+                fflush(stdout) ;
             }
-#endif
             ptr += 2 ;
             break ;
 
