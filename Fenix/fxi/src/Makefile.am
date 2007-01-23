@@ -1,9 +1,10 @@
 bin_PROGRAMS = fxi
 
-INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc
+INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc -DDEBUG
 
 fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
 #-lvorbisfile -lvorbis
+fxi_LDFLAGS = --as-needed
 
 fxi_SOURCES = main.c dcbr.c instance.c strings.c \
         i_main.c i_debug.c i_func.c \

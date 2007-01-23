@@ -296,10 +296,12 @@ void string_discard (int code)
             string_uct[code] = 0 ;
         }
 
-        if (report_string && string_dontfree[code]) {
-            gr_con_printf ("[STRING] string_discard: (Memory don't freed - %d is special string, count: %d)\n", code, string_uct[code]) ;
-        } else {
-            gr_con_printf ("[STRING] string_discard: String %d released and discarted (count: %d)\n", code, string_uct[code]) ;
+        if (report_string ) {
+            if ( string_dontfree[code]) {
+                gr_con_printf ("[STRING] string_discard: (Memory don't freed - %d is special string, count: %d)\n", code, string_uct[code]) ;
+            } else {
+                gr_con_printf ("[STRING] string_discard: String %d released and discarted (count: %d)\n", code, string_uct[code]) ;
+            }
         }
     }
 }

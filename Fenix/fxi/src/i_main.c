@@ -193,64 +193,32 @@ void instance_go_all ()
 
     must_exit = 0 ;
 
-    if (debug) {
-        printf ("***** instance go all entry\n") ;
-    }
-
     gprof_begin ("Interpreter");
 
     while (first_instance)
     {
-#if DEBUG
-        if (debug) {
-            printf ("***** Ejecutando 1 a 1 las instancias\n") ;
-            fflush(stdout);
-        }
-#endif
-
         /* Ejecuta uno a uno todos los procesos */
         i_count = 0 ;
 
         while (i = instance_next_by_priority())
         {
-            if (LOCDWORD(i,SAVED_STATUS) != STATUS_RUNNING)
+            if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
                 continue;
 
             if (LOCDWORD(i,FRAME_PERCENT) < 100)
             {
-                if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
-                {
-                    LOCDWORD(i,TYPE_SCAN) = 0;
-                    LOCDWORD(i,ID_SCAN) = 0;
+                LOCDWORD(i,TYPE_SCAN) = 0;
+                LOCDWORD(i,ID_SCAN) = 0;
 
-                    instance_go (i);
-                    i_count++;
-                }
+                instance_go (i);
+                i_count++;
             }
-#if DEBUG
-        if (debug) {
-            printf ("***** instancia=%p ejecutada. i_count=%d\n", i, i_count ) ;
-            fflush(stdout);
-        }
-#endif
         }
 
-#if DEBUG
-        if (debug) {
-            printf ("***** Todas las instancias ejecutadas\n") ;
-            fflush(stdout);
-        }
-#endif
         /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
 
         if (!i_count)
         {
-#if DEBUG
-            if (debug) {
-                printf ("***** Dibujar, actualizar variables, etc\n") ;
-                fflush(stdout);
-            }
-#endif
             /* Honors the signal-changed status of the process and
              * saves so it is used in this loop the next frame
              */
@@ -265,14 +233,14 @@ void instance_go_all ()
                 }
                 else
                 {
-                    if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
+                    if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
                     {
                         LOCDWORD(i,FRAME_PERCENT) -= 100 ;
                     }
 
                     LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
 
-                    if (LOCDWORD(i,SAVED_STATUS) == STATUS_RUNNING)
+                    if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
                     {
                         if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
                         {
@@ -285,12 +253,6 @@ void instance_go_all ()
                 i = next ;
             }
 
-#if DEBUG
-        if (debug) {
-            printf ("***** Todo actualizado\n") ;
-            fflush(stdout);
-        }
-#endif
             if (!first_instance)
                 break ;
 
@@ -319,11 +281,6 @@ void instance_go_all ()
 
     gprof_end ("Interpreter");
 
-#if DEBUG
-    if (debug) {
-        printf ("***** instance go all exit\n") ;
-    }
-#endif
 }
 
 int instance_go (INSTANCE * r)

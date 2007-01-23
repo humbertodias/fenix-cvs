@@ -1,3 +1,17 @@
+0.87c
+- Se reescribe todo el sistema de eliminacion de instancias, puestos que no reconstruian bien las estructuras. Algunos bugs mas en el modulo de instancias.
+- Las signals vuelven a efectivizarse en el mismo frame
+- Se agregan las siguientes constantes:
+    OS_BSD
+    STATUS_DEAD
+    STATUS_KILLED
+    STATUS_RUNNING
+    STATUS_SLEEPING
+    STATUS_FROZEN
+    STATUS_WAITING
+- Se corrigio bug en descarga de map/fpg
+- Se modificaron y emprolijaron opciones de debugging
+
 0.87b
 - Se agregan 2 nuevas funciones
     PLAY_WAV(wav pointer, number of loops (-1 infinite loops)[, channel (-1 any channel)])

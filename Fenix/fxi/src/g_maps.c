@@ -98,7 +98,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 	/* Create and fill the struct */
 
 	gr = (GRAPH *) malloc (sizeof(GRAPH)) ;
-	if (!gr) 
+	if (!gr)
 	{
 		gr_error ("bitmap_new(%dx%dx%d): sin memoria", w, h, depth) ; ;
 		return NULL;
@@ -126,7 +126,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 		first->prev = gr;
 	first = gr;
 
-	if (!gr->data || !gr->keyframes || !gr->sequences) 
+	if (!gr->data || !gr->keyframes || !gr->sequences)
 	{
 		if (gr->data)
 			free(gr->data);
@@ -198,13 +198,13 @@ void bitmap_add_cpoint (GRAPH * map, int x, int y)
  *
  *  Set a control point in a graphic
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the bitmap
  *		point			Control point index
  *		x				New X coordinate or CPOINT_UNDEFINED to unset
  *		y				New Y coordinate or CPOINT_UNDEFINED to unset
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -235,12 +235,17 @@ void bitmap_destroy (GRAPH * map)
 {
 	if (map->prev)
 		map->prev->next = map->next;
+
+	if (map->next)
+		map->next->prev = map->prev;
+/*
 	if (map->next_time)
 		map->next->prev = map->next;
+*/
 	if (first == map)
 		first = map->next;
 
-	if (map->cpoints) 
+	if (map->cpoints)
 		free(map->cpoints) ;
 	if (map->keyframes)
 		free(map->keyframes);
@@ -263,11 +268,11 @@ static GRAPH * gr_read_map (file * fp)
 	/* Carga los datos de cabecera */
 
 	file_read (fp, header, 8) ;
-	if (strcmp (header, M16_MAGIC) == 0) 
+	if (strcmp (header, M16_MAGIC) == 0)
 		depth = 16 ;
-	else if (strcmp (header, MAP_MAGIC) == 0) 
+	else if (strcmp (header, MAP_MAGIC) == 0)
 		depth = 8 ;
-	else if (strcmp (header, M01_MAGIC) == 0) 
+	else if (strcmp (header, M01_MAGIC) == 0)
 		depth = 1 ;
 	else
 		return 0 ;
@@ -328,7 +333,7 @@ static GRAPH * gr_read_map (file * fp)
 			free (gr) ;
 			return 0 ;
 		}
-		if (gr->depth == 16) 
+		if (gr->depth == 16)
 		{
 			ARRANGE_WORDS (line, len/2);
 			if (scr_initialized)
@@ -371,7 +376,7 @@ int gr_load_map (const char * mapname)
 	GRAPH * gr ;
 	file * fp = file_open (mapname, "rb") ;
 
-	if (!fp) 
+	if (!fp)
 	{
 		gr_error ("Mapa %s no encontrado\n", mapname) ;
 		return -1 ;
@@ -397,7 +402,7 @@ int gr_load_map (const char * mapname)
 GRAPH * bitmap_new_syslib (int w, int h, int depth, int frames)
 {
 	GRAPH * gr ;
-	
+
 	gr = bitmap_new (0, w, h, depth, frames) ;
 	gr->code = bitmap_next_code() ;
 	assert (syslib) ;
@@ -423,7 +428,7 @@ void bitmap_analize (GRAPH * bitmap)
 	{
 		for (y = 0 ; y < bitmap->height ; y++)
 		{
-			Uint8 * ptr = memchr ((Uint8 *)bitmap->data + bitmap->pitch*y, 
+			Uint8 * ptr = memchr ((Uint8 *)bitmap->data + bitmap->pitch*y,
 								  0, bitmap->width) ;
 			if (ptr) break;
 		}
@@ -457,13 +462,13 @@ void bitmap_animate_to (GRAPH * bitmap, int pos, int speed)
  *  Update the current bitmap frame using the current_time global,
  *  advancing the bitmap animation if needed
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		scrx, scry		Pixel coordinates of the center on screen
  *      gr				Pointer to the graphic object to draw
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -488,7 +493,7 @@ void bitmap_animate (GRAPH * map)
 
 	if (map->next_time == 0)
 		map->next_time = current_time - 1;
-	
+
 	for (loops = 0 ; loops < 5 && map->next_time < current_time ; loops++)
 	{
 		map->end_of_sequence = 0;
@@ -508,7 +513,7 @@ void bitmap_animate (GRAPH * map)
 				map->current_sequence = map->sequences[map->current_sequence].next_sequence;
 				if (map->current_sequence > map->max_sequence)
 					map->current_sequence = 0;
-				
+
 				map->current_keyframe = map->sequences[map->current_sequence].first_keyframe;
 			}
 			else
@@ -523,7 +528,7 @@ void bitmap_animate (GRAPH * map)
 			map->current_keyframe = 0;
 
 		map->current_frame = map->keyframes[map->current_keyframe].frame;
-		
+
 		if (map->current_frame > map->frames-1)
 			map->current_frame = 0;
 	}
@@ -546,10 +551,10 @@ void bitmap_animate (GRAPH * map)
  *  function will convert every 16 bit bitmap in memory to
  *  the screen format
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */

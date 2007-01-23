@@ -53,10 +53,10 @@ int lib_count = 0 ;
  *
  *  Create a new FPG library
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      ID of the new library or -1 if error
  */
 
@@ -75,7 +75,7 @@ int grlib_new ()
 	{
 		for (i = 0 ; i < lib_nextid ; i++)
 		{
-			if (!libs[i]) 
+			if (!libs[i])
 				break ;
 		}
 		if (i == lib_nextid)
@@ -102,7 +102,7 @@ static GRLIB * grlib_create ()
 	lib->maps = (GRAPH **) malloc (16 * sizeof(GRAPH *)) ;
 	lib->name[0] = 0;
 	if (!lib->maps) return 0 ;
-	
+
 	lib->map_reserved = 16 ;
 	memset (lib->maps, 0, 16 * sizeof(GRAPH *));
 	return lib ;
@@ -114,10 +114,10 @@ static GRLIB * grlib_create ()
  *  Get a pointer to an FPG in memory given the internal ID
  *  returned by gr_load_fpg
  *
- *  PARAMS : 
- *		libid			Library code 
+ *  PARAMS :
+ *		libid			Library code
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the object required or NULL if it does not exist
  */
 
@@ -133,10 +133,10 @@ GRLIB * grlib_get (int libid)
  *
  *  Remove a FPG and all its maps from memory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		libid			ID of the library
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      0 if there wasn't a map with this code, 1 otherwise
  */
 
@@ -164,11 +164,11 @@ void grlib_destroy (int libid)
  *
  *  Remove a map from a library, if present
  *
- *  PARAMS : 
+ *  PARAMS :
  *		libid			ID of the library
  *		mapcode			ID of the map
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      0 if there wasn't a map with this code, 1 otherwise
  */
 
@@ -180,10 +180,12 @@ int grlib_unload_map (int libid, int mapcode)
 		lib = syslib;
 	else
 		lib = grlib_get(libid);
+
 	if (lib == NULL) return 0;
 
 	if (lib->map_reserved <= mapcode)
 		return 0;
+
 	if (lib->maps[mapcode] == 0)
 		return 0;
 
@@ -198,12 +200,12 @@ int grlib_unload_map (int libid, int mapcode)
  *  Add a map to a graphic library. If any map with the same code
  *  is in the library, it will be unload first
  *
- *  PARAMS : 
+ *  PARAMS :
  *		lib				Pointer to the FPG
  *		map				Pointer to the graphic
  *						(fill map->code first!)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      -1 if error, a number >= 0 otherwise
  */
 
@@ -211,7 +213,7 @@ int grlib_add_map (int libid, GRAPH * map)
 {
 	GRLIB * lib = grlib_get(libid);
 	if (map->code > 999) lib = syslib;
-	if (!lib) return -1 ;	
+	if (!lib) return -1 ;
 	if (map->code < 0) return -1 ;
 
 	grlib_unload_map (libid, map->code);
@@ -221,7 +223,7 @@ int grlib_add_map (int libid, GRAPH * map)
 		int new_reserved = (map->code & ~0x001F) + 32;
 		lib->maps = (GRAPH **) realloc (lib->maps, sizeof(GRAPH*) * new_reserved) ;
 		if (!lib->maps) gr_error ("grlib_add_map: sin memoria\n") ;
-		memset (lib->maps + lib->map_reserved, 0, 
+		memset (lib->maps + lib->map_reserved, 0,
 			(new_reserved - lib->map_reserved) * sizeof(GRAPH *));
 		lib->map_reserved = new_reserved;
 	}
@@ -234,11 +236,11 @@ int grlib_add_map (int libid, GRAPH * map)
  *
  *  Get a bitmap using the DIV syntax (libcode, mapcode)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		libid			Library code or 0 for system/global bitmap
  *		mapcode			Code of the bitmap
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the graphic required or NULL if not found
  *
  *		(0, -1) gets the scrbitmap graphic (undocumented!)
@@ -274,7 +276,7 @@ GRAPH * bitmap_get (int libid, int mapcode)
 			return scrbitmap ;
 		}
 
-		/* Get the map from the system library 
+		/* Get the map from the system library
 		 * (the only one that can have more than 1000 maps)
 		 */
 
@@ -295,10 +297,10 @@ GRAPH * bitmap_get (int libid, int mapcode)
  *
  *  Load a FPG file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		libname			Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Internal ID of the library or -1 if invalid file
  *
  */
@@ -310,7 +312,7 @@ int gr_load_fpg (const char * libname)
 	int libid ;
 	file * fp = file_open (libname, "rb") ;
 
-	if (!fp) 
+	if (!fp)
 	{
 #ifdef WIN32
 		char buffer[2048];
@@ -337,7 +339,7 @@ static int gr_read_lib (file * fp)
 	GRLIB * lib ;
 	GRAPH * gr ;
 
-	struct 
+	struct
 	{
 		int	code ;
 		int	regsize ;
@@ -355,11 +357,11 @@ static int gr_read_lib (file * fp)
 	if (lib == 0) return 0;
 
 	file_read (fp, header, 8) ;
-	if (strcmp (header, "f16\x1A\x0D\x0A") == 0) 
+	if (strcmp (header, "f16\x1A\x0D\x0A") == 0)
 		bpp = 16 ;
-	else if (strcmp (header, "fpg\x1A\x0D\x0A") == 0) 
+	else if (strcmp (header, "fpg\x1A\x0D\x0A") == 0)
 		bpp = 8 ;
-	else if (strcmp (header, "f01\x1A\x0D\x0A") == 0) 
+	else if (strcmp (header, "f01\x1A\x0D\x0A") == 0)
 		bpp = 1 ;
 	else
 		return 0 ;
@@ -368,7 +370,7 @@ static int gr_read_lib (file * fp)
 	{
 		if (palette_loaded)
 			file_seek (fp, 576 + 768, SEEK_CUR) ;
-		else if (!gr_read_pal (fp)) 
+		else if (!gr_read_pal (fp))
 			return 0 ;
 	}
 
@@ -427,7 +429,7 @@ static int gr_read_lib (file * fp)
 				free (gr) ;
 				break ;
 			}
-			if (bpp == 16) 
+			if (bpp == 16)
 			{
 				ARRANGE_WORDS (ptr, len/2);
 				if (scr_initialized)
@@ -446,10 +448,10 @@ static int gr_read_lib (file * fp)
  *
  *  Create the system library. This should be called at program startup.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */

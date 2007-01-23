@@ -300,12 +300,6 @@ void gprof_begin (const char * name)
 	static int last_entry = -1;
 	int i, available = -1;
 
-#if DEBUG
-    if (debug) {
-        printf ("gprof_begin: %s\n", name );
-    }
-#endif
-
 	if (!gprof_active) return;
 
 	/* Search for already-existing profile */
@@ -384,12 +378,6 @@ void gprof_end (const char * name)
 	int  i;
 	long now;
 	long elapsed;
-
-#if DEBUG
-    if (debug) {
-        printf ("gprof_end: %s\n", name );
-    }
-#endif
 
 	if (!gprof_active) return;
 

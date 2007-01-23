@@ -517,7 +517,7 @@ void gr_con_do (const char * command)
             "\12GLOBALS         \07  Show global vars with values\n"
             "\12LOCALS proc     \07  Show a process's local vars\n"
             "\12PRIVATES proc   \07  Show a process's private vars\n"
-            "\12PUBLICS proc    \07  Show a process's private vars\n"
+            "\12PUBLICS proc    \07  Show a process's public vars\n"
             "\12INSTANCES       \07  List all running processes\n"
             "\12SHOW expression \07  Evaluate and show some expression\n"
             "\12QUIT            \07  Kill the program and exit\n\n"

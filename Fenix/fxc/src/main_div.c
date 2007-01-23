@@ -444,12 +444,22 @@ constants_def[] =
 	{ "CD_PLAYING",			2 },
 	{ "CD_PAUSED",			3 },
 	{ "CD_ERROR",			-1 },
+
 	{ "OS_WIN32",			0 },
 	{ "OS_LINUX",			1 },
 	{ "OS_BEOS",			2 },
 	{ "OS_MACOS",			3 },
 	{ "OS_GP32",			4 },
 	{ "OS_DC",				5 },
+	{ "OS_BSD",				6 },
+
+    { "STATUS_DEAD"		 ,  0 },
+    { "STATUS_KILLED"	 ,  1 },
+    { "STATUS_RUNNING"	 ,  2 },
+    { "STATUS_SLEEPING"	 ,  3 },
+    { "STATUS_FROZEN" 	 ,  4 },
+    { "STATUS_WAITING"   ,  7 },
+
 	{ 0, 0 }
 } ;
 

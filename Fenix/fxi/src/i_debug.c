@@ -199,8 +199,10 @@ void instance_dump_all()
 		if (!LOCDWORD(i,FATHER))
 		{
 			instance_dump (i, 1) ;
+
 		}
 	}
+
 }
 
 void instance_dump(INSTANCE * father, int indent)

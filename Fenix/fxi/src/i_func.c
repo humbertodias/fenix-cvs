@@ -332,7 +332,7 @@ static int fxi_running (INSTANCE * my, int * params)
     if (params[0] >= FIRST_INSTANCE_ID)
     {
         i = instance_get (params[0]) ;
-        if (i && LOCDWORD(i,SAVED_STATUS) >= STATUS_RUNNING)
+        if (i && LOCDWORD(i,/*SAVED_*/STATUS) >= STATUS_RUNNING)
             return 1;
         return 0;
     }
@@ -340,7 +340,7 @@ static int fxi_running (INSTANCE * my, int * params)
     for (i = first_instance ; i ; i = i->next)
     {
         if (LOCDWORD(i,PROCESS_TYPE) == params[0] &&
-            LOCDWORD(i,SAVED_STATUS) >= STATUS_RUNNING)
+            LOCDWORD(i,/*SAVED_*/STATUS) >= STATUS_RUNNING)
             return 1;
     }
     return 0;
@@ -509,7 +509,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
         }
         while (ptr)
         {
-            if (LOCDWORD(ptr,SAVED_STATUS) >= STATUS_RUNNING)
+            if (LOCDWORD(ptr,/*SAVED_*/STATUS) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;
@@ -532,7 +532,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0])
         {
-            if (LOCDWORD(ptr,SAVED_STATUS) >= STATUS_RUNNING)
+            if (LOCDWORD(ptr,/*SAVED_*/STATUS) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,TYPE_SCAN) = LOCDWORD(ptr,PROCESS_ID);
                 return LOCDWORD(ptr,PROCESS_ID) ;
@@ -937,8 +937,8 @@ static int fxi_collision (INSTANCE * my, int * params)
                 ptr = ptr->next ;
                 continue ;
             }
-            if ((LOCDWORD(ptr,SAVED_STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr,SAVED_STATUS) == STATUS_FROZEN)
+            if ((LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_RUNNING ||
+                 LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
@@ -961,8 +961,8 @@ static int fxi_collision (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0] && ptr != my)
         {
-            if ((LOCDWORD(ptr,SAVED_STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr,SAVED_STATUS) == STATUS_FROZEN)
+            if ((LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_RUNNING ||
+                 LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;

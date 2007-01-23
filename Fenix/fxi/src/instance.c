@@ -156,16 +156,16 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	/* Crea el proceso clónico como si lo hubiera llamado el padre */
 	/* No sé si es eso lo que hace DIV */
 
-	LOCDWORD(r, PROCESS_ID)   = instance_getid() ;
-	LOCDWORD(r, FATHER)       = LOCDWORD(father,PROCESS_ID) ;
-	LOCDWORD(r, SON)          = 0 ;
-	LOCDWORD(r, SMALLBRO)     = 0 ;
-	LOCDWORD(r, BIGBRO)       = LOCDWORD(father,SON) ;
+	LOCDWORD(r, PROCESS_ID) = instance_getid() ;
+	LOCDWORD(r, FATHER)     = LOCDWORD(father,PROCESS_ID) ;
+	LOCDWORD(r, SON)        = 0 ;
+	LOCDWORD(r, SMALLBRO)   = 0 ;
+	LOCDWORD(r, BIGBRO)     = LOCDWORD(father,SON) ;
 
-	brother = instance_get (LOCDWORD(father, SON)) ;
+	brother = instance_get(LOCDWORD(father,SON)) ;
 	if (brother) LOCDWORD(brother, SMALLBRO) = LOCDWORD(r,PROCESS_ID) ;
 
-	LOCDWORD(father, SON)     = LOCDWORD(r,PROCESS_ID) ;
+	LOCDWORD(father,SON)    = LOCDWORD(r,PROCESS_ID) ;
 
 	/* Añade la instancia al final de la lista */
 
@@ -230,6 +230,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
       if ( local_size > 0 ) {
 	    memcpy (r->locdata, localdata, local_size) ;
       }
+
 	/* Inicializa datos DIV */
 
 	LOCDWORD(r, PROCESS_ID)   = instance_getid() ;
@@ -238,14 +239,21 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	if (father)
 	{
 		LOCDWORD(r, FATHER)     = LOCDWORD(father, PROCESS_ID) ;
-		brother = instance_get (LOCDWORD(father, SON)) ;
+		brother = instance_get(LOCDWORD(father,SON)) ;
 		if (brother)
 		{
 			LOCDWORD(r, BIGBRO)         = LOCDWORD(brother, PROCESS_ID) ;
-			LOCDWORD(brother, SMALLBRO) = LOCDWORD(r, PROCESS_ID) ;
-		}
+    		LOCDWORD(brother, SMALLBRO) = LOCDWORD(r, PROCESS_ID) ;
+    	} else {
+    		LOCDWORD(r, BIGBRO)         = 0 ;
+    	}
 
-		LOCDWORD(father, SON) = LOCDWORD(r, PROCESS_ID) ;
+   		LOCDWORD(r, SMALLBRO)   = 0 ;
+		LOCDWORD(father,SON)    = LOCDWORD(r, PROCESS_ID) ;
+	} else {
+		LOCDWORD(r, FATHER)     = 0 ;
+		LOCDWORD(r, BIGBRO)     = 0 ;
+		LOCDWORD(r, SMALLBRO)   = 0 ;
 	}
 
 	/* Cuenta los usos de las variables tipo cadena */
@@ -269,7 +277,10 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r->prev_by_priority = NULL;
 
 	last_instance = r ;
-	if (!first_instance) first_instance = r ;
+	if (!first_instance) {
+	    first_instance      = r ;
+		LOCDWORD(r, FATHER) = 0 ;
+	}
 
 	/* The called_by pointer should be set only when the caller
 	 * is waiting for this process to return */
@@ -299,7 +310,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
  *      Pointer to the found instance or NULL if not found
  */
 
-INSTANCE * instance_get (int id)
+INSTANCE * instance_get(int id)
 {
 	INSTANCE * i = first_instance ;
 
@@ -313,22 +324,22 @@ INSTANCE * instance_get (int id)
 
 INSTANCE * instance_getfather (INSTANCE * i)
 {
-	return instance_get (LOCDWORD(i, FATHER)) ;
+	return instance_get(LOCDWORD(i, FATHER)) ;
 }
 
 INSTANCE * instance_getson (INSTANCE * i)
 {
-	return instance_get (LOCDWORD(i, SON)) ;
+	return instance_get(LOCDWORD(i, SON)) ;
 }
 
 INSTANCE * instance_getbigbro (INSTANCE * i)
 {
-	return instance_get (LOCDWORD(i, BIGBRO)) ;
+	return instance_get(LOCDWORD(i, BIGBRO)) ;
 }
 
 INSTANCE * instance_getsmallbro (INSTANCE * i)
 {
-	return instance_get (LOCDWORD(i, SMALLBRO)) ;
+	return instance_get(LOCDWORD(i, SMALLBRO)) ;
 }
 
 /*
@@ -376,7 +387,7 @@ void instance_destroy_all (INSTANCE * except)
 
 void instance_destroy (INSTANCE * r)
 {
-	INSTANCE * father, * brother, * son, * prime ;
+	INSTANCE * father, * brother, * smallbro, * smallson, * bigson, * firstbro=NULL;
 	int n ;
 
 	if (LOCDWORD(r, GRAPHID) != 0)
@@ -398,25 +409,27 @@ void instance_destroy (INSTANCE * r)
 
 	/* Quita la instancia de la lista */
 
-	if (r->prev)
+	if (r->prev) {
 	    r->prev->next  = r->next ;
-	else
-	    first_instance = r->next ;
+	}
 
-	if (r->next)
+	if (r->next) {
 	    r->next->prev = r->prev ;
-	else
-	    last_instance = r->prev ;
+	}
 
 	if (first_instance == r)
 		first_instance = r->next ;
 
-	/* Remove the instance from the priority list */
+	if (last_instance == r)
+		last_instance = r->prev ;
 
+	/* Remove the instance from the priority list */
 	if (first_by_priority == r)
 		first_by_priority = r->next_by_priority;
+
 	if (r->prev_by_priority)
 		r->prev_by_priority->next_by_priority = r->next_by_priority;
+
 	if (r->next_by_priority)
 		r->next_by_priority->prev_by_priority = r->prev_by_priority;
 
@@ -424,7 +437,7 @@ void instance_destroy (INSTANCE * r)
 
 	if (dirty_list == r)
 		dirty_list = r->next_dirty;
-	if (r->is_dirty)
+    else if (r->is_dirty)
 	{
 		INSTANCE * i = dirty_list;
 		while (i)
@@ -440,49 +453,71 @@ void instance_destroy (INSTANCE * r)
 
 	/* Actualiza árbol DIV */
 
-	brother = instance_get (LOCDWORD(r,BIGBRO)) ;
-	if (brother) LOCDWORD(brother,SMALLBRO) = LOCDWORD(r,SMALLBRO) ;
-	father = instance_get (LOCDWORD(r,FATHER)) ;
-	if (father)
-	{
-		if (LOCDWORD(father, SON) == LOCDWORD(r, PROCESS_ID))
-		{
-			if (brother)
-				LOCDWORD(father,SON) = LOCDWORD(brother,PROCESS_ID) ;
-			else
-				LOCDWORD(father,SON) = 0 ;
-		}
+    /* Si tengo hermano mayor */
+	brother = instance_get(LOCDWORD(r,BIGBRO)) ;
+	if (brother) {
+	    LOCDWORD(brother,SMALLBRO) = LOCDWORD(r,SMALLBRO) ;
 	}
 
-	brother = instance_get (LOCDWORD(r,SMALLBRO)) ;
-	if (brother) LOCDWORD(brother,BIGBRO) = LOCDWORD(r,BIGBRO) ;
+    /* Si tengo un hermano */
+	smallbro = instance_get(LOCDWORD(r,SMALLBRO)) ;
+	if (smallbro) {
+	    LOCDWORD(smallbro,BIGBRO) = LOCDWORD(r,BIGBRO) ;
+	}
 
-	son = instance_get (LOCDWORD(r,SON)) ;
-	if (son)
+    /* Yo, ya estoy fuera */
+
+	father = instance_get(LOCDWORD(r,FATHER)) ;
+    if ( father ) {
+        firstbro = instance_get(LOCDWORD(father,SON));
+        if ( firstbro == r ) {
+            firstbro = brother;
+        }
+    } else {
+        if ( smallbro ) {
+            firstbro = smallbro;
+	        while (LOCDWORD(firstbro,SMALLBRO))
+		    {
+    			firstbro = instance_get(LOCDWORD(firstbro,SMALLBRO)) ;
+			    assert ( firstbro != 0) ;
+		    }
+		} else {
+            firstbro = brother;
+        }
+    }
+
+	/* Tengo hijos */
+	smallson = instance_get(LOCDWORD(r,SON)) ;
+	if (smallson)
 	{
 		/* Busca el primer y el último hijo */
 
-		brother = son ;
-		while (LOCDWORD(son,BIGBRO))
+		bigson = smallson ;
+        /* Asignar los procesos huerfanos al padre, si es que tengo padre */
+	    LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
+		while (LOCDWORD(bigson,BIGBRO))
 		{
-			son = instance_get (LOCDWORD(son,BIGBRO)) ;
-			assert (son != 0) ;
+			bigson = instance_get(LOCDWORD(bigson,BIGBRO)) ;
+			assert ( bigson != 0) ;
+            /* Asignar los procesos huerfanos al padre, si es que tengo padre */
+			LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
 		}
-		while (LOCDWORD(brother,SMALLBRO))
+
+		/* Si tengo hermanos, pongo mis hijos como hermanos menores del menor de mis hermanos */
+        if ( firstbro ) {
+            LOCDWORD(firstbro,SMALLBRO) = LOCDWORD(bigson,PROCESS_ID) ;
+	        LOCDWORD(bigson,BIGBRO)     = LOCDWORD(firstbro,PROCESS_ID) ;
+        }
+
+		/* Si tengo padre */
+		if (father) {
+			LOCDWORD(father,SON) = LOCDWORD(smallson,PROCESS_ID) ;
+        }
+	} else if (father) { /* Si tengo padre */
+	    /* Si soy el primer hijo, asigno a mi hermano mayor como hijo primero a mi padre */
+		if (LOCDWORD(father,SON) == LOCDWORD(r, PROCESS_ID))
 		{
-			brother = instance_get (LOCDWORD(son,SMALLBRO)) ;
-			assert (brother != 0) ;
-		}
-
-		/* Los procesos han quedado huérfanos; asígnalos al padre */
-
-		prime = first_instance ;
-		assert (prime != 0) ;
-
-		while (son)
-		{
-			LOCDWORD(son,FATHER) = LOCDWORD(r,FATHER) ;
-			son = instance_get (LOCDWORD(son,SMALLBRO)) ;
+		    LOCDWORD(father,SON) = LOCDWORD(r,BIGBRO) ;
 		}
 	}
 
@@ -683,12 +718,12 @@ GRAPH * instance_graph (INSTANCE * i)
 				c = -c;
 				LOCDWORD(i, XGRAPH_FLAGS) = B_HMIRROR;
 			}
-			return bitmap_get (LOCDWORD(i,FILEID), c) ;
+			return bitmap_get(LOCDWORD(i,FILEID), c) ;
 		}
 	}
 
 	if (LOCDWORD(i,GRAPHID))
-		return bitmap_get (LOCDWORD(i,FILEID), LOCDWORD(i,GRAPHID)) ;
+		return bitmap_get(LOCDWORD(i,FILEID), LOCDWORD(i,GRAPHID)) ;
 
 	return 0 ;
 }
