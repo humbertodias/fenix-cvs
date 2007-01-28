@@ -360,6 +360,8 @@ console_vars[] =
 #endif
         { "REPORT_GRAPHICS",    &report_graphics,       CON_DWORD },
         { "REPORT_STRING",      &report_string,         CON_DWORD },
+
+        { "DEBUG",              &debug,                 CON_DWORD },
 } ;
 
 static char * describe_type (DCB_TYPEDEF type, int from) ;
@@ -493,7 +495,7 @@ void gr_con_do (const char * command)
                 /* Unnamed private vars are temporary params and loop
                    counters, and are ignored by this command */
                 if ((int)v->ID >= 0) {
-                    show_var (*v, 0, (char*)i->pridata + v->Offset, "[XXPRIVATE]", 0) ;
+                    show_var (*v, 0, (char*)i->pridata + v->Offset, "[PRIVATE]", 0) ;
                 }
             }
         }
@@ -513,18 +515,37 @@ void gr_con_do (const char * command)
     if (strcmp (action, "HELP") == 0)
     {
         gr_con_printf (
-            "\12STRINGS         \07  Show all strings in memory\n"
-            "\12GLOBALS         \07  Show global vars with values\n"
-            "\12LOCALS proc     \07  Show a process's local vars\n"
-            "\12PRIVATES proc   \07  Show a process's private vars\n"
-            "\12PUBLICS proc    \07  Show a process's public vars\n"
-            "\12INSTANCES       \07  List all running processes\n"
-            "\12SHOW expression \07  Evaluate and show some expression\n"
-            "\12QUIT            \07  Kill the program and exit\n\n"
+            "STRINGS          Show all strings in memory\n"
+            "GLOBALS          Show global vars with values\n"
+            "LOCALS proc      Show a process's local vars\n"
+            "PRIVATES proc    Show a process's private vars\n"
+            "PUBLICS proc     Show a process's public vars\n"
+            "INSTANCES        List all running processes\n"
+            "SHOW expression  Evaluate and show some expression\n"
+            "VARS             Show internals vars\n"
+            "QUIT             Kill the program and exit\n\n"
             "You can evaluate free expressions in the console,\n"
-            "and you can see or change local and private vars\n"
+            "and you can see or change local, public and private vars\n"
             "using the . operator (65535.X, MAIN.X, etc.)\n");
         return;
+    }
+
+    if (strcmp (action, "VARS") == 0)
+    {
+        for (var = 0 ; var < N_CONSOLE_VARS ; var++)
+        {
+            switch (console_vars[var].type)
+            {
+                case CON_DWORD:
+                    if (*ptr)
+                    {
+                        while (*ptr == '=' || *ptr == ' ') ptr++;
+                        *(int *)console_vars[var].value = atoi(ptr) ;
+                    }
+                    gr_con_printf ("[FXI] %s = %d\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+            }
+        }
+        return ;
     }
 
     /* Variables FXI */

@@ -210,7 +210,7 @@ char * locals_def =
 "	    pointer xgraph ; \n"
 "       priority; \n"
 "   END \n"
- ;
+;
 
 char * globals_def =
 "	STRUCT mouse \n"
@@ -345,7 +345,7 @@ char * globals_def =
 "              subframes; \n"
 "		END; \n"
 "   END; \n"
-"	fxi_os = 0 ;\n"
+"	fxi_os = -1 ;\n"
 "   sound_channels = 8 ;\n"
 " \n";
 
@@ -385,6 +385,7 @@ constants_def[] =
 	{ "MODE_FRAMELESS",		0X2000 },		/* FRAMELESS window */
 	{ "TRUE",				1 },
 	{ "FALSE",				0 },
+
 	{ "S_KILL",				0 },
 	{ "S_WAKEUP",			1 },
 	{ "S_SLEEP",			2 },
@@ -393,6 +394,7 @@ constants_def[] =
 	{ "S_WAKEUP_TREE",		101 },
 	{ "S_SLEEP_TREE",		102 },
 	{ "S_FREEZE_TREE",		103 },
+
 	{ "ALL_TEXT",			0 },
 	{ "ALL_SOUND",			-1 },
 	{ "G_WIDE",				0 },			/* Obsolete */
@@ -453,12 +455,12 @@ constants_def[] =
 	{ "OS_DC",				5 },
 	{ "OS_BSD",				6 },
 
-    { "STATUS_DEAD"		 ,  0 },
-    { "STATUS_KILLED"	 ,  1 },
-    { "STATUS_RUNNING"	 ,  2 },
-    { "STATUS_SLEEPING"	 ,  3 },
-    { "STATUS_FROZEN" 	 ,  4 },
-    { "STATUS_WAITING"   ,  7 },
+    { "STATUS_DEAD"		    , 0 },
+    { "STATUS_KILLED"	    , 1 },
+    { "STATUS_RUNNING"	    , 2 },
+    { "STATUS_SLEEPING"	    , 3 },
+    { "STATUS_FROZEN" 	    , 4 },
+    { "STATUS_WAITING"      , 7 },
 
 	{ 0, 0 }
 } ;

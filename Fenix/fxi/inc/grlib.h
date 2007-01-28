@@ -336,6 +336,8 @@ extern void gr_mode7_bbox   (int n, REGION * r) ;
 /* Consola del sistema */
 /* ------------------- */
 
+extern int  show_console ;
+
 extern void gr_sys_color   (int cfg, int cbg) ;
 extern void gr_sys_puts    (GRAPH * map, int x, int y, Uint8 * str, int len) ;
 extern void gr_sys_putchar (GRAPH * map, int ox, int oy, Uint8 c) ;

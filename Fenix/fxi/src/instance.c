@@ -387,12 +387,14 @@ void instance_destroy_all (INSTANCE * except)
 
 void instance_destroy (INSTANCE * r)
 {
-	INSTANCE * father, * brother, * smallbro, * smallson, * bigson, * firstbro=NULL;
+	INSTANCE * father, * bigbro, * smallbro, * smallson, * bigson, * smallerbro=NULL;
 	int n ;
 
 	if (LOCDWORD(r, GRAPHID) != 0)
 		object_list_dirty = 1;
-	LOCDWORD(r,STATUS) = 2;
+
+	LOCDWORD(r,STATUS) = STATUS_RUNNING;
+
 	if (LOCDWORD(r, BOX_X0) != -2)
 		gr_mark_instance(r);
 
@@ -406,6 +408,76 @@ void instance_destroy (INSTANCE * r)
 
 	for (n = 0 ; n < local_strings ; n++)
 		string_discard (LOCDWORD(r, localstr[n])) ;
+
+	/* Actualiza árbol DIV */
+
+    /* Si tengo hermano mayor */
+	bigbro = instance_get(LOCDWORD(r,BIGBRO)) ;
+	if (bigbro) {
+	    LOCDWORD(bigbro,SMALLBRO) = LOCDWORD(r,SMALLBRO) ;
+	}
+
+    /* Si tengo un hermano */
+	smallbro = instance_get(LOCDWORD(r,SMALLBRO)) ;
+	if (smallbro) {
+	    LOCDWORD(smallbro,BIGBRO) = LOCDWORD(r,BIGBRO) ;
+	}
+
+    /* Yo, ya estoy fuera */
+
+	father = instance_get(LOCDWORD(r,FATHER)) ;
+    if ( father ) {
+        smallerbro = instance_get(LOCDWORD(father,SON));
+        if ( smallerbro == r ) {
+            smallerbro = bigbro;
+        }
+    } else {
+        if ( smallbro ) {
+            smallerbro = smallbro;
+	        while (LOCDWORD(smallerbro,SMALLBRO))
+		    {
+    			smallerbro = instance_get(LOCDWORD(smallerbro,SMALLBRO)) ;
+			    assert ( smallerbro != 0) ;
+		    }
+		} else {
+            smallerbro = bigbro;
+        }
+    }
+
+	/* Tengo hijos */
+	smallson = instance_get(LOCDWORD(r,SON)) ;
+	if (smallson)
+	{
+		/* Busca el primer y el último hijo */
+
+		bigson = smallson ;
+        /* Asignar los procesos huerfanos al padre, si es que tengo padre */
+	    LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
+		while (LOCDWORD(bigson,BIGBRO))
+		{
+			bigson = instance_get(LOCDWORD(bigson,BIGBRO)) ;
+			assert ( bigson != 0) ;
+            /* Asignar los procesos huerfanos al padre, si es que tengo padre */
+			LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
+		}
+
+		/* Si tengo hermanos, pongo mis hijos como hermanos menores del menor de mis hermanos */
+        if ( smallerbro ) {
+            LOCDWORD(smallerbro,SMALLBRO)   = LOCDWORD(bigson,PROCESS_ID) ;
+	        LOCDWORD(bigson,BIGBRO)         = LOCDWORD(smallerbro,PROCESS_ID) ;
+        }
+
+		/* Si tengo padre */
+		if (father) {
+			LOCDWORD(father,SON) = LOCDWORD(smallson,PROCESS_ID) ;
+        }
+	} else if (father) { /* Si tengo padre */
+	    /* Si soy el primer hijo, asigno a mi hermano mayor como hijo primero a mi padre */
+		if (LOCDWORD(father,SON) == LOCDWORD(r, PROCESS_ID))
+		{
+		    LOCDWORD(father,SON) = LOCDWORD(r,BIGBRO) ;
+		}
+	}
 
 	/* Quita la instancia de la lista */
 
@@ -448,76 +520,6 @@ void instance_destroy (INSTANCE * r)
 				break;
 			}
 			i = i->next_dirty;
-		}
-	}
-
-	/* Actualiza árbol DIV */
-
-    /* Si tengo hermano mayor */
-	brother = instance_get(LOCDWORD(r,BIGBRO)) ;
-	if (brother) {
-	    LOCDWORD(brother,SMALLBRO) = LOCDWORD(r,SMALLBRO) ;
-	}
-
-    /* Si tengo un hermano */
-	smallbro = instance_get(LOCDWORD(r,SMALLBRO)) ;
-	if (smallbro) {
-	    LOCDWORD(smallbro,BIGBRO) = LOCDWORD(r,BIGBRO) ;
-	}
-
-    /* Yo, ya estoy fuera */
-
-	father = instance_get(LOCDWORD(r,FATHER)) ;
-    if ( father ) {
-        firstbro = instance_get(LOCDWORD(father,SON));
-        if ( firstbro == r ) {
-            firstbro = brother;
-        }
-    } else {
-        if ( smallbro ) {
-            firstbro = smallbro;
-	        while (LOCDWORD(firstbro,SMALLBRO))
-		    {
-    			firstbro = instance_get(LOCDWORD(firstbro,SMALLBRO)) ;
-			    assert ( firstbro != 0) ;
-		    }
-		} else {
-            firstbro = brother;
-        }
-    }
-
-	/* Tengo hijos */
-	smallson = instance_get(LOCDWORD(r,SON)) ;
-	if (smallson)
-	{
-		/* Busca el primer y el último hijo */
-
-		bigson = smallson ;
-        /* Asignar los procesos huerfanos al padre, si es que tengo padre */
-	    LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
-		while (LOCDWORD(bigson,BIGBRO))
-		{
-			bigson = instance_get(LOCDWORD(bigson,BIGBRO)) ;
-			assert ( bigson != 0) ;
-            /* Asignar los procesos huerfanos al padre, si es que tengo padre */
-			LOCDWORD(bigson,FATHER) = father ? LOCDWORD(father,PROCESS_ID) : 0 ;
-		}
-
-		/* Si tengo hermanos, pongo mis hijos como hermanos menores del menor de mis hermanos */
-        if ( firstbro ) {
-            LOCDWORD(firstbro,SMALLBRO) = LOCDWORD(bigson,PROCESS_ID) ;
-	        LOCDWORD(bigson,BIGBRO)     = LOCDWORD(firstbro,PROCESS_ID) ;
-        }
-
-		/* Si tengo padre */
-		if (father) {
-			LOCDWORD(father,SON) = LOCDWORD(smallson,PROCESS_ID) ;
-        }
-	} else if (father) { /* Si tengo padre */
-	    /* Si soy el primer hijo, asigno a mi hermano mayor como hijo primero a mi padre */
-		if (LOCDWORD(father,SON) == LOCDWORD(r, PROCESS_ID))
-		{
-		    LOCDWORD(father,SON) = LOCDWORD(r,BIGBRO) ;
 		}
 	}
 
@@ -829,25 +831,30 @@ INSTANCE * instance_next_by_priority()
 					break;
 				}
 				else if (LOCDWORD(j, PRIORITY) < LOCDWORD(i, PRIORITY))
+				{
 					best_prev = j;
+				}
 				else if (!best_next)
+				{
 					best_next = j;
+				}
 
 				j = j->next_by_priority;
 			}
+
 			if (j == NULL)
 			{
 				// No best case
-
 				if (best_prev)
 				{
 					// But some instance was found with a lower priority
-
+/*
 					while (best_prev->next_by_priority &&
 						LOCDWORD(best_prev->next_by_priority, PRIORITY) < LOCDWORD(i, PRIORITY))
 					{
 						best_prev = best_prev->next_by_priority;
 					}
+*/
 					i->next_by_priority = best_prev->next_by_priority;
 					best_prev->next_by_priority = i;
 
@@ -859,13 +866,13 @@ INSTANCE * instance_next_by_priority()
 				else if (best_next)
 				{
 					// But some instance was found with a higher priority
-
+/*
 					while (best_next->prev_by_priority &&
 						LOCDWORD(best_next->prev_by_priority, PRIORITY) > LOCDWORD(i, PRIORITY))
 					{
 						best_next = best_next->prev_by_priority;
 					}
-
+*/
 					i->prev_by_priority = best_next->prev_by_priority;
 					best_next->prev_by_priority = i;
 
@@ -879,13 +886,15 @@ INSTANCE * instance_next_by_priority()
 				else
 				{
 					// There are no instances in the list
-
+/*
 					i->next_by_priority = first_by_priority;
 					i->prev_by_priority = NULL;
+*/
 					first_by_priority   = i;
-
+/*
 					if (i->next_by_priority)
 						i->next_by_priority->prev_by_priority = i;
+*/
 				}
 			}
 

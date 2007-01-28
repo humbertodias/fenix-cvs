@@ -86,8 +86,9 @@ int		window_status= 1 ;
 int		focus_status = 1 ;
 int		mouse_status = 1 ;
 
+int     show_console = 0 ;
+
 static int scrbitmap_is_fake = 0 ;
-static int show_console = 0 ;
 static int show_profile = 0 ;
 
 int report_graphics = 0 ;

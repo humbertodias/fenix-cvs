@@ -160,5 +160,3 @@ extern int savetypes (file * file, void * data, DCB_TYPEDEF * var, int nvars);
 extern int loadtypes (file * file, void * data, DCB_TYPEDEF * var, int nvars);
 extern int copytypes (void * dst,  void * src,  DCB_TYPEDEF * var, int nvars);
 
-
-

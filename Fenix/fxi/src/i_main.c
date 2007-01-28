@@ -197,86 +197,91 @@ void instance_go_all ()
 
     while (first_instance)
     {
-        /* Ejecuta uno a uno todos los procesos */
-        i_count = 0 ;
+        if (show_console & !must_exit) {
+            gr_wait_frame() ;
+            gr_draw_frame() ;
+        } else {
+            /* Ejecuta uno a uno todos los procesos */
+            i_count = 0 ;
 
-        while (i = instance_next_by_priority())
-        {
-            if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
-                continue;
-
-            if (LOCDWORD(i,FRAME_PERCENT) < 100)
+            while (i = instance_next_by_priority())
             {
-                LOCDWORD(i,TYPE_SCAN) = 0;
-                LOCDWORD(i,ID_SCAN) = 0;
+                if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
+                    continue;
 
-                instance_go (i);
-                i_count++;
-            }
-        }
-
-        /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
-
-        if (!i_count)
-        {
-            /* Honors the signal-changed status of the process and
-             * saves so it is used in this loop the next frame
-             */
-            i = first_instance ;
-            while (i)
-            {
-                INSTANCE * next = i->next ;
-
-                if (LOCDWORD(i,STATUS) == STATUS_KILLED)
+                if (LOCDWORD(i,FRAME_PERCENT) < 100)
                 {
-                    instance_destroy (i) ;
+                    LOCDWORD(i,TYPE_SCAN) = 0;
+                    LOCDWORD(i,ID_SCAN) = 0;
+
+                    instance_go (i);
+                    i_count++;
                 }
-                else
+            }
+
+            /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
+
+            if (!i_count)
+            {
+                /* Honors the signal-changed status of the process and
+                 * saves so it is used in this loop the next frame
+                 */
+                i = first_instance ;
+                while (i)
                 {
-                    if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
+                    INSTANCE * next = i->next ;
+
+                    if (LOCDWORD(i,STATUS) == STATUS_KILLED)
                     {
-                        LOCDWORD(i,FRAME_PERCENT) -= 100 ;
+                        instance_destroy (i) ;
                     }
-
-                    LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
-
-                    if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
+                    else
                     {
-                        if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
+                        if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
                         {
-                            LOCDWORD(i, SAVED_PRIORITY) = LOCDWORD(i, PRIORITY);
-                            instance_dirty(i);
+                            LOCDWORD(i,FRAME_PERCENT) -= 100 ;
+                        }
+
+                        LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
+
+                        if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
+                        {
+                            if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
+                            {
+                                LOCDWORD(i, SAVED_PRIORITY) = LOCDWORD(i, PRIORITY);
+                                instance_dirty(i);
+                            }
                         }
                     }
+
+                    i = next ;
                 }
 
-                i = next ;
+                if (!first_instance)
+                    break ;
+
+                /* Dibuja el frame */
+
+                gprof_frame();
+                gprof_begin ("Waiting for next frame");
+                gr_wait_frame() ;
+                gprof_end   ("Waiting for next frame");
+
+                gprof_begin ("Drawing");
+                gr_draw_frame() ;
+                gprof_end   ("Drawing");
+
+                gprof_begin ("Interpreter");
+
+                gr_advance_timers() ;
+
+                if (must_exit) break ;
+
+                continue ;
             }
 
-            if (!first_instance)
-                break ;
-
-            /* Dibuja el frame */
-
-            gprof_frame();
-            gprof_begin ("Waiting for next frame");
-            gr_wait_frame() ;
-            gprof_end   ("Waiting for next frame");
-
-            gprof_begin ("Drawing");
-            gr_draw_frame() ;
-            gprof_end   ("Drawing");
-
-            gprof_begin ("Interpreter");
-
-            gr_advance_timers() ;
-
-            if (must_exit) break ;
-
-            continue ;
+            /* NOTA: los procesos pueden haberse autodestruido tras su ejecución */
         }
-
-        /* NOTA: los procesos pueden haberse autodestruido tras su ejecución */
     }
 
     gprof_end ("Interpreter");
@@ -296,6 +301,15 @@ int instance_go (INSTANCE * r)
     INSTANCE * i ;
     PROCDEF * proc ;
     static char buffer[16], * str ;
+
+    /* Obtener el nombre del proceso, para cuestiones de debug */
+    char * name = NULL;
+
+    if (dcb.data.NID && dcb.proc[r->proc->type].data.ID) {
+        name = getid(dcb.proc[r->proc->type].data.ID) ;
+    } else {
+        name = r->proc->type == 0 ? "MAIN":"PROC";
+    }
 
     /* This variable contains a pointer to the private area at the stack.
        It is 0 if the current process uses the instance's private area instead */
@@ -326,7 +340,7 @@ int instance_go (INSTANCE * r)
         return 0 ;
 
     if (debug) {
-        printf ("***** INSTANCE %d ENTRY\n", LOCDWORD(r,PROCESS_ID)) ;
+        printf ("***** INSTANCE %s(%d) ENTRY\n", name, LOCDWORD(r,PROCESS_ID)) ;
     }
 
     gprof_begin (getid(r->proc->id));
@@ -542,7 +556,7 @@ int instance_go (INSTANCE * r)
         case MN_REMOTE | MN_FLOAT:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = (int) &LOCDWORD(i, ptr[1]) ;
             ptr += 2 ;
@@ -558,7 +572,7 @@ int instance_go (INSTANCE * r)
         case MN_REMOTE_PUBLIC | MN_FLOAT:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = (int) &PUBDWORD(i, ptr[1]) ;
             ptr += 2 ;
@@ -597,7 +611,7 @@ int instance_go (INSTANCE * r)
         case MN_GET_REMOTE | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = LOCDWORD(i,ptr[1]) ;
             ptr += 2 ;
@@ -608,7 +622,7 @@ int instance_go (INSTANCE * r)
         case MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = PUBDWORD(i,ptr[1]) ;
             ptr += 2 ;
@@ -656,7 +670,7 @@ int instance_go (INSTANCE * r)
         case MN_GET_REMOTE | MN_STRING:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = LOCDWORD(i,ptr[1]) ;
             string_use     ( stack_ptr[-1] ) ;
@@ -666,7 +680,7 @@ int instance_go (INSTANCE * r)
         case MN_GET_REMOTE_PUBLIC | MN_STRING:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = PUBDWORD(i,ptr[1]) ;
             string_use     ( stack_ptr[-1] ) ;
@@ -723,7 +737,7 @@ int instance_go (INSTANCE * r)
         case MN_WORD | MN_GET_REMOTE | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = LOCWORD(i,ptr[1]) ;
             ptr += 2 ;
@@ -732,7 +746,7 @@ int instance_go (INSTANCE * r)
         case MN_WORD | MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = PUBWORD(i,ptr[1]) ;
             ptr += 2 ;
@@ -785,7 +799,7 @@ int instance_go (INSTANCE * r)
         case MN_BYTE | MN_GET_REMOTE:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = (signed char) LOCBYTE(i,ptr[1]) ;
             ptr += 2 ;
@@ -793,7 +807,7 @@ int instance_go (INSTANCE * r)
         case MN_BYTE | MN_GET_REMOTE | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = LOCBYTE(i,ptr[1]) ;
             ptr += 2 ;
@@ -801,7 +815,7 @@ int instance_go (INSTANCE * r)
         case MN_BYTE | MN_GET_REMOTE_PUBLIC:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = (signed char) PUBBYTE(i,ptr[1]) ;
             ptr += 2 ;
@@ -809,7 +823,7 @@ int instance_go (INSTANCE * r)
         case MN_BYTE | MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
             i = instance_get (stack_ptr[-1]) ;
             if (i == 0)
-                gr_error ("Error de ejecucion en proceso %d:\nProcedimiento %d no activo\n", PUBDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
             else
                 stack_ptr[-1] = PUBBYTE(i,ptr[1]) ;
             ptr += 2 ;
@@ -1752,14 +1766,14 @@ int instance_go (INSTANCE * r)
 
         /* Otros */
 
-//#ifdef DEBUG
         case MN_DEBUG:
-            printf ("\n----- DEBUG -----\n") ;
-            instance_dump_all() ;
-            printf ("-----  END  -----\n") ;
+            if (dcb.data.NID) {
+                gr_con_printf ("\n----- DEBUG from %s(%d) -----\n", name, LOCDWORD(r,PROCESS_ID) ) ;
+                instance_dump_all() ;
+                show_console = 1;
+            }
             ptr++ ;
             break ;
-//#endif
 
         case MN_SENTENCE:
             if (debug)

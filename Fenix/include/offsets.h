@@ -184,13 +184,3 @@
 #define SAVED_FILE		4*49
 #define SAVED_XGRAPH	4*50
 #define SAVED_PRIORITY  4*51
-
-/* Algunas definiciones comunes */
-
-#define STATUS_DEAD		0
-#define STATUS_KILLED	1
-#define STATUS_RUNNING	2
-#define STATUS_SLEEPING	3
-#define STATUS_FROZEN 	4
-#define STATUS_WAITING  7
-

@@ -28,7 +28,6 @@
 #define __PSLANG_H
 
 /* Constantes comunes */
-
 #define MOD_POS     1
 #define MOD_PAT     2
 #define MOD_VOLUME  3
@@ -36,6 +35,14 @@
 #define MOD_NUMPOS  5
 #define MOD_NAME    10
 #define MOD_TYPE    11
+
+/* Algunas definiciones comunes */
+#define STATUS_DEAD	    0
+#define STATUS_KILLED   1
+#define STATUS_RUNNING  2
+#define STATUS_SLEEPING 3
+#define STATUS_FROZEN   4
+#define STATUS_WAITING  7
 
 /* --------------------- */
 /* Flags para mnemónicos */
