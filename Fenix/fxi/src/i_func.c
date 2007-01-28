@@ -2913,6 +2913,27 @@ static int fxi_set_channel_volume(INSTANCE * my, int * params) {
 
 
 /*
+ *  FUNCTION : fxi_reserve_channels
+ *
+ *  Reserve the first channels (0 -> n-1) for the application, i.e. don't allocate
+ *  them dynamically to the next sample if requested with a -1 value below.
+ *
+ *  PARAMS:
+ *  number of channels to reserve.
+ *
+ *  RETURN VALUE:
+ *  number of reserved channels.
+ *	-1 if there is any error
+ *
+ */
+
+static int fxi_reserve_channels(INSTANCE * my, int * params) {
+    return (reserve_channels(params[0]));
+}
+
+
+
+/*
  *  FUNCTION : fxi_set_wav_volume
  *
  *  Set the volume for a wav playing (0-128)

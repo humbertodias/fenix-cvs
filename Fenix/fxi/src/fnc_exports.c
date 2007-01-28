@@ -42,14 +42,14 @@
 static int global_count = 0;
 static int global_notfound = 0;
 
-typedef struct _symbol 
+typedef struct _symbol
 {
     const char * name;
     void       * addr;
 	int          count;
 
 	struct _symbol  * next;
-} 
+}
 symbol;
 
 /* The following struct includes all the symbols exported by default */
@@ -320,6 +320,7 @@ static symbol default_symbols[] = {
     { "is_playing_wav"                  , is_playing_wav              },
     { "set_wav_volume"                  , set_wav_volume              },
 	{ "set_channel_volume"              , set_channel_volume          },
+	{ "reserve_channels"                , reserve_channels            },
     { "ini_musiccd"                     , ini_musiccd                 },
     { "cd_play"                         , cd_play                     },
     { "cd_stop"                         , cd_stop                     },
@@ -350,7 +351,7 @@ static symbol default_symbols[] = {
 	/* Low-level conversion/alpha */
 	FNC( gr_alpha16 ),
 	FNC( gr_alpha8 ),
-	
+
 	/* Profiler */
 	FNC(gprof_init),
 	FNC(gprof_begin),
@@ -388,7 +389,7 @@ static symbol default_symbols[] = {
 
 /* Scatter array for hash calculations */
 
-#define HASH_MAX 1023 
+#define HASH_MAX 1023
 
 static int scatter[HASH_MAX+1] =
 {
@@ -531,10 +532,10 @@ symbol * hash_table[HASH_MAX+1];
  *
  *  Calculate a hash value for a given symbol. This should be fast.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		name		ASCIIZ string with the symbol name
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Integer hash value from 0 to HASH_MAX
  *
  */
@@ -543,7 +544,7 @@ static int symbol_hash (const char * name)
 {
 	int result = 0;
 
-	while (*name) 
+	while (*name)
 		result ^= scatter[*name++];
 
 	return result;
@@ -554,11 +555,11 @@ static int symbol_hash (const char * name)
  *
  *  Add a new symbol to the symbol tables
  *
- *  PARAMS : 
+ *  PARAMS :
  *		name		Name of the symbol to search
  *		addr		Symbol address (to be returned by fnc_import)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -584,15 +585,15 @@ void fnc_export (const char * name, void * addr)
  *  Search for a symbol in the symbol table and return its address
  *  This search is case sensitive and all characters are meaningful
  *
- *  PARAMS : 
+ *  PARAMS :
  *		name		Name of the symbol to search
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      The symbol pointer or NULL if the symbol was not found
  *
  */
 
-void * fnc_import (const char * name) 
+void * fnc_import (const char * name)
 {
     symbol * ptr = hash_table[symbol_hash(name)] ;
 
@@ -619,10 +620,10 @@ void * fnc_import (const char * name)
  *  Initialize the exported symbol table with all the default
  *  symbols. This function must be called before any call to fnc_export
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -652,10 +653,10 @@ void fnc_init()
  *  show in the console any debug information that could be
  *  useful about non-found symbols and symbols not used by the DLLs
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -687,7 +688,7 @@ void fnc_show_information()
 		{
 			if (ptr->count == 0)
 				gr_con_printf ("[FXI] Warning: '%s' not imported!", ptr->name);
-			
+
 			bucket_use[n]++;
 			if (max_use < bucket_use[n])
 				max_use = bucket_use[n];

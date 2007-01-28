@@ -1,3 +1,16 @@
+0.87d
+- Se agrega funcion
+    RESERVE_CHANNELS(NChannels)
+        donde NChannels son la cantidad de canales a reservar (desde el 0)
+    devuelve cantidad de canales reservados, -1 si error.
+- Fix en destroy_instances que hacia que al matar un proceso hijo menor con hijos los hijos no se relacionen bien con sus "nuevo" hermano mayor.
+- Fix varios de mensajes de debug, y errores graves
+- Se cambiaron algunas cosas de lugar y se ubicaron en el lugar correcto
+- Ahora la consola de debug puede ser invocada en el siguiente FRAME usando la sentencia "DEBUG;" en el codigo.
+- Ahora la consola bloquea la ejecucion de cualquier proceso.
+- Se agregan nuevos comandos de debug.
+- Se agrega variable de consola DEBUG la que permite habilitar y deshabilitar el log de debug.
+
 0.87c
 - Se reescribe todo el sistema de eliminacion de instancias, puestos que no reconstruian bien las estructuras. Algunos bugs mas en el modulo de instancias.
 - Las signals vuelven a efectivizarse en el mismo frame

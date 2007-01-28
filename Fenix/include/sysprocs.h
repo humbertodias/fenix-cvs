@@ -280,6 +280,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x140, "FADE_MUSIC_IN"        , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_fade_music_in) },
     { 0x141, "FADE_MUSIC_OFF"       , "I"    , TYPE_DWORD   , 1 , SYSMACRO(fxi_fade_music_off) },
 	{ 0x142, "SET_CHANNEL_VOLUME"   , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_channel_volume) },
+	{ 0x143, "RESERVE_CHANNELS"     , "I"    , TYPE_DWORD   , 1 , SYSMACRO(fxi_reserve_channels) },
     { 0x148, "SET_PANNING"          , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_set_panning) },
     { 0x149, "SET_POSITION"         , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_set_position) },
     { 0x14A, "SET_DISTANCE"         , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_distance) },

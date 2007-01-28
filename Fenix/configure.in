@@ -1,4 +1,4 @@
-AC_INIT(fenix,0.87c)
+AC_INIT(fenix,0.87d)
 
 AC_CANONICAL_SYSTEM
 AC_ARG_PROGRAM
@@ -25,11 +25,11 @@ AC_ARG_ENABLE(fxi,
 
 AC_ARG_ENABLE(map,
 [  --enable-map         build map 			   (default: no)],
-        map=$enableval, map=no)
+        map=$enableval, map=yes)
 
 AC_ARG_ENABLE(fpg,
 [  --enable-fpg         build fpg 			   (default: no)],
-        fpg=$enableval, fpg=no)
+        fpg=$enableval, fpg=yes)
 
 AM_CONDITIONAL(DO_FXC, test "x$fxc" = "xyes")
 AM_CONDITIONAL(DO_FXI, test "x$fxi" = "xyes")

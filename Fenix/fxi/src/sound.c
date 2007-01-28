@@ -766,7 +766,6 @@ int	 set_wav_volume	(int sample,int volume)
  *
  */
 
-
 int	 set_channel_volume	(int canal,int volume)
 {
 	if (audio_initialized == 0)
@@ -777,6 +776,31 @@ int	 set_channel_volume	(int canal,int volume)
 	if (volume>128) volume=128;
 
 	return(Mix_Volume(canal,volume));
+}
+
+
+/*
+ *  FUNCTION : reserve_channels
+ *
+ *  Reserve the first channels (0 -> n-1) for the application, i.e. don't allocate
+ *  them dynamically to the next sample if requested with a -1 value below.
+ *
+ *  PARAMS:
+ *  number of channels to reserve.
+ *
+ *  RETURN VALUE:
+ *  number of reserved channels.
+ *	-1 if there is any error
+ *
+ */
+
+int reserve_channels (int canales)
+{
+	if (audio_initialized == 0)
+		sound_init();
+	if (sound_active==0) return (-1);
+
+    return Mix_ReserveChannels(canales);
 }
 
 /*

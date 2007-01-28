@@ -839,6 +839,7 @@ FXEXTERN int  (*_resume_wav)		(int id);
 FXEXTERN int  (*_is_playing_wav)	(int id);
 FXEXTERN int  (*_set_wav_volume)	(int id,int volume);
 FXEXTERN int  (*_set_channel_volume)(int id,int volume);
+FXEXTERN int  (*_reserve_channels)  (int id);
 FXEXTERN int  (*_set_panning)		(int canal,int left, int right);
 FXEXTERN int  (*_set_position)		(int canal,int angle, int dist);
 FXEXTERN int  (*_set_distance)		(int canal,int dist);
@@ -853,6 +854,7 @@ FXEXTERN int  (*_reverse_stereo)	(int canal,int flip);
 #define is_playing_wav		(*_is_playing_wav)
 #define set_wav_volume		(*_set_wav_volume)
 #define set_channel_volume	(*_set_channel_volume)
+#define reserve_channels	(*_reserve_channels)
 #define set_panning			(*_set_panning)
 #define set_position		(*_set_position)
 #define set_distance		(*_set_distance)
@@ -1212,6 +1214,7 @@ void  (*FENIX_export)(char * name, char * paramtypes, int type, void * func)
     _is_playing_wav             = FENIX_import ( "is_playing_wav" ); \
     _set_wav_volume             = FENIX_import ( "set_wav_volume" ); \
 	_set_channel_volume         = FENIX_import ( "set_channel_volume" ); \
+	_reserve_channels           = FENIX_import ( "reserve_channels" ); \
     _ini_musiccd                = FENIX_import ( "ini_musiccd" ); \
     _cd_play                    = FENIX_import ( "cd_play" ); \
     _cd_stop                    = FENIX_import ( "cd_stop" ); \
