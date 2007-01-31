@@ -172,6 +172,7 @@ GRAPH * bitmap_clone (GRAPH * map)
 	{
 		gr->cpoints = malloc(4 * map->ncpoints) ;
 		memcpy (gr->cpoints, map->cpoints, 4 * map->ncpoints) ;
+		gr->ncpoints = map->ncpoints ;
 	}
 	gr->width = map->width ;
 	gr->blend_table = map->blend_table;
@@ -185,8 +186,7 @@ GRAPH * bitmap_clone (GRAPH * map)
 
 void bitmap_add_cpoint (GRAPH * map, int x, int y)
 {
-	map->cpoints = (CPOINT *) realloc (map->cpoints,
-			(map->ncpoints+1) * sizeof(CPOINT)) ;
+	map->cpoints = (CPOINT *) realloc (map->cpoints, (map->ncpoints+1) * sizeof(CPOINT)) ;
 	map->cpoints[map->ncpoints].x = x ;
 	map->cpoints[map->ncpoints].y = y ;
 	map->ncpoints++;
