@@ -99,8 +99,7 @@ Uint8   * ghost8;
 */
 ADDITIVE_BLEND *ablend;
 int bt;
-#ifdef WIN32
- #ifdef MMX_FUNCTIONS
+#ifdef MMX_FUNCTIONS
 Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	Uint8 m[4], n[4];
 	if (!enable_16bits){
@@ -173,7 +172,6 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	else
 		return gr_find_nearest_color(m[0],m[1],m[2]);
 }
- #endif
 #endif
 
 Uint16 additive_blend(Uint16 A, Uint16 B){
@@ -1122,13 +1120,15 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 	else
 		gr_error ("Profundidad de color no soportada \n(gr_rotated_blit)") ;
 
-	ablend = additive_blend ;
-#ifdef WIN32
-  #ifdef MMX_FUNCTIONS
-	if (MMX_available)
+    #ifdef MMX_FUNCTIONS
+	if (MMX_available) {
 		ablend=MMX_additive_blend;
-  #endif
-#endif
+	} else {
+    #endif
+	ablend = additive_blend ;
+    #ifdef MMX_FUNCTIONS
+	}
+    #endif
 	/* Create the first two left and right line segments */
 
 	left_start = &vertex[0];
@@ -1330,6 +1330,16 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 	if ((flags & B_TRANSLUCENT) && !trans_table_updated)
 		gr_make_trans_table() ;
 
+	#ifdef MMX_FUNCTIONS
+	if (MMX_available) {
+		ablend = MMX_additive_blend;
+	}else{
+    #endif
+    ablend = additive_blend;
+	#ifdef MMX_FUNCTIONS
+	}
+    #endif
+
 	/* Choose a line drawing function */
 
 	if (dest->depth == 8 && gr->depth == 8)
@@ -1341,8 +1351,17 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 			}else if(flags & B_SBLEND){
 				bt=1;
 				draw_hspan = draw_hspan_8to8_tablend;
-			}else
+			}else {
+        	    #ifdef MMX_FUNCTIONS
+	            if (MMX_available){
+				    draw_hspan = MMX_draw_hspan_8to8_translucent;
+			    } else {
+	            #endif
 				draw_hspan = draw_hspan_8to8_translucent;
+				#ifdef MMX_FUNCTIONS
+			    }
+	            #endif
+			}
 		}
 		else if(flags & B_ABLEND){
 			bt=0;
@@ -1351,10 +1370,28 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 			bt=1;
 			draw_hspan = draw_hspan_8to8_ablend;
 		}
-		else if (flags & B_NOCOLORKEY)
+		else if (flags & B_NOCOLORKEY) {
+    	    #ifdef MMX_FUNCTIONS
+            if (MMX_available){
+			    draw_hspan = MMX_draw_hspan_8to8_nocolorkey;
+		    } else {
+            #endif
 			draw_hspan = draw_hspan_8to8_nocolorkey;
-		else
+			#ifdef MMX_FUNCTIONS
+		    }
+            #endif
+		}
+		else {
+    	    #ifdef MMX_FUNCTIONS
+            if (MMX_available){
+			    draw_hspan = MMX_draw_hspan_8to8;
+		    } else {
+            #endif
 			draw_hspan = draw_hspan_8to8;
+			#ifdef MMX_FUNCTIONS
+		    }
+            #endif
+        }
 	}
 	else if (dest->depth == 16 && gr->depth == 8)
 	{
@@ -1399,10 +1436,27 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 			bt=1;
 			draw_hspan = draw_hspan_16to16_ablend;
 		}
-		else if (flags & B_NOCOLORKEY)
+		else if (flags & B_NOCOLORKEY) {
+    	    #ifdef MMX_FUNCTIONS
+            if (MMX_available){
+			    draw_hspan = MMX_draw_hspan_16to16_nocolorkey;
+		    } else {
+            #endif
 			draw_hspan = draw_hspan_16to16_nocolorkey;
-		else
+			#ifdef MMX_FUNCTIONS
+		    }
+            #endif
+		} else {
+    	    #ifdef MMX_FUNCTIONS
+            if (MMX_available){
+    			draw_hspan = MMX_draw_hspan_16to16;
+		    } else {
+            #endif
 			draw_hspan = draw_hspan_16to16;
+			#ifdef MMX_FUNCTIONS
+		    }
+            #endif
+		}
 	}
 	else if (dest->depth == 8 && gr->depth == 1)
 		draw_hspan = draw_hspan_1to8;
@@ -1410,70 +1464,6 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 		draw_hspan = draw_hspan_1to16;
 	else
 		gr_error ("Profundidad de color no soportada \n(gr_rotated_blit)") ;
-
-	/* Choose a MMX version of the routine, if available */
-
-	#ifdef MMX_FUNCTIONS
-
-	if (MMX_available)
-	{
-
-#ifdef WIN32
-		ablend = MMX_additive_blend;
-#else
-		ablend = additive_blend;
-#endif
-		if (dest->depth == 8 && gr->depth == 8)
-		{
-			if (flags & B_TRANSLUCENT){
-				if(flags & B_ABLEND){
-					bt=0;
-					draw_hspan = draw_hspan_8to8_tablend;
-				}else if(flags & B_SBLEND){
-					bt=1;
-					draw_hspan = draw_hspan_8to8_tablend;
-				}else
-					draw_hspan = MMX_draw_hspan_8to8_translucent;
-			}
-			else if(flags & B_ABLEND){
-				bt=0;
-				draw_hspan = draw_hspan_8to8_ablend; // Falta hacer esto
-			}else if (flags & B_SBLEND){
-				bt=1;
-				draw_hspan = draw_hspan_8to8_ablend; // Falta hacer esto
-			}
-			else if (flags & B_NOCOLORKEY)
-				draw_hspan = MMX_draw_hspan_8to8_nocolorkey;
-			else
-				draw_hspan = MMX_draw_hspan_8to8;
-		}
-		else if (dest->depth == 16 && gr->depth == 16)
-		{
-			if (flags & B_TRANSLUCENT){
-				if(flags & B_ABLEND){
-					bt=0;
-					draw_hspan = draw_hspan_16to16_tablend;
-				}else if(flags & B_SBLEND){
-					bt=1;
-					draw_hspan = draw_hspan_16to16_tablend;
-				}else
-					draw_hspan = draw_hspan_16to16_translucent;
-			}
-			else if(flags & B_ABLEND){
-				bt=0;
-				draw_hspan = draw_hspan_16to16_ablend; // Falta hacer esto
-			}else if (flags & B_SBLEND){
-				bt=1;
-				draw_hspan = draw_hspan_16to16_ablend; // Falta hacer esto
-			}
-			else if (flags & B_NOCOLORKEY)
-				draw_hspan = MMX_draw_hspan_16to16_nocolorkey;
-			else
-				draw_hspan = MMX_draw_hspan_16to16;
-		}
-	}
-
-	#endif
 
 	/* Calculate the graphic center */
 
