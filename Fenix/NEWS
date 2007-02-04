@@ -1,3 +1,10 @@
+0.87e (WIP)
+- Se arreglo configure.in para que incluya la lib X11 si esta esta disponible
+- Normalizacion de funcionalidad BLEND
+- Ahora si Z cambia, el proceso es considerado en el proximo redibujado (frame)
+- Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b,
+cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
+
 0.87d
 - Se agrega funcion
     RESERVE_CHANNELS(NChannels)
