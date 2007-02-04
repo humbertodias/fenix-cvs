@@ -1828,7 +1828,7 @@ break_all:
     }
     else if (LOCDWORD(r, COORDZ) != LOCDWORD(r, PREV_Z))
     {
-        LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
+//        LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
         object_list_unsorted = 1;
     }
 
