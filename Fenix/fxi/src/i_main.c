@@ -81,15 +81,6 @@ void stack_dump()
 }
 #endif
 
-static int compare_instances (const void * ptr1, const void * ptr2)
-{
-    INSTANCE * i1 = *( (INSTANCE * *)ptr1 ) ;
-    INSTANCE * i2 = *( (INSTANCE * *)ptr2 ) ;
-
-    return LOCDWORD(i2,PRIORITY) - LOCDWORD(i1,PRIORITY) ;
-}
-
-
 static int freevars(void * data, DCB_VAR * var, int nvars);
 static int freetype(int * data, DCB_TYPEDEF * var);
 static void freefuncstrings( PROCDEF * proc, int * data );

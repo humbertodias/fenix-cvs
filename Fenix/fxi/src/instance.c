@@ -830,7 +830,7 @@ INSTANCE * instance_next_by_priority()
 						i->next_by_priority->prev_by_priority = i;
 					break;
 				}
-				else if (LOCDWORD(j, PRIORITY) < LOCDWORD(i, PRIORITY))
+				else if (LOCDWORD(j, PRIORITY) > LOCDWORD(i, PRIORITY))
 				{
 					best_prev = j;
 				}
