@@ -4296,7 +4296,6 @@ echo "$as_me: error: *** SDL_mixer library not found!" >&2;}
    { (exit 1); exit 1; }; }
 fi
 
-    if test "$target_os" = linux-gnu || test "$target-os" = dragonfly*; then
 
 echo "$as_me:$LINENO: checking for XQueryTree,XMoveWindow in -lX11" >&5
 echo $ECHO_N "checking for XQueryTree,XMoveWindow in -lX11... $ECHO_C" >&6
@@ -4359,13 +4358,8 @@ _ACEOF
 
   LIBS="-lX11 $LIBS"
 
-else
-  { { echo "$as_me:$LINENO: error: *** X11 development library not found, if you wish not to build fxi, add the\"--enable-fxi=no\" flag to configure. Note that if you do so, you won't be able to run any games you compile" >&5
-echo "$as_me: error: *** X11 development library not found, if you wish not to build fxi, add the\"--enable-fxi=no\" flag to configure. Note that if you do so, you won't be able to run any games you compile" >&2;}
-   { (exit 1); exit 1; }; }
 fi
 
-    fi
 fi
 
 if test "$map" = yes; then
