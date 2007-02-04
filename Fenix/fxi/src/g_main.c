@@ -1835,9 +1835,9 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
 		if (background_is_black)
 			gr_clear (scrbitmap) ;
 		else if (enable_16bits && background_8bits_used)
-			gr_blit (scrbitmap, NULL, 0, 0, 128, background_8bits);
+			gr_blit (scrbitmap, NULL, 0, 0, B_NOCOLORKEY, background_8bits);
 		else
-			gr_blit (scrbitmap, NULL, 0, 0, 128, background);
+			gr_blit (scrbitmap, NULL, 0, 0, B_NOCOLORKEY, background);
 
 		if (restore_type != 1)
 		{
@@ -1866,9 +1866,9 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
 			if (background_is_black)
 				gr_box (dest, &updaterects[a], 0, 0, 9999, 9999) ;
 			else if (enable_16bits && background_8bits_used)
-				gr_blit (scrbitmap, &updaterects[a], 0, 0, 128, background_8bits);
+				gr_blit (scrbitmap, &updaterects[a], 0, 0, B_NOCOLORKEY, background_8bits);
 			else
-				gr_blit (scrbitmap, &updaterects[a], 0, 0, 128, background);
+				gr_blit (scrbitmap, &updaterects[a], 0, 0, B_NOCOLORKEY, background);
 		}
 	}
 
