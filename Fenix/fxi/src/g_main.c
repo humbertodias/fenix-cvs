@@ -2051,27 +2051,19 @@ void gr_unlock_screen()
 			original = scrbitmap->data;
 			extra = scrbitmap_extra->data;
 			for (n = 0 ; n < 256 ; n++)
-				colorequiv[n] = SDL_MapRGB (screen->format,
-				palette[n].r, palette[n].g, palette[n].b) ;
+				colorequiv[n] = SDL_MapRGB (screen->format,palette[n].r, palette[n].g, palette[n].b) ;
 			while (length--)
 				*extra++ = colorequiv[*original++];
-#ifndef TARGET_MAC
-#ifndef TARGET_LinuxPPC
+
 			AdMame2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
 				      screen->pixels, screen->pitch,
 					  scrbitmap->width, scrbitmap->height);
-#endif
-#endif
 		}
 		else
 		{
-#ifndef TARGET_LinuxPPC
-#ifndef TARGET_MAC
 			AdMame2x (scrbitmap->data, scrbitmap->pitch,
 				      screen->pixels, screen->pitch,
 					  scrbitmap->width, scrbitmap->height);
-#endif
-#endif
 		}
 
 		SDL_UnlockSurface (screen) ;

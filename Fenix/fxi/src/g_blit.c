@@ -131,12 +131,14 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	if(!bt){
   #ifdef __GNUC__
         __asm__ __volatile__(
-			"movd (m), %mm0\n"
-			"movd (n), %mm1\n"
-			"paddusb %mm1, %mm0\n"
-			"movd %mm0, (m)\n"
+			"movd %0, %%mm0\n"
+			"movd %1, %%mm1\n"
+			"paddusb %%mm1, %%mm0\n"
+			"movd %%mm0, %0\n"
 			"emms\n"
-
+            :
+            : "m" (m), "m" (n)
+            : "mm0", "mm1", "cc"
         );
   #else
 		_asm{
@@ -150,12 +152,14 @@ Uint16 MMX_additive_blend(Uint16 A, Uint16 B){
 	}else{
   #ifdef __GNUC__
         __asm__ __volatile__(
-			"movd (m), %mm0\n"
-			"movd (n), %mm1\n"
-			"psubusb %mm1, %mm0\n"
-			"movd %mm0, (m)\n"
+			"movd %0, %%mm0\n"
+			"movd %1, %%mm1\n"
+			"psubusb %%mm1, %%mm0\n"
+			"movd %%mm0, %0\n"
 			"emms\n"
-
+            :
+            : "m" (m), "m" (n)
+            : "mm0", "mm1", "cc"
         );
   #else
 		_asm{
@@ -240,9 +244,8 @@ extern Sint16 * ghost1;
 extern Sint16 * ghost2;
 extern Uint8  * ghost8;
 
-void draw_span_1to8
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_1to8(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x ;
 	int cs = s, ct = t, i;
@@ -256,9 +259,8 @@ void draw_span_1to8
 	}
 }
 
-void draw_span_8to8_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to8_nocolorkey(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                            int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
@@ -271,9 +273,8 @@ void draw_span_8to8_nocolorkey
 	}
 }
 
-void draw_span_8to8_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to8_translucent(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                            int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
@@ -287,9 +288,8 @@ void draw_span_8to8_translucent
 	}
 }
 
-void draw_span_8to8
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to8(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
@@ -303,9 +303,8 @@ void draw_span_8to8
 	}
 }
 
-void draw_span_8to8_ablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to8_ablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                        int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
@@ -320,9 +319,8 @@ void draw_span_8to8_ablend
 	}
 }
 
-void draw_span_8to8_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to8_tablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                        int s, int t, int incs, int inct)
 {
 	Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 	int cs = s, ct = t, i;
@@ -336,9 +334,8 @@ void draw_span_8to8_tablend
 	}
 }
 
-void draw_span_1to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_1to16(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x ;
 	int cs = s, ct = t, i;
@@ -352,9 +349,8 @@ void draw_span_1to16
 	}
 }
 
-void draw_span_8to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to16(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -384,9 +380,8 @@ void draw_span_8to16_ablend	(GRAPH * dest, GRAPH * orig, int x, int y, int pixel
 	}
 }
 
-void draw_span_8to16_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to16_tablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                        int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -400,9 +395,8 @@ void draw_span_8to16_tablend
 	}
 }
 
-void draw_span_8to16_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to16_translucent(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                             int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -416,9 +410,8 @@ void draw_span_8to16_translucent
 	}
 }
 
-void draw_span_8to16_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_8to16_nocolorkey(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                            int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -431,9 +424,8 @@ void draw_span_8to16_nocolorkey
 	}
 }
 
-void draw_span_16to16
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_16to16(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                  int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -447,9 +439,8 @@ void draw_span_16to16
 	}
 }
 
-void draw_span_16to16_ablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_16to16_ablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                         int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -463,9 +454,8 @@ void draw_span_16to16_ablend
 	}
 }
 
-void draw_span_16to16_tablend
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_16to16_tablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                          int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -479,9 +469,8 @@ void draw_span_16to16_tablend
 	}
 }
 
-void draw_span_16to16_translucent
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_16to16_translucent(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                              int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -495,9 +484,8 @@ void draw_span_16to16_translucent
 	}
 }
 
-void draw_span_16to16_nocolorkey
-	(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
-	 int s, int t, int incs, int inct)
+void draw_span_16to16_nocolorkey(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+	                             int s, int t, int incs, int inct)
 {
 	Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
 	int cs = s, ct = t, i;
@@ -537,8 +525,7 @@ void draw_span_16to16_nocolorkey
 /* Parameter for 1to8 and 16to8 */
 static int posx;
 
-void draw_hspan_1to8
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_1to8 (Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 	int mask = (0x80 >> (posx & 7));
@@ -551,8 +538,7 @@ void draw_hspan_1to8
 	}
 }
 
-void draw_hspan_8to8_nocolorkey
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to8_nocolorkey(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -563,8 +549,7 @@ void draw_hspan_8to8_nocolorkey
 	}
 }
 
-void draw_hspan_8to8_translucent
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to8_translucent(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -576,8 +561,7 @@ void draw_hspan_8to8_translucent
 	}
 }
 
-void draw_hspan_8to8_tablend
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to8_tablend(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -589,8 +573,7 @@ void draw_hspan_8to8_tablend
 	}
 }
 
-void draw_hspan_8to8_ablend
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to8_ablend(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -602,8 +585,7 @@ void draw_hspan_8to8_ablend
 	}
 }
 
-void draw_hspan_8to8
-	(Uint8 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to8(Uint8 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -615,8 +597,7 @@ void draw_hspan_8to8
 	}
 }
 
-void draw_hspan_1to16
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_1to16(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 	int mask = (0x80 >> (posx & 7));
@@ -629,8 +610,7 @@ void draw_hspan_1to16
 	}
 }
 
-void draw_hspan_8to16
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to16(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -642,8 +622,7 @@ void draw_hspan_8to16
 	}
 }
 
-void draw_hspan_8to16_ablend
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to16_ablend(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -655,8 +634,7 @@ void draw_hspan_8to16_ablend
 	}
 }
 
-void draw_hspan_8to16_tablend
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to16_tablend(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -668,8 +646,7 @@ void draw_hspan_8to16_tablend
 	}
 }
 
-void draw_hspan_8to16_translucent
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to16_translucent(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -681,8 +658,7 @@ void draw_hspan_8to16_translucent
 	}
 }
 
-void draw_hspan_8to16_nocolorkey
-	(Uint16 * scr, Uint8 * tex, int pixels, int incs)
+void draw_hspan_8to16_nocolorkey(Uint16 * scr, Uint8 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -693,8 +669,7 @@ void draw_hspan_8to16_nocolorkey
 	}
 }
 
-void draw_hspan_16to16
-	(Uint16 * scr, Uint16 * tex, int pixels, int incs)
+void draw_hspan_16to16(Uint16 * scr, Uint16 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -706,8 +681,7 @@ void draw_hspan_16to16
 	}
 }
 
-void draw_hspan_16to16_ablend
-	(Uint16 * scr, Uint16 * tex, int pixels, int incs)
+void draw_hspan_16to16_ablend(Uint16 * scr, Uint16 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -719,8 +693,7 @@ void draw_hspan_16to16_ablend
 	}
 }
 
-void draw_hspan_16to16_tablend
-	(Uint16 * scr, Uint16 * tex, int pixels, int incs)
+void draw_hspan_16to16_tablend(Uint16 * scr, Uint16 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -733,8 +706,7 @@ void draw_hspan_16to16_tablend
 }
 
 
-void draw_hspan_16to16_translucent
-	(Uint16 * scr, Uint16 * tex, int pixels, int incs)
+void draw_hspan_16to16_translucent(Uint16 * scr, Uint16 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -746,8 +718,7 @@ void draw_hspan_16to16_translucent
 	}
 }
 
-void draw_hspan_16to16_nocolorkey
-	(Uint16 * scr, Uint16 * tex, int pixels, int incs)
+void draw_hspan_16to16_nocolorkey(Uint16 * scr, Uint16 * tex, int pixels, int incs)
 {
 	int i;
 
@@ -1129,6 +1100,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     #ifdef MMX_FUNCTIONS
 	}
     #endif
+
 	/* Create the first two left and right line segments */
 
 	left_start = &vertex[0];

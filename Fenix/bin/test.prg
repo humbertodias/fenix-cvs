@@ -277,17 +277,19 @@ PROCESS Mode7Test()
 PRIVATE
         a, b ;
 BEGIN
-		say ("Mode 7 pre-frame");
         put_screen (0, 1) ;
         Header ("Mode 7 - Press cursor keys, Q, W, A, Z") ;
         start_mode7 (0, 0, 1, 0, 0, 64) ;
         start_mode7 (1, 0, 0, 200, 0, 64) ;
+
         m7[0].camera = id ;
         m7[0].distance = 0 ;
+
         m7[1].distance = 0 ;
         m7[1].camera = id ;
         m7[1].height = 80 ;
         m7[1].flags  = 4 ;
+
         resolution = 100 ;
         FROM a = 0 TO 64 Step 16:
                 FROM b = 0 TO 64 Step 16:

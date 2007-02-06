@@ -75,7 +75,9 @@ void MMX_init()
   #endif
 
     MMX_available = (cpuid_features & (1 << 23)) ? 1:0;
+
 #else
     MMX_available = 0;
 #endif
+
 }

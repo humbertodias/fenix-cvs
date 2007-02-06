@@ -1,9 +1,10 @@
-0.87e (WIP)
-- Se arreglo configure.in para que incluya la lib X11 si esta esta disponible
-- Normalizacion de funcionalidad BLEND
+0.87e
+- Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b, cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
 - Ahora si Z cambia, el proceso es considerado en el proximo redibujado (frame)
-- Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b,
-cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
+- Normalizacion de funcionalidad BLEND
+- Mode7, se corrige inicializacion de m[...] en start_mode7, lo que provocaba que al volver a usar un mismo mode7 levantaba con los datos anteriores
+- Se arreglo configure.in para que incluya la lib X11 si esta esta disponible
+- Se agrego soporte MMX, pero se deshabilito por dar un rendimiento menor al standard sin mmx, y debido a caidas del proceso sin motivo aparente.
 
 0.87d
 - Se agrega funcion

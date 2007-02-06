@@ -106,10 +106,10 @@ static int scroll_fills_region (REGION r)
 		if (flags & B_TRANSLUCENT) continue ;
 
 		// Descarta el scroll si puede verse a través
-		
+
 		if (!(flags & B_NOCOLORKEY))
 		{
-			if (graph->modified) 
+			if (graph->modified)
 				bitmap_analize(graph) ;
 			if (!(graph->info_flags & GI_NOCOLORKEY))
 				continue ;
@@ -157,9 +157,9 @@ void gr_scroll_start (int n, int fileid, int graphid, int backid, int region, in
 		scrolls[n].graph = graphid ? bitmap_get (fileid, graphid) : 0 ;
 		scrolls[n].back  = backid  ? bitmap_get (fileid, backid)  : 0 ;
 
-		if (!graphid || !scrolls[n].graph) 
+		if (!graphid || !scrolls[n].graph)
 			gr_error ("El fondo de scroll %d:%d no existe\n", fileid, graphid) ;
-		if ( backid && !scrolls[n].back ) 
+		if ( backid && !scrolls[n].back )
 			gr_error ("Grafico %d:%d no existe\n", fileid, backid) ;
 	}
 }
@@ -197,7 +197,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 
 	data = &((SCROLL_EXTRA_DATA *)&GLODWORD(SCROLLS))[n] ;
 
-	if (!scrolls[n].active || !scrolls[n].region || !scrolls[n].graph) 
+	if (!scrolls[n].active || !scrolls[n].region || !scrolls[n].graph)
 		return ;
 
 	w = scrolls[n].region->x2 - scrolls[n].region->x + 1 ;
@@ -294,7 +294,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
     }
 
     /* Scrolls no cíclicos y posición del background */
-    
+
     if (scrolls[n].graph)
     {
 		if (!(scrolls[n].flags & GRAPH_HWRAP))
@@ -346,7 +346,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 
 	if (scrolls[n].back)
 	{
-		if (scrolls[n].back->ncpoints > 0 && 
+		if (scrolls[n].back->ncpoints > 0 &&
 			scrolls[n].back->cpoints[0].x >= 0)
 		{
 			cx = scrolls[n].back->cpoints[0].x ;
@@ -364,7 +364,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 			x = scrolls[n].region->x - scrolls[n].x1 ;
 			while (x < scrolls[n].region->x2)
 			{
-				gr_blit (0, &r, x+cx, y+cy, 
+				gr_blit (0, &r, x+cx, y+cy,
 					 data->flags2, scrolls[n].back) ;
 				x += scrolls[n].back->width ;
 			}
@@ -374,7 +374,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 
 	/* Dibuja el primer plano */
 
-	if (scrolls[n].graph->ncpoints > 0 && 
+	if (scrolls[n].graph->ncpoints > 0 &&
 		scrolls[n].graph->cpoints[0].x >= 0)
 	{
 		cx = scrolls[n].graph->cpoints[0].x ;
@@ -405,7 +405,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 	proclist_count = 0 ;
 	while (i)
 	{
-		if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN) 
+		if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN)
 				&& LOCDWORD(i,CTYPE) == 1)
 		{
 			if (LOCDWORD(i,CFLAGS) && !(LOCDWORD(i,CFLAGS) & (1<<n)))
@@ -417,8 +417,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 			if (proclist_count == proclist_reserved)
 			{
 				proclist_reserved += 16 ;
-				proclist = (INSTANCE **) realloc (proclist,
-					sizeof(INSTANCE *) * proclist_reserved) ;
+				proclist = (INSTANCE **) realloc (proclist, sizeof(INSTANCE *) * proclist_reserved) ;
 			}
 
 			proclist[proclist_count++] = i ;
@@ -442,9 +441,9 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 			x /= LOCDWORD (proclist[nproc], RESOLUTION) ;
 			y /= LOCDWORD (proclist[nproc], RESOLUTION) ;
 		}
-		
-		draw_instance_at (proclist[nproc], &r, 
-				  x - scrolls[n].posx0 + scrolls[n].region->x, 
+
+		draw_instance_at (proclist[nproc], &r,
+				  x - scrolls[n].posx0 + scrolls[n].region->x,
 				  y - scrolls[n].posy0 + scrolls[n].region->y) ;
 	}
 }

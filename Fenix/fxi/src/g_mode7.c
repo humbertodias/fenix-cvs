@@ -63,7 +63,7 @@ typedef struct _mode7_info
 	Uint32  color ;
 	Uint32  flags ;
 	Uint32  reserved[2] ;
-} 
+}
 __PACKED
 MODE7_INFO ;
 
@@ -75,7 +75,7 @@ void gr_mode7_bbox (int n, REGION * r)
 		*r = *current_mode7[n].region;
 }
 
-int gr_mode7_active (int n) 
+int gr_mode7_active (int n)
 {
 	return (n >= 0 && n <= 9) ? current_mode7[n].active : 0 ;
 }
@@ -92,20 +92,27 @@ void gr_mode7_start (int n, int fileid, int inid, int outid,
 	MODE7_INFO * dat ;
 	if (n < 0 || n > 9) return ;
 
-	dat = &((MODE7_INFO *)&GLODWORD(M7STRUCTS))[n] ;
-	dat->horizon = horizon ;
+	dat = &((MODE7_INFO *)&GLODWORD(M7STRUCTS))[n];
+    dat->height     = 32;
+    dat->distance   = 64;
+	dat->horizon    = horizon;
+	dat->focus      = 256;
+	dat->z          = 256;
+	dat->color      = 0;
+	dat->flags      = 0;
 
-	object_list_dirty = 1;
+    object_list_dirty = 1;
 
 	current_mode7[n].active  = 1 ;
 	current_mode7[n].indoor  = bitmap_get (fileid, inid) ;
 	current_mode7[n].outdoor = bitmap_get (fileid, outid) ;
 	current_mode7[n].outdoor = bitmap_get (fileid, outid) ;
 	current_mode7[n].region  = region_get (region) ;
+
 }
 
-/* Funciones generales de rotación en 2D 
- * 
+/* Funciones generales de rotación en 2D
+ *
  * 	x1  =  x * cos(angulo)  -  y * sin(angulo)
  *
  * 	y1  =  x * sin(angulo)  +  y * cos(angulo)
@@ -181,7 +188,7 @@ void gr_mode7_draw (int n)
 
 	camera = instance_get (dat->camera_id) ;
 	if (!camera) return ;
-	
+
 	angle = LOCDWORD(camera, ANGLE) ;
 
 	cosa = fcos (-angle) ;
@@ -225,7 +232,7 @@ void gr_mode7_draw (int n)
 
 		/* Aplica la fórmula (ver mode7.txt) */
 
-		if (point_z == camera_z) 
+		if (point_z == camera_z)
 		{
 			horizon_y = y ;
 			continue ;
@@ -234,7 +241,7 @@ void gr_mode7_draw (int n)
 
 		lines[y].left_bmp_x = fdiv( fmul((point_x - camera_x), -camera_z),
 			              (point_z - camera_z) ) + camera_x ;
-		
+
 		lines[y].left_bmp_y = fdiv( fmul((point_y - camera_y), -camera_z),
 			              (point_z - camera_z) ) + camera_y ;
 
@@ -252,7 +259,7 @@ void gr_mode7_draw (int n)
 
 		lines[y].right_bmp_x = fdiv( fmul((point_x - camera_x), -camera_z),
 			               (point_z - camera_z) ) + camera_x ;
-		
+
 		lines[y].right_bmp_y = fdiv( fmul((point_y - camera_y), -camera_z),
 			               (point_z - camera_z) ) + camera_y ;
 
@@ -270,9 +277,9 @@ void gr_mode7_draw (int n)
 	if (outdoor)
 	{
 		outdoor_hmask = outdoor_vmask = 0xFFFFFFFF ;
-		while (~(outdoor_hmask << 1) < (int)outdoor->width-1)  
+		while (~(outdoor_hmask << 1) < (int)outdoor->width-1)
 			outdoor_hmask <<= 1 ;
-		while (~(outdoor_vmask << 1) < (int)outdoor->height-1) 
+		while (~(outdoor_vmask << 1) < (int)outdoor->height-1)
 			outdoor_vmask <<= 1 ;
 		outdoor_hmask = ~outdoor_hmask ;
 		outdoor_vmask = ~outdoor_vmask ;
@@ -383,7 +390,7 @@ void gr_mode7_draw (int n)
 	proclist_count = 0 ;
 	while (i)
 	{
-		if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN) 
+		if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN)
 		     && LOCDWORD(i,CTYPE) == 2)
 		{
 			if (LOCDWORD(i,CFLAGS) && !(LOCDWORD(i,CFLAGS) & (1<<(n-1))))
@@ -450,14 +457,14 @@ void gr_mode7_draw (int n)
 
 		if (y <= 0) continue ;
 
-		bmp_x = (long) (-((float)FOCAL_DIST * fixtof(x) / fixtof(y)) 
+		bmp_x = (long) (-((float)FOCAL_DIST * fixtof(x) / fixtof(y))
 			   * (float)width / (float) dat->focus) ;
-		bmp_y = (long) (-((float)FOCAL_DIST * fixtof(z) / fixtof(y)) 
+		bmp_y = (long) (-((float)FOCAL_DIST * fixtof(z) / fixtof(y))
 			   * (float)dat->height / (float) dat->focus) ;
 
 		x = LOCDWORD(proclist[nproc], GRAPHSIZE) ;
 		LOCDWORD(proclist[nproc], GRAPHSIZE) = dat->focus * 8 / fixtoi(LOCDWORD(proclist[nproc], DISTANCE_1)) ;
-		draw_instance_at (proclist[nproc], mode7->region, 
+		draw_instance_at (proclist[nproc], mode7->region,
 				mode7->region->x + width/2  + bmp_x,
 				mode7->region->y + height/2 + bmp_y) ;
 		LOCDWORD(proclist[nproc], GRAPHSIZE) = x ;
