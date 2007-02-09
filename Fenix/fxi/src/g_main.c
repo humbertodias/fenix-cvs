@@ -65,7 +65,10 @@ GRAPH * icono = 0 ;
 int     background_8bits_used ;
 int     enable_16bits = 0 ;
 int		enable_filtering = 0 ;
-int		enable_2xscale = 0 ;
+int		enable_scale = 0 ;
+
+int     scale_mode  = 0;
+
 int		background_is_black = 1 ;
 
 char *	apptitle ;
@@ -1338,7 +1341,8 @@ void gr_destroy_object (int id)
 
 int compare_actions (const OBJECT * a1, const OBJECT * a2)
 {
-	return (a1->z == a2->z ? a1->id - a2->id : a2->z - a1->z) ;
+/*	return (a1->z == a2->z ? a1->id - a2->id : a2->z - a1->z) ;*/
+	return (a2->z - a1->z) ;
 }
 
 void draw_mode7 (void * ptr, REGION * clip)
@@ -1479,7 +1483,6 @@ void gr_mark_instances (int onlychanged)
 		if (object_list[i].draw == draw_instance)
 		{
 			INSTANCE * r = (INSTANCE *)(object_list[i].what);
-
 			/* We assume r is visible, because it is at the array */
 
 			if (onlychanged)
@@ -1789,8 +1792,10 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
 		/* Update Z value of instances */
 		for (a = 0 ; a < object_count ; a++)
 		{
-			if (object_list[a].draw == draw_instance)
+			if (object_list[a].draw == draw_instance) {
 				object_list[a].z = LOCDWORD(((INSTANCE *)object_list[a].what), COORDZ);
+            }
+
 		}
 		qsort (object_list, object_count, sizeof(OBJECT), compare_actions) ;
 		object_list_unsorted = 0;
@@ -1977,12 +1982,11 @@ int gr_lock_screen()
 	if (SDL_LockSurface (screen) < 0)
 		return -1 ;
 
-	if (!enable_2xscale && !double_buffer)
+	if ( (!enable_scale && scale_mode == SCALE_NOFILTER) && !double_buffer)
 	{
 		if (!scrbitmap)
 		{
-			scrbitmap = bitmap_new (0, screen->w, screen->h,
-					enable_16bits ? 16:8, 1) ;
+			scrbitmap = bitmap_new (0, screen->w, screen->h, enable_16bits ? 16:8, 1) ;
 			bitmap_add_cpoint (scrbitmap, 0, 0) ;
 			free (scrbitmap->data) ;
 		}
@@ -2010,12 +2014,10 @@ int gr_lock_screen()
 
 		if (!scrbitmap)
 		{
-			if (enable_2xscale)
-				scrbitmap = bitmap_new (0, screen->w/2, screen->h/2,
-					enable_16bits ? 16:8, 1) ;
+			if (enable_scale || scale_mode != SCALE_NOFILTER)
+				scrbitmap = bitmap_new (0, screen->w/2, screen->h/2, enable_16bits ? 16:8, 1) ;
 			else
-				scrbitmap = bitmap_new (0, screen->w, screen->h,
-					enable_16bits ? 16:8, 1) ;
+				scrbitmap = bitmap_new (0, screen->w, screen->h, enable_16bits ? 16:8, 1) ;
 			bitmap_add_cpoint (scrbitmap, 0, 0) ;
 		}
 	}
@@ -2031,12 +2033,19 @@ void gr_unlock_screen()
 	screen_locked = 0 ;
 	if (screen->pixels == 0) return ;
 
-	if (enable_2xscale)
+	if (enable_scale || scale_mode != SCALE_NOFILTER)
 	{
+	    int aux_scale_mode;
+
+        if (enable_scale || GLODWORD(SCALE_MODE) != SCALE_NOFILTER ) {
+            scale_mode     = GLODWORD(SCALE_MODE);
+        }
+        aux_scale_mode = (scale_mode != SCALE_NOFILTER) ? scale_mode : SCALE_SCALE2X;
+
 		if (scrbitmap->depth == 8)
 		{
-			Uint8 * original;
-			Uint16 * extra;
+        	Uint8 * original;
+    	    Uint16 * extra;
 			int length = scrbitmap->width * scrbitmap->height, n;
 
 			if (scrbitmap_extra == NULL
@@ -2055,15 +2064,69 @@ void gr_unlock_screen()
 			while (length--)
 				*extra++ = colorequiv[*original++];
 
-			AdMame2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
-				      screen->pixels, screen->pitch,
-					  scrbitmap->width, scrbitmap->height);
+	        /* Esto podria ir en un modulo aparte */
+            switch ( aux_scale_mode ) {
+            	case    SCALE_SCALE2X:
+        			    scale2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
+        				         screen->pixels, screen->pitch,
+        					     scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_HQ2X:
+        			    hq2x    (scrbitmap_extra->data, scrbitmap_extra->pitch,
+        				         screen->pixels, screen->pitch,
+        					     scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_SCANLINE2X:
+        			    scanline2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
+        				            screen->pixels, screen->pitch,
+        					        scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_NORMAL2X:
+                        scale_normal2x (scrbitmap_extra->data, scrbitmap_extra->pitch,
+        				                screen->pixels, screen->pitch,
+        					            scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_NOFILTER:
+            	        /* No usado */
+            	        break;
+            }
 		}
 		else
 		{
-			AdMame2x (scrbitmap->data, scrbitmap->pitch,
-				      screen->pixels, screen->pitch,
-					  scrbitmap->width, scrbitmap->height);
+            /* Esto podria ir en un modulo aparte */
+            switch ( aux_scale_mode ) {
+            	case    SCALE_SCALE2X:
+        			    scale2x (scrbitmap->data, scrbitmap->pitch,
+        				      screen->pixels, screen->pitch,
+        					  scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_HQ2X:
+            		    hq2x (scrbitmap->data, scrbitmap->pitch,
+        				      screen->pixels, screen->pitch,
+        					  scrbitmap->width, scrbitmap->height);
+               	        break;
+
+            	case    SCALE_SCANLINE2X:
+                        scanline2x (scrbitmap->data, scrbitmap->pitch,
+        				            screen->pixels, screen->pitch,
+        					        scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_NORMAL2X:
+                        scale_normal2x (scrbitmap->data, scrbitmap->pitch,
+        				                screen->pixels, screen->pitch,
+        					            scrbitmap->width, scrbitmap->height);
+            	        break;
+
+            	case    SCALE_NOFILTER:
+            	        /* No usado */
+            	        break;
+            }
 		}
 
 		SDL_UnlockSurface (screen) ;
@@ -2170,11 +2233,13 @@ void gr_init(int width, int height)
 		full_screen    = (GLODWORD(GRAPH_MODE) & 0x0200) ? 1 : 0 ;
 		hardware_scr   = (GLODWORD(GRAPH_MODE) & 0x0800) ? 1 : 0 ;
 		double_buffer  = (GLODWORD(GRAPH_MODE) & 0x0400) ? 1 : 0 ;
-		enable_2xscale = (GLODWORD(GRAPH_MODE) & 0x0100) ? 1 : 0 ;
+		enable_scale   = (GLODWORD(GRAPH_MODE) & 0x0100) ? 1 : 0 ;
 		enable_16bits  = (GLODWORD(GRAPH_MODE) & 0x0010) ? 1 : 0 ;
 		grab_input     = (GLODWORD(GRAPH_MODE) & 0x1000) ? 1 : 0 ;
 		frameless      = (GLODWORD(GRAPH_MODE) & 0x2000) ? 1 : 0 ;
 		full_screen   |=  GLODWORD(FULL_SCREEN);
+
+		scale_mode     = GLODWORD(SCALE_MODE);
 	}
 
 	/* Inicializa el modo gráfico */
@@ -2205,14 +2270,13 @@ void gr_init(int width, int height)
 		SDL_FreeSurface(ico) ;
 	}
 
-	if (width <= 400 && enable_2xscale)
+	if (width <= 400 && (enable_scale || scale_mode != SCALE_NOFILTER))
 	{
 		width *= 2;
 		height *= 2;
-	}
-	else
-	{
-		enable_2xscale = 0 ;
+	} else {
+		enable_scale = 0 ;
+		scale_mode = SCALE_NOFILTER;
 	}
 
 	/* Setup the SDL Video Mode */
@@ -2229,15 +2293,14 @@ void gr_init(int width, int height)
 	if (frameless)
 		sdl_flags |= SDL_NOFRAME;
 
-	screen = SDL_SetVideoMode (width, height,
-		  ((enable_16bits || enable_2xscale) ? 16:8), sdl_flags);
+	screen = SDL_SetVideoMode (width, height,((enable_16bits || (enable_scale || scale_mode != SCALE_NOFILTER)) ? 16:8), sdl_flags);
 
 	if (grab_input)
 		SDL_WM_GrabInput(SDL_GRAB_ON) ;
 	else
 		SDL_WM_GrabInput(SDL_GRAB_OFF) ;
 
-	if (enable_2xscale)
+	if ((enable_scale || scale_mode != SCALE_NOFILTER))
 	{
 		width /= 2;
 		height /= 2;
@@ -2379,7 +2442,7 @@ void gr_error (const char *fmt, ...)
 	va_start(ap, fmt);
 	vsprintf(text, fmt, ap);
 	va_end(ap);
-
+/*
 #ifdef WIN32
 	MessageBox (0, text, "FXI", MB_OK | MB_ICONERROR);
 #elif defined(TARGET_BEOS)
@@ -2395,9 +2458,11 @@ void gr_error (const char *fmt, ...)
 		}
 	}
 #else
+*/
 	fprintf (stderr, "%s\n", text) ;
+/*
 #endif
-
+*/
 	do_exit (1) ;
 }
 

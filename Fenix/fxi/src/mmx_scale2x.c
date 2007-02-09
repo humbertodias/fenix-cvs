@@ -116,6 +116,7 @@ static void internal_scale2x_16_def(Uint16 *dst0, Uint16* dst1, const Uint16* sr
   dst1[1] =src1[0];
 }
 
+#if 0
 static void internal_scale2x_32_def(Uint32* dst0,
                                     Uint32* dst1,
                                     const Uint32* src0,
@@ -180,6 +181,7 @@ static void internal_scale2x_32_def(Uint32* dst0,
   dst0[1] = src1[0];
   dst1[1] = src1[0];
 }
+#endif
 
 #ifdef MMX_FUNCTIONS
 static void internal_scale2x_16_mmx_single(Uint16* dst, const Uint16* src0, const Uint16* src1, const Uint16* src2, unsigned count) {
@@ -559,7 +561,7 @@ static void internal_scale2x_16_mmx_single(Uint16* dst, const Uint16* src0, cons
   }
   #endif
 }
-
+#if 0
 static void internal_scale2x_32_mmx_single(Uint32* dst, const Uint32* src0, const Uint32* src1, const Uint32* src2, unsigned count) {
   /* always do the first and last run */
   count -= 2*2;
@@ -936,6 +938,7 @@ label1:
   }
   #endif
 }
+#endif
 
 static void internal_scale2x_16_mmx(Uint16* dst0, Uint16* dst1, const Uint16* src0, const Uint16* src1, const Uint16* src2, unsigned count) {
   //	assert( count >= 2*4 );
@@ -943,14 +946,16 @@ static void internal_scale2x_16_mmx(Uint16* dst0, Uint16* dst1, const Uint16* sr
   internal_scale2x_16_mmx_single(dst1, src2, src1, src0, count);
 }
 
+#if 0
 static void internal_scale2x_32_mmx(Uint32* dst0, Uint32* dst1, const Uint32* src0, const Uint32* src1, const Uint32* src2, unsigned count) {
   //	assert( count >= 2*2 );
   internal_scale2x_32_mmx_single(dst0, src0, src1, src2, count);
   internal_scale2x_32_mmx_single(dst1, src2, src1, src0, count);
 }
 #endif
+#endif
 
-void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height)
+void scale2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height)
 {
   Uint16 *dst0 = (Uint16 *)dstPtr;
   Uint16 *dst1 = dst0 + (dstPitch/2);
@@ -1004,7 +1009,8 @@ void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, in
 #endif
 }
 
-void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
+#if 0
+void scale2x32(Uint8 *srcPtr, Uint32 srcPitch,
                 Uint8 *dstPtr, Uint32 dstPitch, int width, int height)
 {
   Uint32 *dst0 = (Uint32 *)dstPtr;
@@ -1058,3 +1064,4 @@ void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch,
   }
 #endif
 }
+#endif

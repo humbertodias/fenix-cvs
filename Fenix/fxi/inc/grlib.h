@@ -30,6 +30,8 @@
 #include "instance_st.h"
 #include "grlib_st.h"
 
+#define MAX_JOYS    32
+
 /* -------------------------------------------------------------------- */
 /* Librería gráfica                                                     */
 /* -------------------------------------------------------------------- */
@@ -53,6 +55,7 @@ extern GRAPH            * background ;
 extern GRAPH            * scrbitmap ;
 extern GRLIB            * syslib ;
 extern GRAPH            * icono ;
+extern SDL_Joystick		* _joysticks[MAX_JOYS];
 extern SDL_Joystick		* selected_joystick;
 extern scrolldata		scrolls[10] ;
 extern int              last_frame_ms ;
@@ -392,7 +395,15 @@ extern Uint8  * gr_alpha8  (int alpha);
 
 /* Rutinas del Mame's 2xScale algorithm */
 
-extern void AdMame2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
-extern void AdMame2x32(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+extern void scale2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+/*extern void scale2x32(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);*/
+
+/* Rutinas del ScummVM's HQ2x algorithm */
+
+extern void hq2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+
+/* Otras rutinas de SCALE */
+extern void scale_normal2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
+extern void scanline2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height);
 
 #endif

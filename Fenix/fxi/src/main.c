@@ -111,8 +111,13 @@ extern char *apptitle;
 void
 do_exit(int n)
 {
+    int i;
+
 	if (keytab_initialized) keytab_free() ;
-	if (selected_joystick!=NULL) SDL_JoystickClose(selected_joystick) ;
+
+	for (i=0;i<MAX_JOYS;i++)
+	    if (_joysticks[i]!=NULL) SDL_JoystickClose(_joysticks[i]) ;
+
 	SDL_Quit() ;
 	exit(n) ;
 }

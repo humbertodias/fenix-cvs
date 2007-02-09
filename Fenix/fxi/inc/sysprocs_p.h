@@ -68,5 +68,9 @@ extern int fxi_joy_axes			(INSTANCE * my, int * params) ;
 extern int fxi_joy_get_button	(INSTANCE * my, int * params) ;
 extern int fxi_joy_get_position	(INSTANCE * my, int * params) ;
 
+extern int fxi_joy_buttons_specific		    (INSTANCE * my, int * params) ;
+extern int fxi_joy_axes_specific			(INSTANCE * my, int * params) ;
+extern int fxi_joy_get_button_specific	    (INSTANCE * my, int * params) ;
+extern int fxi_joy_get_position_specific	(INSTANCE * my, int * params) ;
 
 #endif

@@ -1,3 +1,23 @@
+0.88
+- Se corrige problema de parpadeo graficos causado por problemas en el cambio de las Z en la version 0.87e
+- Se agregan los siguientes filtros de escalado: scale2x, hq2x, scanline2x, normal2x
+  Para esto se agrega una nueva variable global denominada "scale_mode",
+  el simple seteo de esta variable hace que se realice el escalado,
+  los valores posibles de la misma son:
+    SCALE_NOFILTER          desactiva escalado
+    SCALE_SCALE2X           actual filtro de escalado 2x (tambien se puede activar usando el flag como hasta ahora en la variable "graph_mode")
+    SCALE_HQ2X              escalado 2x, con filtro hq2x (mayor calidad, menor performance)
+    SCALE_SCANLINE2X        escalado 2x, con filtro scanline
+    SCALE_NORMAL2X          escalado 2x, sin filtro
+
+    NOTA: Si escalado se encuentra activado, ya sea por setear la nueva variable o por usar el flag en "graph_mode", se permite intercambiar de filtros cambiando la variable sin tener que usar set_mode.
+
+- Soporte de hasta 32 joysticks (segun plataforma), a las ya conocidas funciones se agregan las siguientes:
+    GET_JOY_BUTTON(joystick, boton)
+    GET_JOY_POSITION(joystick, axis)
+	JOY_BUTTONS(joystick)
+	JOY_AXES(joystick)
+
 0.87e
 - Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b, cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
 - Ahora si Z cambia, el proceso es considerado en el proximo redibujado (frame)

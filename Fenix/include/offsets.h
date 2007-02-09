@@ -92,41 +92,42 @@
 #define SOUND_FREQ		4*355
 #define SOUND_MODE		4*356
 #define GRAPH_MODE		4*357
-#define ARGC			4*358
-#define ARGV_TABLE		4*359	/* 32+1 cadenas */
-#define SPEED_GAUGE		4*392
-#define FRAME_TIME		4*393
-#define REGEX_REG		4*394	/* 16 cadenas */
-#define ALPHA_STEPS		4*410
+#define SCALE_MODE		4*358
+#define ARGC			4*359
+#define ARGV_TABLE		4*360	/* 32+1 cadenas */
+#define SPEED_GAUGE		4*393
+#define FRAME_TIME		4*394
+#define REGEX_REG		4*395	/* 16 cadenas */
+#define ALPHA_STEPS		4*411
 
 /* FILEINFO struct */
-#define FILE_PATH		4*411
-#define FILE_NAME		4*412
-#define FILE_DIRECTORY	4*413
-#define FILE_HIDDEN		4*414
-#define FILE_READONLY	4*415
-#define FILE_SIZE		4*416
-#define FILE_CREATED	4*417
-#define FILE_MODIFIED	4*418
+#define FILE_PATH		4*412
+#define FILE_NAME		4*413
+#define FILE_DIRECTORY	4*414
+#define FILE_HIDDEN		4*415
+#define FILE_READONLY	4*416
+#define FILE_SIZE		4*417
+#define FILE_CREATED	4*418
+#define FILE_MODIFIED	4*419
 
-#define FULL_SCREEN		4*419
+#define FULL_SCREEN		4*420
 
-#define EXIT_STATUS		4*420
-#define WINDOW_STATUS	4*421
-#define FOCUS_STATUS	4*422
-#define MOUSE_STATUS    4*423
-#define CD_TRACK		4*424
-#define CD_FRAME		4*425
-#define CD_TRACKS		4*426
-#define CD_MINUTE		4*427
-#define CD_SECOND		4*428
-#define CD_SUBFRAME		4*429
-#define CD_MINUTES      4*430
-#define CD_SECONDS		4*431
-#define CD_FRAMES		4*432
-#define CD_TRACKINFO	4*433			// 400 INTs
-#define FXI_OS			4*833
-#define SOUND_CHANNELS	4*834
+#define EXIT_STATUS		4*421
+#define WINDOW_STATUS	4*422
+#define FOCUS_STATUS	4*423
+#define MOUSE_STATUS    4*424
+#define CD_TRACK		4*425
+#define CD_FRAME		4*426
+#define CD_TRACKS		4*427
+#define CD_MINUTE		4*428
+#define CD_SECOND		4*429
+#define CD_SUBFRAME		4*430
+#define CD_MINUTES      4*431
+#define CD_SECONDS		4*432
+#define CD_FRAMES		4*433
+#define CD_TRACKINFO	4*434			// 400 INTs
+#define FXI_OS			4*834
+#define SOUND_CHANNELS	4*835
 
 /* ----------------------------------------- */
 /* Offsets de los datos locales predefinidos */

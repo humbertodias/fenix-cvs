@@ -338,6 +338,8 @@ int instance_go (INSTANCE * r)
 
     was_visible = instance_visible(r);
 
+    LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
+
     for (;;)
     {
 #ifdef DEBUG
@@ -1828,7 +1830,7 @@ break_all:
     }
     else if (LOCDWORD(r, COORDZ) != LOCDWORD(r, PREV_Z))
     {
-//        LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
+/*        LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ); */
         object_list_unsorted = 1;
     }
 

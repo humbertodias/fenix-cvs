@@ -92,6 +92,12 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
 	{ 0x56, "JOY_BUTTONS"           , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_buttons) },
 	{ 0x57, "JOY_AXES"              , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_axes) },
 
+    { 0x58, "GET_JOY_BUTTON"        , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_joy_get_button_specific) },
+    { 0x59, "GET_JOY_POSITION"      , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_joy_get_position_specific) },
+	{ 0x5A, "JOY_BUTTONS"           , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_buttons_specific) },
+	{ 0x5B, "JOY_AXES"              , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_axes_specific) },
+
+
     /* Inicialización y carga */
     { 0x60, "SET_MODE"              , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_set_mode) },
     { 0x61, "SET_FPS"               , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_set_fps) },

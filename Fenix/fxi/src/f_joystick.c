@@ -32,14 +32,33 @@
 #include <SDL.h>
 #include "fxi.h"
 
-SDL_Joystick * selected_joystick;
+SDL_Joystick * _joysticks[MAX_JOYS];
+SDL_Joystick * selected_joystick=NULL;
+
+
+/* Internals by Splinter 2007 */
+
+static int _open_joy(int njoy) {
+	if (njoy >= 0 && njoy<SDL_NumJoysticks()) {
+		if (_joysticks[njoy]==NULL) {
+		    // Open new
+		    _joysticks[njoy] = SDL_JoystickOpen(njoy) ;
+		}
+		if (_joysticks[njoy]) {
+		    selected_joystick = _joysticks[njoy];
+			SDL_JoystickUpdate() ;
+			return njoy ;
+		}
+    }
+    return -1;
+}
 
 /**
  *	NUM_JOY (int CD)
  *	Returns the number of joysticks present in the system
  **/
 
-int fxi_joy_num (INSTANCE * my, int * params) 
+int fxi_joy_num (INSTANCE * my, int * params)
 {
 	return SDL_NumJoysticks() ;
 }
@@ -49,10 +68,10 @@ int fxi_joy_num (INSTANCE * my, int * params)
  *	Returns the name for a given joystick present in the system
  **/
 
-int fxi_joy_name (INSTANCE * my, int * params) 
+int fxi_joy_name (INSTANCE * my, int * params)
 {
 	int result;
-	
+
 	if (params[0] < 0 || params[0] >= SDL_NumJoysticks())
 		return 0;
 
@@ -69,18 +88,12 @@ int fxi_joy_name (INSTANCE * my, int * params)
 
 int fxi_joy_select (INSTANCE * my, int * params)
 {
-	if (params[0] >= 0 && params[0]<SDL_NumJoysticks()) {
-		// Close previous one
-		if (selected_joystick!=NULL) SDL_JoystickClose(selected_joystick) ;
-		// Open new
-		selected_joystick = SDL_JoystickOpen(params[0]) ;
-		if (selected_joystick) {
-			SDL_JoystickUpdate() ;
-			return params[0] ;
-			}
-		}		
-	return -1 ;
+    return ( _open_joy(params[0]) );
 }
+
+
+/* Funciones que pueden usarse especificando joystick en particular */
+
 
 /**
  *	JOY_BUTTONS (int JOY)
@@ -89,12 +102,19 @@ int fxi_joy_select (INSTANCE * my, int * params)
 
 int fxi_joy_buttons (INSTANCE * my, int * params)
 {
-	if (selected_joystick==NULL)
-		return -1 ;
-	else
-		return SDL_JoystickNumButtons(selected_joystick) ;		
+	if ( selected_joystick ){
+		return SDL_JoystickNumButtons(selected_joystick) ;
+	}
+    return -1 ;
 }
 
+int fxi_joy_buttons_specific (INSTANCE * my, int * params)
+{
+	if ( _open_joy(params[0]) != -1){
+		return SDL_JoystickNumButtons(_joysticks[params[0]]) ;
+	}
+    return -1 ;
+}
 
 /**
  *	JOY_AXIS (int JOY)
@@ -103,12 +123,20 @@ int fxi_joy_buttons (INSTANCE * my, int * params)
 
 int fxi_joy_axes (INSTANCE * my, int * params)
 {
-	if (selected_joystick==NULL) {
-		return -1 ;
-	} else {
-		return SDL_JoystickNumAxes(selected_joystick) ;		
+	if ( selected_joystick ){
+		return SDL_JoystickNumAxes(selected_joystick) ;
 	}
+    return -1 ;
 }
+
+int fxi_joy_axes_specific (INSTANCE * my, int * params)
+{
+	if ( _open_joy(params[0]) != -1){
+		return SDL_JoystickNumAxes(_joysticks[params[0]]) ;
+	}
+    return -1 ;
+}
+
 
 /**
  *	JOY_GET_BUTTON (int JOY)
@@ -117,11 +145,21 @@ int fxi_joy_axes (INSTANCE * my, int * params)
 
 int fxi_joy_get_button (INSTANCE * my, int * params)
 {
-	if (selected_joystick==NULL || params[0]<0 || params[0]>SDL_JoystickNumButtons(selected_joystick))
-		return -1 ;
-	else
+	if ( selected_joystick && params[0]>=0 && params[0]<=SDL_JoystickNumButtons(selected_joystick) ){
 		return SDL_JoystickGetButton(selected_joystick,params[0]) ;
-	
+	}
+    return -1 ;
+
+}
+
+int fxi_joy_get_button_specific (INSTANCE * my, int * params)
+{
+	if ( _open_joy(params[0]) != -1){
+	    if ( params[1]>=0 && params[1]<=SDL_JoystickNumButtons(_joysticks[params[0]])){
+    		return SDL_JoystickGetButton(_joysticks[params[0]],params[1]) ;
+    	}
+    }
+    return -1 ;
 }
 
 /**
@@ -131,12 +169,19 @@ int fxi_joy_get_button (INSTANCE * my, int * params)
 
 int fxi_joy_get_position (INSTANCE * my, int * params)
 {
-	if (selected_joystick==NULL || params[0]<0 || params[0]>SDL_JoystickNumAxes(selected_joystick))
-		return 0 ;
-	else
+	if ( selected_joystick && params[0]>=0 && params[0]<=SDL_JoystickNumAxes(selected_joystick)){
 		return SDL_JoystickGetAxis(selected_joystick,params[0]) ;
-		
+	}
+    return -1 ;
+
 }
 
-
-
+int fxi_joy_get_position_specific (INSTANCE * my, int * params)
+{
+	if ( _open_joy(params[0]) != -1){
+	    if ( params[1]>=0 && params[1]<=SDL_JoystickNumAxes(_joysticks[params[0]])){
+    		return SDL_JoystickGetAxis(_joysticks[params[0]],params[1]) ;
+    	}
+    }
+    return -1 ;
+}

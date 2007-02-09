@@ -44,6 +44,12 @@
 #define STATUS_FROZEN   4
 #define STATUS_WAITING  7
 
+#define SCALE_NOFILTER      0x0000
+#define SCALE_SCALE2X       0x0001
+#define SCALE_HQ2X          0x0002
+#define SCALE_SCANLINE2X    0x0003
+#define SCALE_NORMAL2X      0x0004
+
 /* --------------------- */
 /* Flags para mnemónicos */
 /* --------------------- */

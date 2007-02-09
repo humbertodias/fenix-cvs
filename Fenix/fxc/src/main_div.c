@@ -303,7 +303,9 @@ char * globals_def =
 "	volume = 128 ; \n"
 "	sound_freq = 22050; \n"
 "	sound_mode = 1 ; \n"
+" \n"
 "   graph_mode = 0; \n"				/* Undocumented - Obsolete */
+"   scale_mode = SCALE_NOFILTER; \n"
 " \n"
 "   argc ; \n"
 "   string argv[32] ; \n"
@@ -368,21 +370,32 @@ constants_def[] =
 	{ "M800X600",			8000600 },
 	{ "M1024X768",			10240768 },
 	{ "M1280X1024",			12801024 },
+
 	{ "MODE_MONO",			0 },
 	{ "MODE_STEREO",		1 },
 	{ "MODE_8BITS",			8 },
 	{ "MODE_16BITS",		16 },
 	{ "MODE_8BPP",			8 },
 	{ "MODE_16BPP",			16 },
+
 	{ "MODE_WINDOW",		0x0000 },
 	{ "MODE_2XSCALE",		0x0100 },
 	{ "MODE_FULLSCREEN",	0x0200 },
 	{ "MODE_DOUBLEBUFFER",	0x0400 },
 	{ "MODE_HARDWARE",		0x0800 },
+
 	{ "DOUBLE_BUFFER",      0x0400 },		/* Obsolete */
 	{ "HW_SURFACE",		    0x0800 },		/* Obsolete */
+
 	{ "MODE_MODAL",		    0x1000 },		/* GRAB INPU */
-	{ "MODE_FRAMELESS",		0X2000 },		/* FRAMELESS window */
+	{ "MODE_FRAMELESS",		0x2000 },		/* FRAMELESS window */
+
+	{ "SCALE_NOFILTER",     SCALE_NOFILTER   },
+	{ "SCALE_SCALE2X",		SCALE_SCALE2X    },
+	{ "SCALE_HQ2X",		    SCALE_HQ2X       },
+	{ "SCALE_SCANLINE2X",	SCALE_SCANLINE2X },
+	{ "SCALE_NORMAL2X",     SCALE_NORMAL2X   },
+
 	{ "TRUE",				1 },
 	{ "FALSE",				0 },
 
