@@ -1,5 +1,6 @@
 0.88
 - Se corrige problema de parpadeo graficos causado por problemas en el cambio de las Z en la version 0.87e
+- Se elimina uso de MessageBox para errores criticos en el interprete (fxi) en windows, por problemas con la SDL, la salida se hace sobre stderr.txt
 - Se agregan los siguientes filtros de escalado: scale2x, hq2x, scanline2x, normal2x
   Para esto se agrega una nueva variable global denominada "scale_mode",
   el simple seteo de esta variable hace que se realice el escalado,
