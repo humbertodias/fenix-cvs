@@ -685,7 +685,7 @@ static char * show_value (DCB_TYPEDEF type, void * data)
             _snprintf (buffer, 512, "= %d", *(Uint16 *)data) ;
             return buffer ;
         case TYPE_DWORD:
-            _snprintf (buffer, 512, "= %d", *(Uint32 *)data) ;
+            _snprintf (buffer, 512, "= %ud", *(Uint32 *)data) ;
             return buffer ;
         case TYPE_SHORT:
             _snprintf (buffer, 512, "= %d", *(Sint16 *)data) ;
@@ -818,7 +818,7 @@ static void get_token()
         return ;
     }
 
-    if (*token_ptr == '"') /* Cadena */
+    if (*token_ptr == '"'||*token_ptr == '\'') /* Cadena */
     {
         char c = *token_ptr++ ;
         token.type = STRING ;
@@ -880,20 +880,28 @@ static void var2const()
         result.type = T_CONSTANT ;
         result.value = *(float *)(result.data) ;
     }
-    if (result.type == T_VARIABLE && result.var.Type.BaseType[0] == TYPE_DWORD)
+    if (result.type == T_VARIABLE && (result.var.Type.BaseType[0] == TYPE_DWORD || result.var.Type.BaseType[0] == TYPE_INT))
     {
         result.type = T_CONSTANT ;
         result.value = *(Sint32 *)(result.data) ;
     }
-    if (result.type == T_VARIABLE && result.var.Type.BaseType[0] == TYPE_WORD)
+    if (result.type == T_VARIABLE && (result.var.Type.BaseType[0] == TYPE_WORD || result.var.Type.BaseType[0] == TYPE_SHORT))
     {
         result.type = T_CONSTANT ;
         result.value = *(Sint16 *)(result.data) ;
     }
-    if (result.type == T_VARIABLE && result.var.Type.BaseType[0] == TYPE_BYTE)
+    if (result.type == T_VARIABLE && (result.var.Type.BaseType[0] == TYPE_BYTE || result.var.Type.BaseType[0] == TYPE_SBYTE))
     {
         result.type = T_CONSTANT ;
         result.value = *(Sint8 *)(result.data) ;
+    }
+    if (result.type == T_VARIABLE && result.var.Type.BaseType[0] == TYPE_CHAR)
+    {
+        result.type = T_STRING ;
+        if (*(Uint8 *)result.data >= 32)
+            _snprintf (result.name, sizeof(result.name), "%c", *(Uint8 *)result.data) ;
+        else
+            _snprintf (result.name, sizeof(result.name), "\\x%02X", *(Uint8 *)result.data) ;
     }
 }
 
@@ -1320,20 +1328,22 @@ static char * eval_expression(const char * here, int interactive)
             eval_subexpression() ;
             if (result.type == T_ERROR) return "" ;
             var2const() ;
-            if (lvalue.var.Type.BaseType[0] == TYPE_DWORD &&
-                result.type == T_CONSTANT)
+
+            if ((lvalue.var.Type.BaseType[0] == TYPE_DWORD || lvalue.var.Type.BaseType[0] == TYPE_INT) && result.type == T_CONSTANT)
                 *(Sint32 *)(lvalue.data) = (Sint32)result.value ;
-            else if (lvalue.var.Type.BaseType[0] == TYPE_WORD &&
-                result.type == T_CONSTANT)
+            else if ((lvalue.var.Type.BaseType[0] == TYPE_WORD || lvalue.var.Type.BaseType[0] == TYPE_SHORT) && result.type == T_CONSTANT)
                 *(Uint16 *)(lvalue.data) = (Uint16)result.value ;
-            else if (lvalue.var.Type.BaseType[0] == TYPE_BYTE &&
-                result.type == T_CONSTANT)
+            else if ((lvalue.var.Type.BaseType[0] == TYPE_BYTE || lvalue.var.Type.BaseType[0] == TYPE_SBYTE) && result.type == T_CONSTANT)
                 *(Uint8 *)(lvalue.data) = (Uint8)result.value ;
-            else if (lvalue.var.Type.BaseType[0] == TYPE_FLOAT &&
-                result.type == T_CONSTANT)
+            else if (lvalue.var.Type.BaseType[0] == TYPE_CHAR && result.type == T_STRING) {
+                if (*result.name=='\\' && *(result.name+1)=='x')
+                    *(Uint8 *)(lvalue.data) = (Uint8)strtol(result.name+2, NULL, 16);
+                else
+                    *(Uint8 *)(lvalue.data) = (Uint8)*(result.name);
+            }
+            else if (lvalue.var.Type.BaseType[0] == TYPE_FLOAT && result.type == T_CONSTANT)
                 *(float *)(lvalue.data) = (float)result.value ;
-            else if (lvalue.var.Type.BaseType[0] == TYPE_STRING &&
-                result.type == T_STRING)
+            else if (lvalue.var.Type.BaseType[0] == TYPE_STRING && result.type == T_STRING)
             {
                 string_discard (*(Uint32 *) lvalue.data) ;
                 *(Uint32 *)(lvalue.data) = string_new (result.name) ;

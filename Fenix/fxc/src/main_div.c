@@ -305,7 +305,7 @@ char * globals_def =
 "	sound_mode = 1 ; \n"
 " \n"
 "   graph_mode = 0; \n"				/* Undocumented - Obsolete */
-"   scale_mode = SCALE_NOFILTER; \n"
+"   scale_mode = SCALE_NONE; \n"
 " \n"
 "   argc ; \n"
 "   string argv[32] ; \n"
@@ -390,11 +390,12 @@ constants_def[] =
 	{ "MODE_MODAL",		    0x1000 },		/* GRAB INPU */
 	{ "MODE_FRAMELESS",		0x2000 },		/* FRAMELESS window */
 
-	{ "SCALE_NOFILTER",     SCALE_NOFILTER   },
+	{ "SCALE_NONE",         SCALE_NONE       },
 	{ "SCALE_SCALE2X",		SCALE_SCALE2X    },
 	{ "SCALE_HQ2X",		    SCALE_HQ2X       },
 	{ "SCALE_SCANLINE2X",	SCALE_SCANLINE2X },
-	{ "SCALE_NORMAL2X",     SCALE_NORMAL2X   },
+	{ "SCALE_NORMAL2X",     SCALE_NOFILTER   },
+	{ "SCALE_NOFILTER",     SCALE_NOFILTER   },
 
 	{ "TRUE",				1 },
 	{ "FALSE",				0 },

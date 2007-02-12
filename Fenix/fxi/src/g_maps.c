@@ -174,7 +174,7 @@ GRAPH * bitmap_clone (GRAPH * map)
 		memcpy (gr->cpoints, map->cpoints, 4 * map->ncpoints) ;
 		gr->ncpoints = map->ncpoints ;
 	}
-	gr->width = map->width ;
+	gr->width = map->width;
 	gr->blend_table = map->blend_table;
 	gr->offset = map->offset ;
 	gr->info_flags = map->info_flags ;
@@ -182,7 +182,88 @@ GRAPH * bitmap_clone (GRAPH * map)
 	memcpy (gr->name, map->name, sizeof(map->name)) ;
 	return gr ;
 }
+/*
+GRAPH * auxmap = NULL ;
 
+GRAPH * bitmap_clone_scale (GRAPH * map, int scalemode)
+{
+	GRAPH   * gr ;
+    GRAPH   * src;
+    int     n;
+
+	gr = bitmap_new_syslib(map->width*2, map->height*2, 16, 1) ;
+	if (gr == NULL) return NULL;
+
+    if (map->depth == 8)
+    {
+        Uint8   * original;
+        Uint16  * extra;
+        int length = map->width * map->height;
+
+        if (auxmap == NULL || auxmap->width != map->width || auxmap->height != map->height)
+        {
+            if (auxmap)
+                bitmap_destroy (auxmap);
+
+            auxmap = bitmap_new (0, map->width, map->height, 16, 1);
+        }
+
+        original = map->data;
+        extra    = auxmap->data;
+
+        while (length--){
+            *extra++ = gr_get_color(palette[*original].r, palette[*original].g, palette[*original].b);
+             original++;
+        }
+
+        src = auxmap;
+    } else {
+        src = map;
+    }
+
+    // Esto podria ir en un modulo aparte
+    switch ( scalemode ) {
+        case    SCALE_SCALE2X:
+                scale2x (src->data, src->pitch, gr->data, gr->pitch, src->width, src->height);
+                break;
+
+        case    SCALE_HQ2X:
+                hq2x (src->data, src->pitch, gr->data, gr->pitch, src->width, src->height);
+                break;
+
+        case    SCALE_SCANLINE2X:
+                scanline2x (src->data, src->pitch, gr->data, gr->pitch, src->width, src->height);
+                break;
+
+        case    SCALE_NOFILTER:
+                scale_normal2x (src->data, src->pitch, gr->data, gr->pitch, src->width, src->height);
+                break;
+
+        case    SCALE_NONE:
+                // No usado
+                break;
+    }
+
+	if (map->cpoints)
+	{
+		gr->cpoints = malloc(4 * map->ncpoints) ;
+		for (n=0;n<map->ncpoints;n++) {
+		    gr->cpoints[n].x=map->cpoints[n].x*2;
+		    gr->cpoints[n].y=map->cpoints[n].y*2;
+		}
+
+		gr->ncpoints = map->ncpoints ;
+	}
+	gr->width       = map->width * 2;
+	gr->height      = map->height * 2;
+	gr->blend_table = map->blend_table;
+	gr->offset      = map->offset ;
+	gr->info_flags  = map->info_flags ;
+	gr->modified    = map->modified ;
+	memcpy (gr->name, map->name, sizeof(map->name)) ;
+	return gr ;
+}
+*/
 
 void bitmap_add_cpoint (GRAPH * map, int x, int y)
 {
@@ -220,7 +301,7 @@ void bitmap_set_cpoint (GRAPH * map, Uint32 point, int x, int y)
 	{
 		map->cpoints = (CPOINT *) realloc (map->cpoints,
 				(point+1) * sizeof(CPOINT)) ;
-		for (n = map->ncpoints ; n < point ; n++)
+		for (n = map->ncpoints; n < point; n++)
 		{
 			map->cpoints[n].x = CPOINT_UNDEFINED;
 			map->cpoints[n].y = CPOINT_UNDEFINED;

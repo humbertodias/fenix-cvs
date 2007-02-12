@@ -95,26 +95,6 @@ static Uint32   *LUT16to32;
 static Uint32   *RGBtoYUV;
 
 
-enum {
-	AlphaBits  = 0,
-	RedBits    = 5,
-	GreenBits  = 6,
-	BlueBits   = 5,
-
-	AlphaShift = RedBits+GreenBits+BlueBits,
-	RedShift   = GreenBits+BlueBits,
-	GreenShift = BlueBits,
-	BlueShift  = 0,
-
-	AlphaMask = ((1 << AlphaBits) - 1) << AlphaShift,
-	RedMask   = ((1 << RedBits) - 1) << RedShift,
-	GreenMask = ((1 << GreenBits) - 1) << GreenShift,
-	BlueMask  = ((1 << BlueBits) - 1) << BlueShift,
-
-	RedBlueMask = RedMask | BlueMask
-};
-
-
 /**
  * Interpolate two 16 bit pixels with the weights specified in the template
  * parameters. Used by the hq scaler family.

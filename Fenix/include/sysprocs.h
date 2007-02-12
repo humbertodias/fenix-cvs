@@ -140,6 +140,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x82, "MAP_EXISTS"            , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_map_exists) },
     { 0x83, "MAP_XPUTNP"            , "IIIIIIIIIII",TYPE_DWORD , 10 , SYSMACRO(fxi_map_xputnp) },
     { 0x84, "FPG_EXISTS"            , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_fpg_exists) },
+/*    { 0x85, "MAP_CLONE"             , "III"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_map_clone_scale) }, */
 
     /* FPG */
     { 0x88, "FPG_ADD"               , "IIII"  , TYPE_DWORD  , 4 , SYSMACRO(fxi_fpg_add) },

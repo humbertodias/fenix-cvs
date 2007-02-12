@@ -40,6 +40,52 @@
 /* Librería gráfica                                                     */
 /* -------------------------------------------------------------------- */
 
+enum {
+	AlphaBits  = 0,
+	RedBits    = 5,
+	GreenBits  = 6,
+	BlueBits   = 5,
+
+	AlphaShift = RedBits+GreenBits+BlueBits,
+	RedShift   = GreenBits+BlueBits,
+	GreenShift = BlueBits,
+	BlueShift  = 0,
+
+	AlphaMask = ((1 << AlphaBits) - 1) << AlphaShift,
+	RedMask   = ((1 << RedBits) - 1) << RedShift,
+	GreenMask = ((1 << GreenBits) - 1) << GreenShift,
+	BlueMask  = ((1 << BlueBits) - 1) << BlueShift,
+
+	RedBlueMask = RedMask | BlueMask
+};
+
+
+#define RESOLXY(r,x,y) \
+	if (LOCDWORD(r, RESOLUTION)>0)              \
+	{                                           \
+		(x) /= LOCDWORD(r,RESOLUTION) ;         \
+		(y) /= LOCDWORD(r,RESOLUTION) ;         \
+	}                                           \
+	else if (LOCDWORD(r, RESOLUTION)<0)         \
+	{                                           \
+		(x) *= -LOCDWORD(r,RESOLUTION) ;        \
+		(y) *= -LOCDWORD(r,RESOLUTION) ;        \
+	}
+
+#define RESOLXYZ(r,x,y,z) \
+	if (LOCDWORD(r, RESOLUTION)>0)              \
+	{                                           \
+		(x) /= LOCDWORD(r,RESOLUTION) ;         \
+		(y) /= LOCDWORD(r,RESOLUTION) ;         \
+		(z) /= LOCDWORD(r,RESOLUTION) ;         \
+	}                                           \
+	else if (LOCDWORD(r, RESOLUTION)<0)         \
+	{                                           \
+		(x) *= -LOCDWORD(r,RESOLUTION) ;        \
+		(y) *= -LOCDWORD(r,RESOLUTION) ;        \
+		(z) *= -LOCDWORD(r,RESOLUTION) ;        \
+	}
+
 /* Tipos y datos globales */
 
 typedef struct _cpoint
@@ -152,7 +198,7 @@ typedef struct _scrolldata
 	int	x1, y1 ;
 	int	posx1, posy1 ;
 	int	z ;
-	
+
 	INSTANCE * camera ;
 
 	int	ratio ;
@@ -197,7 +243,7 @@ typedef struct _drawing_object
 	int x4;
 	int y4;
 	int level;
-	
+
 	/* Private */
 	int color8;
 	int color16;

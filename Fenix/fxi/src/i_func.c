@@ -474,22 +474,30 @@ static int fxi_get_dist (INSTANCE * a, int * params)
     {
         subcall[0] = LOCDWORD(a, COORDX) ;
         subcall[1] = LOCDWORD(a, COORDY) ;
+
+        RESOLXY(a, subcall[0], subcall[1]);
+/*
         if (LOCDWORD(a, RESOLUTION))
         {
             subcall[0] /= LOCDWORD(a,RESOLUTION) ;
             subcall[1] /= LOCDWORD(a,RESOLUTION) ;
         }
-
+*/
         subcall[2] = LOCDWORD(b, COORDX) ;
         subcall[3] = LOCDWORD(b, COORDY) ;
+
+        RESOLXY(b, subcall[2], subcall[3]);
+/*
         if (LOCDWORD(b, RESOLUTION))
         {
             subcall[2] /= LOCDWORD(b,RESOLUTION) ;
             subcall[3] /= LOCDWORD(b,RESOLUTION) ;
         }
-
-        if (LOCDWORD(a, RESOLUTION))
-            return fxi_fget_dist (a, subcall) * LOCDWORD(a, RESOLUTION) ;
+*/
+        if (LOCDWORD(a, RESOLUTION)>0)
+            return fxi_fget_dist(a, subcall) * LOCDWORD(a, RESOLUTION) ;
+        else if (LOCDWORD(a, RESOLUTION)<0)
+            return fxi_fget_dist(a, subcall) / -LOCDWORD(a, RESOLUTION) ;
 
         return fxi_fget_dist (a, subcall) ;
     }
@@ -667,19 +675,25 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
 
     x = LOCDWORD(my,COORDX) ;
     y = LOCDWORD(my,COORDY) ;
+
+    RESOLXY(my, x, y);
+/*
     if (LOCDWORD(my,RESOLUTION))
     {
         x /= LOCDWORD(my,RESOLUTION) ;
         y /= LOCDWORD(my,RESOLUTION) ;
     }
-
+*/
     rx = x+px ;
     ry = y+py ;
 
-    if (LOCDWORD(my,RESOLUTION) > 0)
+    if (LOCDWORD(my,RESOLUTION)>0)
     {
-        rx *= LOCDWORD(my,RESOLUTION) ;
-        ry *= LOCDWORD(my,RESOLUTION) ;
+        rx *= LOCDWORD(my,RESOLUTION);
+        ry *= LOCDWORD(my,RESOLUTION);
+    } else if (LOCDWORD(my, RESOLUTION)>0) {
+        rx /= -LOCDWORD(my, RESOLUTION);
+        ry /= -LOCDWORD(my, RESOLUTION);
     }
 
     *(int *)params[1] = rx ;
@@ -721,12 +735,15 @@ static void get_pos (INSTANCE * proc, int *x, int *y)
 {
     *x = LOCDWORD(proc,COORDX) ;
     *y = LOCDWORD(proc,COORDY) ;
+
+    RESOLXY(proc, *x, *y);
+/*
     if (LOCDWORD(proc,RESOLUTION))
     {
         *x /= LOCDWORD(proc,RESOLUTION) ;
         *y /= LOCDWORD(proc,RESOLUTION) ;
     }
-
+*/
 }
 
 static int get_bbox (REGION * bbox, INSTANCE * proc)
@@ -1791,11 +1808,20 @@ static int fxi_map_clone (INSTANCE * my, int * params)
 {
     GRAPH * origin, * map = NULL ;
     if (!scr_initialized) gr_init (320, 200) ;
-        origin = bitmap_get (params[0], params[1]) ;
+    origin = bitmap_get (params[0], params[1]) ;
     if (origin) map = bitmap_clone (origin) ;
     return map ? map->code : 0 ;
 }
-
+/*
+static int fxi_map_clone_scale (INSTANCE * my, int * params)
+{
+    GRAPH * origin, * map = NULL ;
+    if (!scr_initialized) gr_init (320, 200) ;
+    origin = bitmap_get (params[0], params[1]) ;
+    if (origin) map = bitmap_clone_scale (origin, params[2]) ;
+    return map ? map->code : 0 ;
+}
+*/
 static int fxi_map_get_pixel (INSTANCE * my, int * params)
 {
     GRAPH * map = bitmap_get (params[0], params[1]) ;
@@ -1827,8 +1853,7 @@ static int fxi_map_xput (INSTANCE * my, int * params)
     if (params[5] == 0 && params[6] == 100)
         gr_blit (dest, 0, params[3], params[4], params[7], orig) ;
     else
-        gr_rotated_blit (dest, 0, params[3], params[4], params[7],
-             params[5], params[6], params[6], orig) ;
+        gr_rotated_blit (dest, 0, params[3], params[4], params[7], params[5], params[6], params[6], orig) ;
     return 1 ;
 }
 
@@ -1844,8 +1869,7 @@ static int fxi_map_xputnp (INSTANCE * my, int * params)
     if (params[6] == 0 && params[7] == 100 && params[8] == 100)
         gr_blit (dest, 0, params[4], params[5], params[9], orig) ;
     else
-        gr_rotated_blit (dest, 0, params[4], params[5], params[9],
-             params[6], params[7], params[8], orig) ;
+        gr_rotated_blit (dest, 0, params[4], params[5], params[9], params[6], params[7], params[8], orig) ;
     return 1 ;
 }
 
@@ -1888,8 +1912,10 @@ static int fxi_fpg_exists (INSTANCE * my, int * params)
 static int fxi_map_put_pixel (INSTANCE * my, int * params)
 {
     GRAPH * map = bitmap_get (params[0], params[1]) ;
-    if (map) gr_put_pixel (map, params[2], params[3], params[4]) ;
-    else     gr_error ("Mapa %d no disponible en el fichero %d", params[1], params[0]) ;
+    if (map)
+        gr_put_pixel (map, params[2], params[3], params[4]) ;
+    else
+        gr_error ("Mapa %d no disponible en el fichero %d", params[1], params[0]) ;
     return 1 ;
 }
 
@@ -1902,8 +1928,7 @@ static int fxi_map_block_copy (INSTANCE * my, int * params)
     Uint32 x, y, w, h, dx, dy ;
 
     if (!dest)
-        gr_error ("Mapa %d no disponible en el fichero %d",
-        params[1], params[0]) ;
+        gr_error ("Mapa %d no disponible en el fichero %d", params[1], params[0]) ;
 
     if (!orig)
     {
@@ -2923,7 +2948,7 @@ static int fxi_set_channel_volume(INSTANCE * my, int * params) {
  *
  *  RETURN VALUE:
  *  number of reserved channels.
- *	-1 if there is any error
+ *  -1 if there is any error
  *
  */
 

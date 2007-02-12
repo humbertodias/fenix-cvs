@@ -563,12 +563,15 @@ void instance_update_bbox (INSTANCE * i)
 
 	x = LOCDWORD(i, COORDX) ;
 	y = LOCDWORD(i, COORDY) ;
+
+    RESOLXY(i, x, y);
+/*
 	if (LOCDWORD(i, RESOLUTION))
 	{
 		x /= LOCDWORD(i, RESOLUTION) ;
 		y /= LOCDWORD(i, RESOLUTION) ;
 	}
-
+*/
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
 	if (scalex == 100 && scaley == 100)

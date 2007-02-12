@@ -154,7 +154,7 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
 		../../common/dirs.c ../../common/regex.c \
 		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c \
-		scanline.c scale_normal.c hq2x.c mmx_scale2x.c mmx_main.c mmx_hspan.c
+		scaler_scanline.c scaler_normal.c scaler_hq2x.c scaler_scale2x.c mmx_main.c mmx_hspan.c
 
 
 #hacer un if con mmx para activarlo o no
@@ -180,8 +180,9 @@ am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
 	fbm.$(OBJEXT) fgc.$(OBJEXT) fpl.$(OBJEXT) f_joystick.$(OBJEXT) \
 	i_copy.$(OBJEXT) dirs.$(OBJEXT) regex.$(OBJEXT) files.$(OBJEXT) \
 	xctype.$(OBJEXT) g_profiler.$(OBJEXT) i_saveload.$(OBJEXT) \
-	scanline.$(OBJEXT) scale_normal.$(OBJEXT) hq2x.$(OBJEXT) \
-	mmx_scale2x.$(OBJEXT) mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
+	scaler_scanline.$(OBJEXT) scaler_normal.$(OBJEXT) \
+	scaler_hq2x.$(OBJEXT) scaler_scale2x.$(OBJEXT) \
+	mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
 fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 
@@ -201,17 +202,18 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/g_maps.Po ./$(DEPDIR)/g_mode7.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/g_pal.Po ./$(DEPDIR)/g_profiler.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/g_scroll.Po ./$(DEPDIR)/g_systexts.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/g_texts.Po ./$(DEPDIR)/hq2x.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/i_copy.Po ./$(DEPDIR)/i_debug.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/i_func.Po ./$(DEPDIR)/i_main.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/i_saveload.Po ./$(DEPDIR)/img_pcx.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/img_png.Po ./$(DEPDIR)/instance.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/main.Po ./$(DEPDIR)/mmx_hspan.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/mmx_main.Po ./$(DEPDIR)/mmx_scale2x.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/g_texts.Po ./$(DEPDIR)/i_copy.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/i_debug.Po ./$(DEPDIR)/i_func.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/i_main.Po ./$(DEPDIR)/i_saveload.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/img_pcx.Po ./$(DEPDIR)/img_png.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/instance.Po ./$(DEPDIR)/main.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/mmx_hspan.Po ./$(DEPDIR)/mmx_main.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/pathfind.Po ./$(DEPDIR)/regex.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/scale_normal.Po ./$(DEPDIR)/scanline.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/sound.Po ./$(DEPDIR)/strings.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/xctype.Po
+@AMDEP_TRUE@	./$(DEPDIR)/scaler_hq2x.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/scaler_normal.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/scaler_scale2x.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/scaler_scanline.Po ./$(DEPDIR)/sound.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/strings.Po ./$(DEPDIR)/xctype.Po
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
@@ -296,7 +298,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/g_scroll.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/g_systexts.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/g_texts.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hq2x.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/i_copy.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/i_debug.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/i_func.Po@am__quote@
@@ -308,11 +309,12 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/main.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mmx_hspan.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mmx_main.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mmx_scale2x.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pathfind.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/regex.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scale_normal.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scanline.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scaler_hq2x.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scaler_normal.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scaler_scale2x.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scaler_scanline.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sound.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/strings.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/xctype.Po@am__quote@

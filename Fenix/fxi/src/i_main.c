@@ -83,7 +83,7 @@ void stack_dump()
 
 static int freevars(void * data, DCB_VAR * var, int nvars);
 static int freetype(int * data, DCB_TYPEDEF * var);
-static void freefuncstrings( PROCDEF * proc, int * data );
+static void freestrings( PROCDEF * proc, int * data );
 
 static int freevars(void * data, DCB_VAR * var, int nvars)
 {
@@ -165,9 +165,9 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 	return result;
 }
 
-static void freefuncstrings( PROCDEF * proc, int * data )
+static void freestrings( PROCDEF * proc, int * data )
 {
-    // Splinter, descarto todas las strings privadas, (como es una funcion y no una instancia, solo hay privadas)
+    // Splinter, descarto todas las strings privadas
     int i, partial, s = 0, r;
 
     for ( i=0; s < proc->private_size; i++ ){
@@ -415,8 +415,10 @@ int instance_go (INSTANCE * r)
                 stack_ptr -= proc->params ;
                 stack_gptr = stack_ptr ;
                 gprof_end (getid(r->proc->id));
+
+                /* Ejecuto la funcion/processo... */
                 if (*ptr == MN_CALL)
-                    *stack_ptr++ = instance_go (i) ;
+                    *stack_ptr++ = instance_go (i);
                 else
                     instance_go (i);
 
@@ -424,20 +426,24 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
 
                 /* If the process is a function in a frame, save the stack and leave */
-
+                /* Si sigue corriendo la funcion/proceso que lance, es porque esta en un frame */
                 if (last_instance == i &&
                    (  (LOCDWORD(i,STATUS) == STATUS_RUNNING && (proc->flags & PROC_FUNCTION))
                     || LOCDWORD(i,STATUS) == STATUS_WAITING ) )
                 {
+                    /* En este caso me pongo a dormir y retorno */
                     LOCDWORD(r,STATUS) = STATUS_WAITING;
                     r->waiting_for = i;
                     i->called_by   = r;
+                    /* Guardo todo el contenido del stack actual */
                     r->stack       = (int *) malloc(4*(stack_ptr - stack_begin + 2));
                     r->stack[0]    = stack_ptr - stack_begin;
                     if (stack_ptr > stack_begin)
                         memcpy (r->stack+1, stack_begin, 4*(stack_ptr-stack_begin));
+                    /* Guardo el puntero de instruccion */
                     r->codeptr = ptr ;
                     stack_gptr = stack_begin;
+                    /* Si no fue un call no retorno valor */
                     if (ptr[-2] != MN_CALL)
                         r->stack[0] |= STACK_NO_RETURN_VALUE;
                     return 0;
@@ -449,9 +455,7 @@ int instance_go (INSTANCE * r)
                    memory area using the stack */
 
                 /* Solo privadas, si usa otro tipo de variables es una instancia */
-
                 int * old_data      = private_data;
-
                 private_data = stack_ptr - proc->params;
                 if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - 128) // 128 = reservado variables privadas
                     gr_error ("Stack overflow!");
@@ -1737,8 +1741,7 @@ int instance_go (INSTANCE * r)
             }
 
             /* The process is inside a stack-call */
-
-            freefuncstrings((PROCDEF *)stack_ptr[-4], private_data); // stack_ptr[-4] = Recupero el proc de la funcion corriente
+            freestrings((PROCDEF *)stack_ptr[-4], private_data); // stack_ptr[-4] = Recupero el proc de la instancia actual
 
             return_value = stack_ptr[-1];
             ptr = (int *)stack_ptr[-3];
@@ -1801,7 +1804,6 @@ break_all:
     gprof_end (getid(r->proc->id));
 
     /* Check for waiting parent */
-
     if (r->called_by && LOCDWORD(r, STATUS) == STATUS_KILLED && instance_exists(r->called_by))
     {
         /* We're returning and the parent is waiting: wake it up */
@@ -1812,7 +1814,6 @@ break_all:
 
     /* The process should be destroyed immediately,
      * it is a function-type one */
-
     if (!*ptr || *ptr == MN_RETURN ||*ptr== MN_END) // Splinter
     {
         instance_destroy (r);

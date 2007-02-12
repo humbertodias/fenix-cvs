@@ -1,3 +1,18 @@
+0.88a
+- Se corrige problema de rotado y resizen con ciertos valores que hacia que en ciertos casos el grafico dibujado sea un triangulo
+- Se agrega RESOLUTION con valores negativos, que hace que en vez de dividir las coordenadas, las multiplica por el valor indicado
+- Se agrega a la consola de debug el soporte de asignacion de variables a los tipos de datos faltantes.
+Ahora el soporte de cambiar valores de variables desde la consola de debug es mas completo.
+Quedan exentos los tipos de datos POINTER, STRUCT, ARRAY.
+- Se corrije representacion visual de algunos tipos de datos en consola de debug
+- Las strings en la consola de debug se pueden especificar tanto con comillas dobles, como con comillas simples.
+- Se cambia constantes que definen el modo de escalado "SCALE_MODE", ahora:
+    SCALE_NONE                          desactiva escalado
+    SCALE_SCALE2X                       actual filtro de escalado 2x (tambien se puede activar usando el flag como hasta ahora en la variable "graph_mode" y la variable SCALE_MODE=SCALE_NONE)
+    SCALE_HQ2X                          escalado 2x, con filtro hq2x (mayor calidad, menor performance)
+    SCALE_SCANLINE2X                    escalado 2x, con filtro scanline
+    SCALE_NORMAL2X o SCALE_NOFILTER     escalado 2x, sin filtro
+
 0.88
 - Se corrige problema de parpadeo graficos causado por problemas en el cambio de las Z en la version 0.87e
 - Se elimina uso de MessageBox para errores criticos en el interprete (fxi) en windows, por problemas con la SDL, la salida se hace sobre stderr.txt

@@ -786,8 +786,8 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
 	}
 	else
 	{
-		center_x = (float)(dest->width / 2);
-		center_y = (float)(dest->height / 2);
+		center_x = dest->width / 2.0f;
+		center_y = dest->height / 2.0f;
 	}
 
 	/* Calculate the non-rotated non-translated coordinates */
@@ -804,6 +804,7 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
 	corners[0].y = screen_y  + (sin_angle * lef_x + cos_angle * top_y);
 	corners[1].x = screen_x  + (cos_angle * rig_x - sin_angle * top_y);
 	corners[1].y = screen_y  + (sin_angle * rig_x + cos_angle * top_y);
+
 	corners[2].x = screen_x  + (cos_angle * lef_x - sin_angle * bot_y);
 	corners[2].y = screen_y  + (sin_angle * lef_x + cos_angle * bot_y);
 	corners[3].x = screen_x  + (cos_angle * rig_x - sin_angle * bot_y);
@@ -1177,9 +1178,9 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 			/* Draw the resulting line */
 			if (x2 >= x)
 				draw_span (dest, gr, x, i, x2-x+1,
-				(int)(s * 65536), (int)(t * 65536),
-				(int)((s2-s)/(x2-x) * 65536),
-				(int)((t2-t)/(x2-x) * 65536));
+				           (int)(s * 65536), (int)(t * 65536),
+				           (int)((s2-s)/(x2-x) * 65536),
+				           (int)((t2-t)/(x2-x) * 65536));
 		}
 
 		/* If there is no more steps in the left vector,

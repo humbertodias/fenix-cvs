@@ -54,7 +54,7 @@ COMMON_LIBS = -L/usr/local/lib -lz -lshlwapi
 CPP = gcc -E
 CPPFLAGS = 
 CYGPATH_W = echo
-DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.88\" -DPACKAGE_STRING=\"fenix\ 0.88\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.88\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
+DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.88a\" -DPACKAGE_STRING=\"fenix\ 0.88a\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.88a\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
 DEPDIR = .deps
 DO_FPG = 
 DO_FPG_FALSE = #
@@ -89,9 +89,9 @@ OBJEXT = o
 PACKAGE = fenix
 PACKAGE_BUGREPORT = 
 PACKAGE_NAME = fenix
-PACKAGE_STRING = fenix 0.88
+PACKAGE_STRING = fenix 0.88a
 PACKAGE_TARNAME = fenix
-PACKAGE_VERSION = 0.88
+PACKAGE_VERSION = 0.88a
 PATH_SEPARATOR = :
 SDL_CFLAGS = -I/usr/local/include/SDL -D_GNU_SOURCE=1 -Dmain=SDL_main
 SDL_CONFIG = /usr/local/bin/sdl-config
@@ -99,7 +99,7 @@ SDL_LIBS = -L/usr/local/lib -lmingw32 -lSDLmain -lSDL -mwindows
 SET_MAKE = 
 SHELL = /bin/sh
 STRIP = 
-VERSION = 0.88
+VERSION = 0.88a
 ac_ct_CC = gcc
 ac_ct_STRIP = 
 am__fastdepCC_FALSE = #
@@ -154,7 +154,7 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 		f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
 		../../common/dirs.c ../../common/regex.c \
 		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c \
-		scanline.c scale_normal.c hq2x.c mmx_scale2x.c mmx_main.c mmx_hspan.c
+		scaler_scanline.c scaler_normal.c scaler_hq2x.c scaler_scale2x.c mmx_main.c mmx_hspan.c
 
 
 #hacer un if con mmx para activarlo o no
@@ -180,8 +180,9 @@ am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
 	fbm.$(OBJEXT) fgc.$(OBJEXT) fpl.$(OBJEXT) f_joystick.$(OBJEXT) \
 	i_copy.$(OBJEXT) dirs.$(OBJEXT) regex.$(OBJEXT) files.$(OBJEXT) \
 	xctype.$(OBJEXT) g_profiler.$(OBJEXT) i_saveload.$(OBJEXT) \
-	scanline.$(OBJEXT) scale_normal.$(OBJEXT) hq2x.$(OBJEXT) \
-	mmx_scale2x.$(OBJEXT) mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
+	scaler_scanline.$(OBJEXT) scaler_normal.$(OBJEXT) \
+	scaler_hq2x.$(OBJEXT) scaler_scale2x.$(OBJEXT) \
+	mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
 fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 
@@ -201,17 +202,18 @@ DEP_FILES = ./$(DEPDIR)/dcbr.Po ./$(DEPDIR)/dirs.Po \
 	./$(DEPDIR)/g_maps.Po ./$(DEPDIR)/g_mode7.Po \
 	./$(DEPDIR)/g_pal.Po ./$(DEPDIR)/g_profiler.Po \
 	./$(DEPDIR)/g_scroll.Po ./$(DEPDIR)/g_systexts.Po \
-	./$(DEPDIR)/g_texts.Po ./$(DEPDIR)/hq2x.Po \
-	./$(DEPDIR)/i_copy.Po ./$(DEPDIR)/i_debug.Po \
-	./$(DEPDIR)/i_func.Po ./$(DEPDIR)/i_main.Po \
-	./$(DEPDIR)/i_saveload.Po ./$(DEPDIR)/img_pcx.Po \
-	./$(DEPDIR)/img_png.Po ./$(DEPDIR)/instance.Po \
-	./$(DEPDIR)/main.Po ./$(DEPDIR)/mmx_hspan.Po \
-	./$(DEPDIR)/mmx_main.Po ./$(DEPDIR)/mmx_scale2x.Po \
+	./$(DEPDIR)/g_texts.Po ./$(DEPDIR)/i_copy.Po \
+	./$(DEPDIR)/i_debug.Po ./$(DEPDIR)/i_func.Po \
+	./$(DEPDIR)/i_main.Po ./$(DEPDIR)/i_saveload.Po \
+	./$(DEPDIR)/img_pcx.Po ./$(DEPDIR)/img_png.Po \
+	./$(DEPDIR)/instance.Po ./$(DEPDIR)/main.Po \
+	./$(DEPDIR)/mmx_hspan.Po ./$(DEPDIR)/mmx_main.Po \
 	./$(DEPDIR)/pathfind.Po ./$(DEPDIR)/regex.Po \
-	./$(DEPDIR)/scale_normal.Po ./$(DEPDIR)/scanline.Po \
-	./$(DEPDIR)/sound.Po ./$(DEPDIR)/strings.Po \
-	./$(DEPDIR)/xctype.Po
+	./$(DEPDIR)/scaler_hq2x.Po \
+	./$(DEPDIR)/scaler_normal.Po \
+	./$(DEPDIR)/scaler_scale2x.Po \
+	./$(DEPDIR)/scaler_scanline.Po ./$(DEPDIR)/sound.Po \
+	./$(DEPDIR)/strings.Po ./$(DEPDIR)/xctype.Po
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
@@ -296,7 +298,6 @@ include ./$(DEPDIR)/g_profiler.Po
 include ./$(DEPDIR)/g_scroll.Po
 include ./$(DEPDIR)/g_systexts.Po
 include ./$(DEPDIR)/g_texts.Po
-include ./$(DEPDIR)/hq2x.Po
 include ./$(DEPDIR)/i_copy.Po
 include ./$(DEPDIR)/i_debug.Po
 include ./$(DEPDIR)/i_func.Po
@@ -308,11 +309,12 @@ include ./$(DEPDIR)/instance.Po
 include ./$(DEPDIR)/main.Po
 include ./$(DEPDIR)/mmx_hspan.Po
 include ./$(DEPDIR)/mmx_main.Po
-include ./$(DEPDIR)/mmx_scale2x.Po
 include ./$(DEPDIR)/pathfind.Po
 include ./$(DEPDIR)/regex.Po
-include ./$(DEPDIR)/scale_normal.Po
-include ./$(DEPDIR)/scanline.Po
+include ./$(DEPDIR)/scaler_hq2x.Po
+include ./$(DEPDIR)/scaler_normal.Po
+include ./$(DEPDIR)/scaler_scale2x.Po
+include ./$(DEPDIR)/scaler_scanline.Po
 include ./$(DEPDIR)/sound.Po
 include ./$(DEPDIR)/strings.Po
 include ./$(DEPDIR)/xctype.Po

@@ -279,11 +279,15 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 
 		cx = LOCDWORD(scrolls[n].camera,COORDX) ;
 		cy = LOCDWORD(scrolls[n].camera,COORDY) ;
+
+        RESOLXY(scrolls[n].camera, cx, cy);
+/*
 		if (LOCDWORD(scrolls[n].camera, RESOLUTION))
 		{
 			cx /= LOCDWORD(scrolls[n].camera, RESOLUTION) ;
 			cy /= LOCDWORD(scrolls[n].camera, RESOLUTION) ;
 		}
+*/
 		cx -= w/2 ;
 		cy -= h/2 ;
 
@@ -436,12 +440,14 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 		x = LOCDWORD (proclist[nproc], COORDX) ;
 		y = LOCDWORD (proclist[nproc], COORDY) ;
 
+        RESOLXY(proclist[nproc], x, y);
+/*
 		if (LOCDWORD (proclist[nproc], RESOLUTION))
 		{
 			x /= LOCDWORD (proclist[nproc], RESOLUTION) ;
 			y /= LOCDWORD (proclist[nproc], RESOLUTION) ;
 		}
-
+*/
 		draw_instance_at (proclist[nproc], &r,
 				  x - scrolls[n].posx0 + scrolls[n].region->x,
 				  y - scrolls[n].posy0 + scrolls[n].region->y) ;
