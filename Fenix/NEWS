@@ -1,5 +1,5 @@
 0.88a
-- Se corrige problema de rotado y resizen con ciertos valores que hacia que en ciertos casos el grafico dibujado sea un triangulo
+- Se corrige problema de rotado y resize con ciertos valores que hacia que en ciertos casos el grafico dibujado sea un triangulo
 - Se agrega RESOLUTION con valores negativos, que hace que en vez de dividir las coordenadas, las multiplica por el valor indicado
 - Se agrega a la consola de debug el soporte de asignacion de variables a los tipos de datos faltantes.
 Ahora el soporte de cambiar valores de variables desde la consola de debug es mas completo.
