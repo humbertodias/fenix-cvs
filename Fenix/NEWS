@@ -1,3 +1,10 @@
+0.88b
+- Fix en mnemonicos tipo strings, al acceder a datos de variables de procesos
+- Fix en informacion de trace de debug
+- Cambio de logica de apertura de joysticks
+- Inclusion de tipos de datos incorporados en la version 0.84b que no estaban soportados en algunas funciones
+- Fix varios en funcion glob()
+
 0.88a
 - Se corrige problema de rotado y resize con ciertos valores que hacia que en ciertos casos el grafico dibujado sea un triangulo
 - Se agrega RESOLUTION con valores negativos, que hace que en vez de dividir las coordenadas, las multiplica por el valor indicado

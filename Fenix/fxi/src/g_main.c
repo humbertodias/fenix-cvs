@@ -1318,8 +1318,8 @@ void gr_destroy_object (int id)
         if (object->x.bbox.x == -2)
             (*object->x.info)(object->x.what, &object->x.bbox);
         gr_mark_rect (object->x.bbox.x, object->x.bbox.y,
-            object->x.bbox.x2 - object->x.bbox.x + 1,
-            object->x.bbox.y2 - object->x.bbox.y + 1);
+                      object->x.bbox.x2 - object->x.bbox.x + 1,
+                      object->x.bbox.y2 - object->x.bbox.y + 1);
         free (object);
         dll_object_count--;
     }
@@ -1332,8 +1332,8 @@ void gr_destroy_object (int id)
             if (next->x.bbox.x == -2)
                 (*next->x.info)(next->x.what, &next->x.bbox);
             gr_mark_rect (next->x.bbox.x, next->x.bbox.y,
-                next->x.bbox.x2 - next->x.bbox.x + 1,
-                next->x.bbox.y2 - next->x.bbox.y + 1);
+                          next->x.bbox.x2 - next->x.bbox.x + 1,
+                          next->x.bbox.y2 - next->x.bbox.y + 1);
             free (next);
             dll_object_count--;
             break;
@@ -1389,8 +1389,8 @@ void draw_fli (void * ptr, REGION * clip)
 {
     if ( (current_fli = flic_do_frame (current_fli)) )
     gr_blit (0, clip, current_fli_x + current_fli->bitmap->width/2,
-               current_fli_y + current_fli->bitmap->height/2,
-               0, current_fli->bitmap) ;
+             current_fli_y + current_fli->bitmap->height/2,
+             0, current_fli->bitmap) ;
 }
 
 /*
@@ -2330,12 +2330,12 @@ void gr_init(int width, int height)
         for (m = screen->format->Bmask; m; m >>= 1) Bbits += (m&1) ;
 
         if (report_graphics)
-            gr_con_printf ("[GRAPH] RGB %d%d%d: "
-            "Masks R=0x%04X G=0x%04X B=0x%04X\n",
-            Rbits, Gbits, Bbits,
-            screen->format->Rmask,
-            screen->format->Gmask,
-            screen->format->Bmask) ;
+            gr_con_printf ( "[GRAPH] RGB %d%d%d: "
+                            "Masks R=0x%04X G=0x%04X B=0x%04X\n",
+                            Rbits, Gbits, Bbits,
+                            screen->format->Rmask,
+                            screen->format->Gmask,
+                            screen->format->Bmask) ;
     }
     if (report_graphics && (screen->flags & SDL_DOUBLEBUF))
         gr_con_printf ("[GRAPH] Doble buffer activo\n") ;
@@ -2382,8 +2382,7 @@ void gr_init(int width, int height)
     if (!palette_loaded)
     {
         for (n = 0 ; n < 256 ; n++)
-            gr_set_rgb (n, default_palette[n*3]/4, default_palette[n*3+1]/4,
-                    default_palette[n*3+2]/4) ;
+            gr_set_rgb (n, default_palette[n*3]/4, default_palette[n*3+1]/4, default_palette[n*3+2]/4) ;
     }
 
     gr_refresh_palette() ;

@@ -141,6 +141,7 @@ static int fxi_say (INSTANCE * my, int * params)
 {
     /* Show debugging info also in stdout */
     printf ("%s\n", string_get(params[0]));
+    fflush(stdout);
 
     gr_con_printf("%s\n", string_get(params[0])) ;
     string_discard(params[0]) ;
@@ -308,7 +309,6 @@ static int fxi_exit (INSTANCE * my, int * params)
         i = i->next ;
     }
     must_exit = 1 ;
-    exit(0);
     return must_exit ;
 }
 
@@ -4622,19 +4622,32 @@ static int fxi_glob (INSTANCE * my, int * params)
     char buffer[128];
     char * ptr;
 
-    if (last_call == params[0])
+    if (!path) {
+        if (handle)
+            FindClose(handle);
+        string_discard (params[0]);
+        last_call = 0;
+        handle = NULL;
+        return 0;
+    }
+
+    if ( handle && last_call == params[0])
     {
         /* Continue last search */
         if (!FindNextFile (handle, &data))
         {
+            FindClose(handle);
             /* No more matches found */
             string_discard (params[0]);
             last_call = 0;
+            handle = NULL;
             return 0;
         }
     }
     else
     {
+        if (handle)
+            FindClose(handle);
         /* New search */
         handle = FindFirstFile (path, &data);
         if (handle == INVALID_HANDLE_VALUE)
@@ -4659,9 +4672,9 @@ static int fxi_glob (INSTANCE * my, int * params)
         }
         ptr--;
     }
+
     strcat (filename, data.cFileName);
-    GetFullPathName (filename, MAX_PATH, fullname, &ptr);
-    if (ptr) *ptr = 0;
+    GetFullPathName (filename, MAX_PATH, fullname, NULL/*&ptr*/);
 
     /* Store the file path */
     if (GLODWORD(FILE_PATH))
@@ -4674,8 +4687,8 @@ static int fxi_glob (INSTANCE * my, int * params)
         string_discard (GLODWORD(FILE_NAME));
     GLODWORD(FILE_NAME) = string_new (data.cFileName);
     result = GLODWORD(FILE_NAME);
-    string_use (result);
-    string_use (result);
+    string_use (result); // 1 Por la variable de la estructura global
+    string_use (result); // 1 Por el return
 
     /* Store integer and boolean variables */
     GLODWORD(FILE_DIRECTORY) = ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1:0);
@@ -4700,6 +4713,7 @@ static int fxi_glob (INSTANCE * my, int * params)
     string_use (GLODWORD(FILE_MODIFIED));
 
     string_discard (params[0]);
+
     return result;
 
 #else
@@ -4778,10 +4792,7 @@ static int fxi_glob (INSTANCE * my, int * params)
     }
 
     stat (globd.gl_pathv[currentFile], &s);
-    gr_con_printf ("%s (size %d) es un %s",
-        globd.gl_pathv[currentFile],
-        s.st_size,
-        S_ISDIR(s.st_mode) ? "directorio":"fichero");
+    gr_con_printf ("%s (size %d) es un %s", globd.gl_pathv[currentFile], s.st_size, S_ISDIR(s.st_mode) ? "directorio":"fichero");
 
     /* Store the file name and path */
     if (GLODWORD(FILE_NAME))

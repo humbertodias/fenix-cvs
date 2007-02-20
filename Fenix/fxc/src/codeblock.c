@@ -352,22 +352,22 @@ void codeblock_add (CODEBLOCK * c, int code, int param)
 			switch (c->data[c->previous] & MN_MASK)
 			{
 				case MN_PRIVATE:
-					c->data[c->previous] = MN_GET_PRIV   | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_PRIV   | (code & ~MN_MASK) ;
 					return ;
 				case MN_LOCAL:
-					c->data[c->previous] = MN_GET_LOCAL  | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_LOCAL  | (code & ~MN_MASK) ;
 					return ;
 				case MN_PUBLIC:
-					c->data[c->previous] = MN_GET_PUBLIC | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_PUBLIC | (code & ~MN_MASK) ;
 					return ;
 				case MN_REMOTE_PUBLIC:
-					c->data[c->previous] = MN_GET_REMOTE_PUBLIC | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_REMOTE_PUBLIC | (code & ~MN_MASK) ;
 					return ;
 				case MN_GLOBAL:
-					c->data[c->previous] = MN_GET_GLOBAL | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_GLOBAL | (code & ~MN_MASK) ;
 					return ;
 				case MN_REMOTE:
-					c->data[c->previous] = MN_GET_REMOTE | (c->data[c->previous] & ~MN_MASK) ;
+					c->data[c->previous] = MN_GET_REMOTE | (code & ~MN_MASK) ;
 					return ;
 			}
 		}

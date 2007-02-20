@@ -107,6 +107,7 @@ void preprocessor_jumpto(int id, int id2)
 	{
 		if (*source_ptr == '\n')
 		{
+			line_count++ ;
 			source_ptr++;
 			while (ISSPACE(*source_ptr)) {
 			    if (*source_ptr == '\n') line_count++ ;
@@ -116,6 +117,8 @@ void preprocessor_jumpto(int id, int id2)
 			if (*source_ptr == '#')
 			{
 				source_ptr++;
+			    if (*source_ptr == '\n') line_count++ ;
+
 				token_next();
 				if (token.type == IDENTIFIER)
 				{
@@ -153,7 +156,7 @@ void preprocessor_expand (DEFINE * def)
 	const char * begin;
 	const char * old_source;
 	char * text;
-	int i, count, depth, allocated, size, part;
+	int i, count, depth, allocated, size, part, actual_line_count;
 
 	/* No params - easy case */
 
@@ -209,6 +212,7 @@ void preprocessor_expand (DEFINE * def)
 	text = (char *)malloc(allocated);
 	old_source = source_ptr;
 	source_ptr = def->text;
+	actual_line_count = line_count;
 
 	while (*source_ptr && *source_ptr != '\n')
 	{
@@ -221,7 +225,7 @@ void preprocessor_expand (DEFINE * def)
     			if (token.type == IDENTIFIER)
     			{
     				/* Next token is an identifier. Search for parameter */
-    
+
     				for (i = 0 ; i < def->param_count ; i++)
     				{
     					if (def->param_id[i] == token.code)
@@ -230,7 +234,7 @@ void preprocessor_expand (DEFINE * def)
     				if (i != def->param_count)
     				{
     					/* Parameter found - expand it */
-    
+
     					part = param_right[i] - param_left[i];
     					if (size + part + 1 >= allocated)
     					{
@@ -243,9 +247,9 @@ void preprocessor_expand (DEFINE * def)
     					continue;
     				}
     			}
-    
+
     			/* No parameter found - copy the token */
-    
+
     			part = source_ptr - begin;
     			if (size + part + 1 >= allocated)
     			{
@@ -255,12 +259,14 @@ void preprocessor_expand (DEFINE * def)
     			memcpy (text + size, begin, part);
     			size += part;
     		} else {
-                if (*source_ptr == '\n') line_count++ ;
+                line_count++;
+                source_ptr++;
             }
         }
 	}
 	text[size] = 0;
 	source_ptr = old_source;
+	line_count = actual_line_count;
 
 	/* Now "include" the expanded text "file" */
 
@@ -287,6 +293,7 @@ void preprocessor ()
 {
 	int i, ifdef;
 	const char * ptr;
+	int actual_line_count;
 
 	static int initialized = 0;
 
@@ -334,13 +341,18 @@ void preprocessor ()
 			{
 				if (!*source_ptr)
 					compile_error (MSG_EXPECTED, ")");
+
 				if (i == MAX_MACRO_PARAMS)
 					compile_error (MSG_TOO_MANY_PARAMS);
+
 				token_next();
+
 				if (token.type != IDENTIFIER || token.code < reserved_words)
 					compile_error (MSG_INVALID_IDENTIFIER);
+
 				defines[defines_count].param_id[i++] = token.code;
 				defines[defines_count].param_count++;
+
 				while (ISSPACE(*source_ptr)) source_ptr++;
 				if (*source_ptr == ',') source_ptr++;
 			}
@@ -354,17 +366,25 @@ void preprocessor ()
 
 		while (ISSPACE(*source_ptr) && *source_ptr != '\n')
 			source_ptr++;
+
 		ptr = source_ptr;
+
 		while (*ptr && *ptr != '\n')
 			ptr++;
+
 		while (ptr > source_ptr && (!*ptr || ISSPACE(*ptr)))
 			ptr--;
+
 		defines[defines_count].text = (char *)malloc(ptr-source_ptr+2);
 		strncpy (defines[defines_count].text, source_ptr, ptr-source_ptr+1);
 		defines[defines_count].text[ptr-source_ptr+1] = 0;
+
 		defines_count++;
+
 		source_ptr = ptr+1;
+
 		disable_defines = 0;
+
 		return;
 	}
 
@@ -405,14 +425,23 @@ void preprocessor ()
 	{
 		expresion_result res;
 		ptr = source_ptr;
+
 		while (*ptr && *ptr != '\n') ptr++;
-		if (*ptr) ptr++;
+		if (*ptr) {
+		    ptr++;
+		    line_count++;
+		}
+
+        actual_line_count=line_count;
 
 		disable_defines = 0;
 		identifiers_as_strings = 1;
 	    res = compile_expresion(0,0,TYPE_DWORD);
 		identifiers_as_strings = 0;
 		source_ptr = ptr;
+
+		line_count=actual_line_count;
+
 		use_saved = 0;
 		if (!res.constant)
 			compile_error (MSG_CONSTANT_EXP);

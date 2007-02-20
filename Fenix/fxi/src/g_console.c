@@ -917,10 +917,14 @@ static int type_size (DCB_TYPEDEF orig)
         case TYPE_STRING:
         case TYPE_DWORD:
         case TYPE_FLOAT:
+        case TYPE_INT:
             return 4 ;
         case TYPE_WORD:
+        case TYPE_SHORT:
             return 2 ;
         case TYPE_BYTE:
+        case TYPE_SBYTE:
+        case TYPE_CHAR:
             return 1 ;
         case TYPE_STRUCT:
             total = 0 ;

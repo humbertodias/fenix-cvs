@@ -39,16 +39,18 @@ SDL_Joystick * selected_joystick=NULL;
 /* Internals by Splinter 2007 */
 
 static int _open_joy(int njoy) {
-	if (njoy >= 0 && njoy<SDL_NumJoysticks()) {
-		if (_joysticks[njoy]==NULL) {
-		    // Open new
-		    _joysticks[njoy] = SDL_JoystickOpen(njoy) ;
-		}
-		if (_joysticks[njoy]) {
-		    selected_joystick = _joysticks[njoy];
-			SDL_JoystickUpdate() ;
-			return njoy ;
-		}
+    if (njoy >= 0 && njoy < MAX_JOYS) {
+        if (!_joysticks[njoy]) {
+            // Open new
+    		_joysticks[njoy] = SDL_JoystickOpen(njoy) ;
+    		if (_joysticks[njoy]) {
+    		    selected_joystick = _joysticks[njoy];
+    			SDL_JoystickUpdate() ;
+    			return njoy ;
+    		}
+        } else {
+            return njoy;
+        }
     }
     return -1;
 }
@@ -71,10 +73,6 @@ int fxi_joy_num (INSTANCE * my, int * params)
 int fxi_joy_name (INSTANCE * my, int * params)
 {
 	int result;
-
-	if (params[0] < 0 || params[0] >= SDL_NumJoysticks())
-		return 0;
-
 	result = string_new(SDL_JoystickName(params[0]));
 	string_use(result);
 	return result;

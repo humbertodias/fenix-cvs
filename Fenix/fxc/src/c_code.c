@@ -379,7 +379,7 @@ int compile_sizeof (VARSPACE * here)
 
 expresion_result compile_sublvalue (VARSPACE * from, int base_offset, VARSPACE * remote)
 {
-    VARIABLE            * var = NULL ;
+    VARIABLE           * var = NULL ;
     VARSPACE           * here = from ;
     VARSPACE           * privars = proc ? proc->privars : 0 ;
     VARSPACE           * pubvars = proc ? proc->pubvars : 0 ;
