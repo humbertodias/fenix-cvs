@@ -1627,18 +1627,21 @@ int gr_mark_rects (REGION * rects)
                 }
                 for (ch = 1 ; y+ch < 8 ; ch++)
                 {
+                    /* Si hay algun hueco, entonces corto aca, ahora vuelve a entrar y esto entra en otra recta */
                     for (x2 = x ; x2 < x+cw ; x2++)
                         if (!(zonearray[x2] & (1 << (y+ch))))
                             break;
+
                     if (x2 < x+cw)
                         break;
+
                     for (x2 = x ; x2 < x+cw ; x2++)
                         zonearray[x2] &= ~(1 << (y+ch));
                 }
                 rects[count].x  = w*x;
                 rects[count].y  = h*y;
-                rects[count].x2 = w*cw + rects[count].x - 1;
-                rects[count].y2 = h*ch + rects[count].y - 1;
+                rects[count].x2 = w*cw + rects[count].x - 1 ;
+                rects[count].y2 = h*ch + rects[count].y - 1 ;
                 count++;
             }
         }

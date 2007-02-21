@@ -1,3 +1,6 @@
+0.88c
+- Fix en funcion gr_calculate_corners, que hacia que no se actualicen los rects cuando la coordenada dentro del area de dibujo correspondia a 0 para alguno de los ejes x o y.
+
 0.88b
 - Fix en mnemonicos tipo strings, al acceder a datos de variables de procesos
 - Fix en informacion de trace de debug

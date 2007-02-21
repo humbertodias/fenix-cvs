@@ -800,15 +800,15 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
 	/* Rotate and scale the coordinates */
 
 	/* Top-left, top-right, bottom-left, bottom-right */
-	corners[0].x = screen_x  + (cos_angle * lef_x - sin_angle * top_y);
-	corners[0].y = screen_y  + (sin_angle * lef_x + cos_angle * top_y);
-	corners[1].x = screen_x  + (cos_angle * rig_x - sin_angle * top_y);
-	corners[1].y = screen_y  + (sin_angle * rig_x + cos_angle * top_y);
+	corners[0].x = screen_x  + (cos_angle * lef_x - sin_angle * top_y) + 0.5;
+	corners[0].y = screen_y  + (sin_angle * lef_x + cos_angle * top_y) + 0.5;
+	corners[1].x = screen_x  + (cos_angle * rig_x - sin_angle * top_y) + 0.5;
+	corners[1].y = screen_y  + (sin_angle * rig_x + cos_angle * top_y) + 0.5;
 
-	corners[2].x = screen_x  + (cos_angle * lef_x - sin_angle * bot_y);
-	corners[2].y = screen_y  + (sin_angle * lef_x + cos_angle * bot_y);
-	corners[3].x = screen_x  + (cos_angle * rig_x - sin_angle * bot_y);
-	corners[3].y = screen_y  + (sin_angle * rig_x + cos_angle * bot_y);
+	corners[2].x = screen_x  + (cos_angle * lef_x - sin_angle * bot_y) + 0.5;
+	corners[2].y = screen_y  + (sin_angle * lef_x + cos_angle * bot_y) + 0.5;
+	corners[3].x = screen_x  + (cos_angle * rig_x - sin_angle * bot_y) + 0.5;
+	corners[3].y = screen_y  + (sin_angle * rig_x + cos_angle * bot_y) + 0.5;
 }
 
 /*
@@ -858,6 +858,7 @@ void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
 	dest->y  = min.y;
 	dest->x2 = max.x;
 	dest->y2 = max.y;
+
 }
 
 /*
