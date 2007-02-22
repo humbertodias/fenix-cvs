@@ -201,8 +201,9 @@ void preprocessor_expand (DEFINE * def)
 		source_ptr++;
 	}
 
-	if (count != def->param_count-1 || *source_ptr != ')')
+	if (count != def->param_count-1 || *source_ptr != ')') {
 		compile_error(MSG_INCORRECT_PARAMC, string_get(def->code), def->param_count-1 );
+	}
 	source_ptr++;
 
 	/* Expand the macro */

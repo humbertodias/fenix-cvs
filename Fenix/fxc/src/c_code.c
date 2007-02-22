@@ -578,8 +578,9 @@ SYSPROC * compile_bestproc (SYSPROC ** procs)
             }
         }
 
-        if (proc_count == 0)
+        if (proc_count == 0) {
             compile_error (MSG_INCORRECT_PARAMC, proc_name, min_params) ;
+        }
 
         /* Find all the available types */
 
@@ -1366,7 +1367,7 @@ expresion_result compile_value ()
             if (cproc->params == -1) {
                 cproc->params = param_count ;
             } else if (cproc->params != param_count) {
-                compile_error (MSG_INCORRECT_PARAMC, "N/A", cproc->params ) ;
+                compile_error (MSG_INCORRECT_PARAMC, identifier_name(cproc->identifier), cproc->params ) ;
             }
 
             codeblock_add (code, MN_CALL, id) ;

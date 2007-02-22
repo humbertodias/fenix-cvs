@@ -789,7 +789,7 @@ void compile_process ()
     if (proc->params == -1) {
         proc->params = params ;
     } else if (proc->params != params) {
-        compile_error (MSG_INCORRECT_PARAMC, string_get(code), proc->params) ;
+        compile_error (MSG_INCORRECT_PARAMC, identifier_name(code), proc->params) ;
     }
     token_next () ;
 
