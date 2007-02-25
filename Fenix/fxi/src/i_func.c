@@ -1183,17 +1183,21 @@ static int fxi_out_region (INSTANCE * my, int * params)
 
 /* Paleta de colores */
 
+static int fxi_load_fpl (INSTANCE * my, int * params)
+{
+    const char * palname = string_get (params[0]) ;
+    int r = palname ? fpl_load(palname) : 0 ;
+    string_discard (params[0]) ;
+    return r ;
+}
+
 static int fxi_save_fpl (INSTANCE * my, int * params)
 {
     const char * palname = string_get(params[0]);
     int r = palname ? fpl_save(palname) : 0;
-    if (!r) {
-        gr_error("Error al grabar \"%s\":\n%s", palname, fpl_error);
-        }
     string_discard(params[0]);
     return r;
 }
-
 
 static int fxi_load_pal (INSTANCE * my, int * params)
 {

@@ -42,6 +42,7 @@
 /* ---------------------------------------------------------------------- */
 
 #define CHARWIDTH 6
+#define CHARHEIGHT 8
 
 #define CONSOLE_HISTORY 512
 #define CONSOLE_LINES   16
@@ -49,6 +50,9 @@
 #define COMMAND_HISTORY 64
 
 /* Console contents */
+static int console_lines = CONSOLE_LINES ;
+static int console_columns = CONSOLE_COLUMNS ;
+
 static char * console[CONSOLE_HISTORY] ;
 static int console_initialized = 0 ;
 static int console_head = 0 ;
@@ -242,19 +246,19 @@ void gr_con_draw()
 {
     int x, y, line, count ;
     static int con_y = 0 ;
-    static int vy = 8 ;
+    static int vy = CHARHEIGHT ;
 
     if (!console_initialized)
         return ;
 
     if (console_showing)
     {
-        if (con_y < CONSOLE_LINES*8)
+        if (con_y < console_lines*CHARHEIGHT)
         {
             con_y += vy ;
             if (vy > 4) vy-- ;
         }
-        if (con_y > CONSOLE_LINES*8) con_y = CONSOLE_LINES*8, vy = 8 ;
+        if (con_y > console_lines*CHARHEIGHT) con_y = console_lines*CHARHEIGHT, vy = CHARHEIGHT ;
     }
     else
     {
@@ -263,11 +267,19 @@ void gr_con_draw()
             con_y -= vy, vy++ ;
             background_dirty = 1;
         }
-        if (con_y < 0) { con_y = 0 ; vy = 8 ; return ; }
+        if (con_y < 0) { con_y = 0 ; vy = CHARHEIGHT ; return ; }
     }
 
-    x = (scrbitmap->width - CONSOLE_COLUMNS*CHARWIDTH)/2 ;
-    y = -CONSOLE_LINES*8 + con_y ;
+    if ( scrbitmap->width < console_columns * CHARWIDTH ) {
+        console_columns = scrbitmap->width / CHARWIDTH ;
+    }
+
+    if ( scrbitmap->height < console_lines * CHARHEIGHT ) {
+        console_lines = ( scrbitmap->height - CHARHEIGHT * 2 ) / CHARHEIGHT ;
+    }
+
+    x = (scrbitmap->width - console_columns*CHARWIDTH)/2 ;
+    y = -console_lines*CHARHEIGHT + con_y ;
 
     if (show_expression != 0)
     {
@@ -283,8 +295,8 @@ void gr_con_draw()
             gr_sys_color (0xFFFFFF, 0) ;
             gr_sys_puts (scrbitmap,
                 (scrbitmap->width - strlen(result)*CHARWIDTH)/2,
-                con_y <= 0 ? 2:con_y+8, result, strlen(result));
-            gr_mark_rect (0, con_y <= 0 ? 2:con_y+8, scr_width, 8);
+                con_y <= 0 ? 2:con_y+CHARHEIGHT, result, strlen(result));
+            gr_mark_rect (0, con_y <= 0 ? 2:con_y+CHARHEIGHT, scr_width, CHARHEIGHT);
         }
     }
 
@@ -292,26 +304,26 @@ void gr_con_draw()
 
     line = console_tail ;
 
-    for (count = 0 ; count < CONSOLE_LINES+console_scroll_pos ; count++)
+    for (count = 0 ; count < console_lines+console_scroll_pos ; count++)
     {
         if (line == console_head)
             break ;
         line-- ;
         if (line < 0) line = CONSOLE_HISTORY-1 ;
     }
-    console_scroll_pos = count-CONSOLE_LINES ;
+    console_scroll_pos = count-console_lines ;
     if (console_scroll_pos < 0) console_scroll_pos = 0 ;
 
-    gr_mark_rect (x, y, CONSOLE_COLUMNS * 6, CONSOLE_LINES * 8 + 16);
-    for (count = 0 ; count < CONSOLE_LINES ; count++)
+    gr_mark_rect (x, y, console_columns * CHARWIDTH, console_lines * CHARHEIGHT + CHARHEIGHT*2);
+    for (count = 0 ; count < console_lines ; count++)
     {
         gr_sys_color (0xC0C0C0, 0x402040) ;
         if (!console[line])
-            gr_sys_puts (scrbitmap, x, y, "", CONSOLE_COLUMNS) ;
+            gr_sys_puts (scrbitmap, x, y, "", console_columns) ;
         else
-            gr_sys_puts (scrbitmap, x, y, console[line], CONSOLE_COLUMNS) ;
+            gr_sys_puts (scrbitmap, x, y, console[line], console_columns) ;
 
-        y += 8 ;
+        y += CHARHEIGHT ;
         line++ ;
         if (line == CONSOLE_HISTORY) line = 0 ;
     }
@@ -319,8 +331,7 @@ void gr_con_draw()
     gr_sys_color (0xFFFFFF, 0x404040) ;
     gr_sys_puts (scrbitmap, x, y, ">", 2) ;
     strcat(console_input, "_") ;
-    gr_sys_puts (scrbitmap, x+CHARWIDTH*2, y,
-        console_input, CONSOLE_COLUMNS-2) ;
+    gr_sys_puts (scrbitmap, x+CHARWIDTH*2, y, console_input, console_columns-2) ;
     console_input[strlen(console_input)-1] = 0 ;
 }
 
@@ -328,13 +339,13 @@ void gr_con_scroll (int direction)
 {
     if (direction > 0)
     {
-        console_scroll_pos -= CONSOLE_LINES ;
+        console_scroll_pos -= console_lines ;
         if (console_scroll_pos < 0)
             console_scroll_pos = 0 ;
     }
     else
     {
-        console_scroll_pos += CONSOLE_LINES ;
+        console_scroll_pos += console_lines ;
         if (console_scroll_pos > CONSOLE_HISTORY)
             console_scroll_pos = CONSOLE_HISTORY ;
     }
@@ -362,6 +373,10 @@ console_vars[] =
         { "REPORT_STRING",      &report_string,         CON_DWORD },
 
         { "DEBUG",              &debug,                 CON_DWORD },
+
+        { "CONSOLE_LINES",      &console_lines,         CON_DWORD },
+        { "CONSOLE_COLUMNS",    &console_columns,       CON_DWORD },
+
 } ;
 
 static char * describe_type (DCB_TYPEDEF type, int from) ;

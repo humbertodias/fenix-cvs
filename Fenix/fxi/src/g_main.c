@@ -763,8 +763,7 @@ static void do_events ()
                     }
                     if (!(m & KMOD_LALT))
                     {
-                        gr_con_getkey (e.key.keysym.unicode,
-                            e.key.keysym.sym) ;
+                        gr_con_getkey (e.key.keysym.unicode,e.key.keysym.sym) ;
                         break ;
                     }
                 }
@@ -774,8 +773,7 @@ static void do_events ()
                 k = sdl_equiv[e.key.keysym.sym];
                 if (k == 0)
                 {
-                    gr_con_printf ("Warning: symbol %d not defined",
-                        e.key.keysym.sym);
+                    gr_con_printf ("Warning: symbol %d not defined", e.key.keysym.sym);
                 }
                 m = e.key.keysym.mod ;
 
@@ -852,15 +850,15 @@ static void do_events ()
     {
         GLODWORD(ASCII)    = keyring[keyring_start].ascii ;
         GLODWORD(SCANCODE) = keyring[keyring_start].scancode ;
-        if (++keyring_start == 64) keyring_start = 0 ;
+        if (++keyring_start == 64)
+            keyring_start = 0 ;
     }
 
     /* Now actualized every frame... */
-    GLODWORD(SHIFTSTATUS) =
-        ((m & KMOD_LSHIFT)                    ? 1 : 0) +
-        ((m & KMOD_RSHIFT)                    ? 2 : 0) +
-        ((m & KMOD_RCTRL) || (m & KMOD_LCTRL) ? 4 : 0) +
-        ((m & KMOD_LALT)  || (m & KMOD_RALT)  ? 8 : 0)  ;
+    GLODWORD(SHIFTSTATUS) = ((m & KMOD_LSHIFT)                    ? 1 : 0) +
+                            ((m & KMOD_RSHIFT)                    ? 2 : 0) +
+                            ((m & KMOD_RCTRL) || (m & KMOD_LCTRL) ? 4 : 0) +
+                            ((m & KMOD_LALT)  || (m & KMOD_RALT)  ? 8 : 0)  ;
 
     last_mouse_x = GLODWORD(MOUSEX) ;
     last_mouse_y = GLODWORD(MOUSEY) ;
@@ -1949,16 +1947,17 @@ void gr_draw_frame ()
 
     if (gr_lock_screen() < 0) return ;
 
-    /* Dibuja la pantalla */
+    if ( !show_console ) {
+        /* Dibuja la pantalla */
+        gr_draw_screen (scrbitmap, GLODWORD(RESTORETYPE), GLODWORD(DUMPTYPE));
 
-    gr_draw_screen (scrbitmap, GLODWORD(RESTORETYPE), GLODWORD(DUMPTYPE));
+        /* Fading */
 
-    /* Fading */
-
-    if (fade_on != 0)
-    {
-        gr_fade_step() ;
-        background_dirty = 1;
+        if (fade_on != 0)
+        {
+            gr_fade_step() ;
+            background_dirty = 1;
+        }
     }
 
     /* Visualiza la consola */
@@ -2136,6 +2135,8 @@ void gr_unlock_screen()
                 }
                 SDL_UpdateRects (screen, updaterects_count, rects) ;
             }
+            SDL_UnlockSurface (screen) ;
+            SDL_UpdateRect (screen, 0, 0, 0, 0) ;
         }
     }
     else

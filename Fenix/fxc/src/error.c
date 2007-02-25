@@ -41,7 +41,7 @@ struct _errindex errtable[10] ;
 
 
 /*
- *  Generate & populate the error table 	
+ *  Generate & populate the error table
  */
 
 void err_buildErrorTable() {
@@ -59,17 +59,16 @@ void err_buildErrorTable() {
 	strcpy(fname,"msg/") ;
 	strcat(fname,langinfo) ;
 	strcat(fname,".msg") ;
-		
+
 	if (!file_exists(fname))
 		strcpy(fname,"msg/en.msg") ;
 	fp = file_open(fname,"r") ;
 
-	
 	if (fp) {
 		while (file_gets (fp,line,1024)) {
 			// Check for multiline...
 			if (line[0]=='_') {
-				// must resize the string and concatenate	
+				// must resize the string and concatenate
 				if (err) {
 					size = strlen(err->msg) + strlen(line) ;
 					msg = (char *)malloc(size) ;
@@ -78,7 +77,7 @@ void err_buildErrorTable() {
 					strcat(msg,line) ;
 					free (err->msg) ;
 					err->msg = strdup(msg) ;
-					}
+				}
 			} else {
 				// Check for comment
 				token = strtok(line,"#") ;
@@ -94,9 +93,7 @@ void err_buildErrorTable() {
 				}
 			}
 		file_close(fp) ;
-	} else {
-		printf ("Failed to open message file: %s\n",fname) ;
-		}
+	}
 }
 
 struct _errmsg * err_addError(int code, const char * msg) {
@@ -112,14 +109,14 @@ struct _errmsg * err_addError(int code, const char * msg) {
 		err->msg  = strdup(msg) ;
 		err->prev = NULL ;
 		err->next = NULL ;
-	
+
 		/* determine index to use... */
 		idx = code/100 ;
 
 		/* find insertion point */
 
 		cerr = errtable[idx].errlist ;
-	
+
 		if (cerr) {
 			while (cerr->next) cerr = cerr->next ;
 			cerr->next = err ;
@@ -131,7 +128,7 @@ struct _errmsg * err_addError(int code, const char * msg) {
 		errtable[idx].count++ ;
 		}
 	return err ;
-	
+
 }
 
 void err_delError(struct _errmsg * err) {
@@ -141,7 +138,7 @@ void err_delError(struct _errmsg * err) {
 	if (!err) return ;
 
 	idx = err->code/100 ;
-	
+
 	if (err->next) {
 		err->next->prev = err->prev ;
 		}
@@ -153,7 +150,7 @@ void err_delError(struct _errmsg * err) {
 
 	free(err->msg) ;
 	free(err) ;
-	
+
 	errtable[idx].count-- ;
 
 
@@ -165,13 +162,13 @@ void err_destroyErrorTable(void) {
 
 	for (i=0;i<10;i++) {
 		while (errtable[i].count>0)  {
-			err_delError(errtable[i].errlist) ;			
+			err_delError(errtable[i].errlist) ;
 		}
 	}
 }
 
 const char * err_getErrorByCode(int code) {
-		
+
 	int idx ;
 	struct _errmsg * err ;
 
@@ -186,5 +183,5 @@ const char * err_getErrorByCode(int code) {
 	else return err->msg ;
 
 	}
-	
-	
+
+

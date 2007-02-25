@@ -44,13 +44,13 @@ const char * fpl_error = "";
  *
  *  Load a FPL file from an already opened file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		fgc_depth		Color depth if the graphic is part of a FGC file or 0 if it isn't
  *						Part of the header are supposed to not be there if this
  *						parameter is greater than 0 (see fbm.h for details)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		0 if error (fpl_error will have a description in this case)
  *		1 on SUCCESS
  *
@@ -69,6 +69,14 @@ int fpl_load_from (file * fp)
 		return 0 ;
 	}
 
+    if (strncmp(header.magic, FPL_MAGIC, strlen(FPL_MAGIC)) == 0) {
+		fpl_error = "Fichero FPL inválido" ;
+		return 0 ;
+    }
+
+	ARRANGE_DWORD(&file_header.depth);
+	ARRANGE_DWORD(&file_header.version);
+
 	if (!FPL_VALID_DEPTH(header.depth)) {
 		fpl_error = "Profundidad de color no válida en el fichero FPL" ;
 		return 0 ;
@@ -83,7 +91,7 @@ int fpl_load_from (file * fp)
 		fpl_error = "Fichero FPL truncado";
 		return 0;
 	}
-	
+
 	for (n = 0 ; n < 256 ; n++) {
 		palette[n].r = color_palette[3*n + 0];
 		palette[n].g = color_palette[3*n + 1];
@@ -92,7 +100,7 @@ int fpl_load_from (file * fp)
 
 	palette_loaded = 1 ;
 	palette_changed = 1 ;
-	
+
 	return 1 ;
 
 }
@@ -103,10 +111,10 @@ int fpl_load_from (file * fp)
  *
  *  Save palette data
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if no error, 0 otherwise (fpl_error will have a description in this case)
  *
  */
@@ -137,12 +145,12 @@ int fpl_save_to (file * fp)
 /*
  *  FUNCTION : fpl_save
  *
- *  Save a graphic to a new FPL file
+ *  Save a palette to a new FPL file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the file to be created
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if no error, 0 otherwise (fpl_error will have a description in this case)
  *
  */
@@ -181,6 +189,41 @@ int fpl_save (const char * filename)
 	// Use fbm_save_to to save the rest of the data
 
 	return_value = fpl_save_to(fp);
+	file_close(fp);
+	return return_value;
+}
+
+/*
+ *  FUNCTION : fpl_load
+ *
+ *  Load a palette from a FPL file
+ *
+ *  PARAMS :
+ *		filename		Name of the file to read
+ *
+ *  RETURN VALUE :
+ *      1 if no error, 0 otherwise (fpl_error will have a description in this case)
+ *
+ */
+
+int fpl_load (const char * filename)
+{
+	FPL_HEADER	file_header;
+	file *		fp;
+	int			return_value;
+
+	// Open the file
+
+	fp = file_open (filename, "rb9");
+	if (fp == NULL)
+	{
+		fpl_error = "Error al abrir fichero FPL";
+		return 0;
+	}
+
+	// Use fbm_load_from to load the rest of the data
+
+	return_value = fpl_load_from(fp);
 	file_close(fp);
 	return return_value;
 }

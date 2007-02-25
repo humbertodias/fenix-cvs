@@ -1,73 +1,115 @@
+0.88d
+- Fix assert en compilacion donde las funciones no coinciden en la cantidad de parametros
+- Si bien no eran necesarias, se agregan las siguientes funciones por cuestion de claridad:
+    LOAD_FPL
+    UNLOAD_FGC
+    UNLOAD_FBM
+- Posibilidad de cambiar tamaño de la consola de debug
+- Correccion en actualizacion menores de pantalla en 8bits de profundidad
+- Ahora la consola debug congela toda actualizacion y procesamiento fenix
+- Ahora la instruccion "DEBUG;" congela inmediatamente la ejecucion,
+  ya no espera al proximo frame.
+- Se elimino mensaje de aviso "Failed to open message file: msg/en.msg",
+  puesto que no es un error y confunde.
+
 0.88c
-- Fix en funcion gr_calculate_corners, que hacia que no se actualicen los rects cuando la coordenada dentro del area de dibujo correspondia a 0 para alguno de los ejes x o y.
+- Fix en funcion gr_calculate_corners, que hacia que no se actualicen los rects
+  cuando la coordenada dentro del area de dibujo correspondia a 0
+  para alguno de los ejes x o y.
 
 0.88b
 - Fix en mnemonicos tipo strings, al acceder a datos de variables de procesos
 - Fix en informacion de trace de debug
 - Cambio de logica de apertura de joysticks
-- Inclusion de tipos de datos incorporados en la version 0.84b que no estaban soportados en algunas funciones
+- Inclusion de tipos de datos incorporados en la version 0.84b que no estaban soportados
+  en algunas funciones
 - Fix varios en funcion glob()
 
 0.88a
-- Se corrige problema de rotado y resize con ciertos valores que hacia que en ciertos casos el grafico dibujado sea un triangulo
-- Se agrega RESOLUTION con valores negativos, que hace que en vez de dividir las coordenadas, las multiplica por el valor indicado
-- Se agrega a la consola de debug el soporte de asignacion de variables a los tipos de datos faltantes.
-Ahora el soporte de cambiar valores de variables desde la consola de debug es mas completo.
-Quedan exentos los tipos de datos POINTER, STRUCT, ARRAY.
+- Se corrige problema de rotado y resize con ciertos valores que hacia que en ciertos
+  casos el grafico dibujado sea un triangulo
+- Se agrega RESOLUTION con valores negativos, que hace que en vez de dividir
+  las coordenadas, las multiplica por el valor indicado
+- Se agrega a la consola de debug el soporte de asignacion de variables
+  a los tipos de datos faltantes. Ahora el soporte de cambiar valores
+  de variables desde la consola de debug es mas completo.
+  Quedan exentos los tipos de datos POINTER, STRUCT, ARRAY.
 - Se corrije representacion visual de algunos tipos de datos en consola de debug
-- Las strings en la consola de debug se pueden especificar tanto con comillas dobles, como con comillas simples.
+- Las strings en la consola de debug se pueden especificar tanto
+  con comillas dobles, como con comillas simples.
 - Se cambia constantes que definen el modo de escalado "SCALE_MODE", ahora:
     SCALE_NONE                          desactiva escalado
-    SCALE_SCALE2X                       actual filtro de escalado 2x (tambien se puede activar usando el flag como hasta ahora en la variable "graph_mode" y la variable SCALE_MODE=SCALE_NONE)
-    SCALE_HQ2X                          escalado 2x, con filtro hq2x (mayor calidad, menor performance)
+    SCALE_SCALE2X                       actual filtro de escalado 2x
+                                        (tambien se puede activar usando
+                                        el flag como hasta ahora en la variable
+                                        "graph_mode" y la variable SCALE_MODE=SCALE_NONE)
+    SCALE_HQ2X                          escalado 2x, con filtro hq2x
+                                        (mayor calidad, menor performance)
     SCALE_SCANLINE2X                    escalado 2x, con filtro scanline
     SCALE_NORMAL2X o SCALE_NOFILTER     escalado 2x, sin filtro
 
 0.88
-- Se corrige problema de parpadeo graficos causado por problemas en el cambio de las Z en la version 0.87e
-- Se elimina uso de MessageBox para errores criticos en el interprete (fxi) en windows, por problemas con la SDL, la salida se hace sobre stderr.txt
+- Se corrige problema de parpadeo graficos causado por problemas en el cambio
+  de las Z en la version 0.87e
+- Se elimina uso de MessageBox para errores criticos en el interprete (fxi) en windows,
+  por problemas con la SDL, la salida se hace sobre stderr.txt
 - Se agregan los siguientes filtros de escalado: scale2x, hq2x, scanline2x, normal2x
   Para esto se agrega una nueva variable global denominada "scale_mode",
   el simple seteo de esta variable hace que se realice el escalado,
   los valores posibles de la misma son:
     SCALE_NOFILTER          desactiva escalado
-    SCALE_SCALE2X           actual filtro de escalado 2x (tambien se puede activar usando el flag como hasta ahora en la variable "graph_mode")
-    SCALE_HQ2X              escalado 2x, con filtro hq2x (mayor calidad, menor performance)
+    SCALE_SCALE2X           actual filtro de escalado 2x
+                            (tambien se puede activar usando el flag
+                            como hasta ahora en la variable "graph_mode")
+    SCALE_HQ2X              escalado 2x, con filtro hq2x
+                            (mayor calidad, menor performance)
     SCALE_SCANLINE2X        escalado 2x, con filtro scanline
     SCALE_NORMAL2X          escalado 2x, sin filtro
 
-    NOTA: Si escalado se encuentra activado, ya sea por setear la nueva variable o por usar el flag en "graph_mode", se permite intercambiar de filtros cambiando la variable sin tener que usar set_mode.
+    NOTA: Si escalado se encuentra activado, ya sea por setear la nueva variable
+          o por usar el flag en "graph_mode", se permite intercambiar de filtros
+          cambiando la variable sin tener que usar set_mode.
 
-- Soporte de hasta 32 joysticks (segun plataforma), a las ya conocidas funciones se agregan las siguientes:
+- Soporte de hasta 32 joysticks (segun plataforma), a las ya conocidas funciones
+  se agregan las siguientes:
     GET_JOY_BUTTON(joystick, boton)
     GET_JOY_POSITION(joystick, axis)
 	JOY_BUTTONS(joystick)
 	JOY_AXES(joystick)
 
 0.87e
-- Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b, cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
+- Se corrige error de interpretacion de orden de las prioridades introducido en la 0.84b,
+  cuando mayor es el valor de la variable "priority" primero se ejecuta el proceso
 - Ahora si Z cambia, el proceso es considerado en el proximo redibujado (frame)
 - Normalizacion de funcionalidad BLEND
 - Se habilita scale2x en MAC y LINUX-PPC
-- Mode7, se corrige inicializacion de m[...] en start_mode7, lo que provocaba que al volver a usar un mismo mode7 levantaba con los datos anteriores
+- Mode7, se corrige inicializacion de m[...] en start_mode7, lo que provocaba
+  que al volver a usar un mismo mode7 levantaba con los datos anteriores
 - Se arreglo configure.in para que incluya la lib X11 si esta esta disponible
-- Se agrego soporte MMX, pero se deshabilito por dar un rendimiento menor al standard sin mmx, y debido a caidas del proceso sin motivo aparente.
+- Se agrego soporte MMX, pero se deshabilito por dar un rendimiento menor al standard
+  sin mmx, y debido a caidas del proceso sin motivo aparente.
+- Fix fpg_add, no actualizaba contador de puntos de control,
+  con lo que parecia que el nuevo grafico no tenia puntos de control.
 
 0.87d
 - Se agrega funcion
     RESERVE_CHANNELS(NChannels)
         donde NChannels son la cantidad de canales a reservar (desde el 0)
     devuelve cantidad de canales reservados, -1 si error.
-- Fix en destroy_instances que hacia que al matar un proceso hijo menor con hijos los hijos no se relacionen bien con sus "nuevo" hermano mayor.
+- Fix en destroy_instances que hacia que al matar un proceso hijo menor con hijos
+  los hijos no se relacionen bien con sus "nuevo" hermano mayor.
 - Fix varios de mensajes de debug, y errores graves
 - Se cambiaron algunas cosas de lugar y se ubicaron en el lugar correcto
-- Ahora la consola de debug puede ser invocada en el siguiente FRAME usando la sentencia "DEBUG;" en el codigo.
+- Ahora la consola de debug puede ser invocada en el siguiente FRAME
+  usando la sentencia "DEBUG;" en el codigo.
 - Ahora la consola bloquea la ejecucion de cualquier proceso.
 - Se agregan nuevos comandos de debug.
-- Se agrega variable de consola DEBUG la que permite habilitar y deshabilitar el log de debug.
+- Se agrega variable de consola DEBUG la que permite habilitar/deshabilitar el log de debug.
 
 0.87c
-- Se reescribe todo el sistema de eliminacion de instancias, puestos que no reconstruian bien las estructuras. Algunos bugs mas en el modulo de instancias.
+- Se reescribe todo el sistema de eliminacion de instancias,
+  puestos que no reconstruian bien las estructuras.
+  Algunos bugs mas en el modulo de instancias.
 - Las signals vuelven a efectivizarse en el mismo frame
 - Se agregan las siguientes constantes:
     OS_BSD
@@ -87,30 +129,84 @@ Quedan exentos los tipos de datos POINTER, STRUCT, ARRAY.
 - Se corrije funcion move_window
 
 0.87a
-- Se corrije validaciones para controlar previa declaracion de variables. Ahora se permite declarar variables locales/publicas/privadas dentro de un proceso o funcion con el mismo nombre que las globales.
+- Se corrije validaciones para controlar previa declaracion de variables.
+  Ahora se permite declarar variables locales/publicas/privadas dentro
+  de un proceso o funcion con el mismo nombre que las globales.
 - Se corrije error que impedia inicializar punteros a 0.
 
 0.87
-- Se cambia version a 0.87 que deberia haber sido asi a partir de los cambios de variables locales
+- Se cambia version a 0.87 que deberia haber sido asi a partir
+  de los cambios de variables locales
 - Vuelve a tener sentido la compilacion con debug
+- Se agrega ";" como finalizador de expresion IF, debido a que ahora no se usa mas ":"
+  como separador de instrucciones, solo se permite en IF y en WHILE
+  (quizas deberia ser eliminado)
+
+0.86h+
+- Se corrije declaraciones de elementos array dentro de una misma linea
+  (separador por comma), puesto que se transformaban en arrays de mas dimensiones...
+- Fix por caidas en el tiempo al usar delete_text... por falta de chequeo en cadenas nulas...
+
+0.86h
+
+0.86g
+- Reescritura de la solucion de liberacion de strings en el retorno de una llamada
+  a una funcion.
+- Se deshizo el cambio de la estructura dcb, pero como ahora se graba cierta
+  info que era opcional, se cambio numero de version del DCB
+- Ahora la liberacion soporta correctamente, strings, array de strings
+  y STRUCTS con strings
+
+0.86f
+- Fix en liberacion de strings al usar funciones locales (no instancias)
+- Nueva version de dcb con almacenado de informacion de tipo de variables privadas
+ (incluidos los argumentos)
+- Se elimino codigo imnecesario de variables publicas en funciones locales
+- Ahora las strings staticas se cargan del dcb con contador de uso en 0
+  y con flag de reservada, para no ser descartadas... (algo muy interno)
+
+0.86e
+
+0.86d
+
+0.86c
+
+0.86b
+
+0.86a
 
 0.86
-
-- Fix de orden de codigos de instrucciones (sysprocs.h, cambio temporal). Caídas si se cargaban dlls con muchas funciones.
-- Compile_varspace, se eliminó parámetros collision1 y collision2, se agregó collision como array, para de esta forma poder incluir X spaces de colisión.
-- Concepto de variables "públicas" (locales) por proceso. Esto hace que se puedan definir variables locales para un solo proceso determinado y no para todos los procesos.
-- Declaracion LOCAL, PUBLIC y PRIVATE, en cualquier orden dentro de un Process y dentro del cuerpo del programa.
-- Se incorpora nombre de proceso como tipo de dato. Esto sirve para referenciar variables públicas (y locales), dentro de un proceso de tipo específico. Es necesario para poder usar la nueva funcionalidad de variables públicas. El tipo de dato finalmente termina siendo un "int" para mantener compatibilidad.
-- Se mantiene compatibilidad con LOCAL global. Se pueden definir variables locales comunes a todos los procesos y otras locales por proceso.
+- Fix de orden de codigos de instrucciones (sysprocs.h, cambio temporal).
+  Caídas si se cargaban dlls con muchas funciones.
+- Compile_varspace, se eliminó parámetros collision1 y collision2,
+  se agregó collision como array, para de esta forma poder incluir X spaces de colisión.
+- Concepto de variables "públicas" (locales) por proceso.
+  Esto hace que se puedan definir variables locales para un solo proceso determinado
+  y no para todos los procesos.
+- Declaracion LOCAL, PUBLIC y PRIVATE, en cualquier orden dentro de un Process
+  y dentro del cuerpo del programa.
+- Se incorpora nombre de proceso como tipo de dato.
+  Esto sirve para referenciar variables públicas (y locales), dentro de un proceso
+  de tipo específico. Es necesario para poder usar la nueva funcionalidad
+  de variables públicas. El tipo de dato finalmente termina siendo un "int"
+  para mantener compatibilidad.
+- Se mantiene compatibilidad con LOCAL global. Se pueden definir variables locales
+  comunes a todos los procesos y otras locales por proceso.
 - Redefinición de prototipos de funciones en pathfind.c por conflicto con funciones en C
 - Enable funciones MMX en GNUC
-- Nuevo formato dcb, se hacen uso de sizeof de las estructuras utilizadas (antes se usaba tamaño sumado a mano, muy problemático) y se agrega las secciones de datos públicas.
+- Nuevo formato dcb, se hacen uso de sizeof de las estructuras utilizadas
+  (antes se usaba tamaño sumado a mano, muy problemático)
+  y se agrega las secciones de datos públicas.
 - Algunos free de memoria ante ciertos errores en funciones de runtime
 - Se normaliza el configure, se corrije y se le da soporte para windows
-- Limpieza en compilación, se agrego carpetas "obj", donde se compilan los .o y los binarios se dejan en la carpeta "bin"
+- Limpieza en compilación, se agrego carpetas "obj", donde se compilan los .o
+  y los binarios se dejan en la carpeta "bin"
 - Más información de debug
 - Se agrega claúsula PUBLICS en la consola de debug
 - Mejoras varias en el código
 - Otros bugs menores, que actualmente no recuerdo... :P
-Limitaciones: Ya que actualmente no se encuentra posibilidad de declarar previamente funciones y sus datos, las variables locales por proceso, solo son visibles a los procesos que se escriben luego del proceso a referenciar.
 
+Limitaciones:
+  Ya que actualmente no se encuentra posibilidad de declarar previamente funciones
+  y sus datos, las variables locales por proceso, solo son visibles a los procesos
+  que se escriben luego del proceso a referenciar.
