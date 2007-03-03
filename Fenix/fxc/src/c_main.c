@@ -60,6 +60,8 @@ int identifier_float ;
 int identifier_struct ;
 int identifier_type ;
 
+int identifier_declare ;
+
 int identifier_program ;
 int identifier_debug ;
 int identifier_const ;
@@ -167,6 +169,8 @@ void compile_init ()
     identifier_float        = identifier_add("FLOAT") ;
     identifier_string       = identifier_add("STRING") ;
     identifier_struct       = identifier_add("STRUCT") ;
+
+    identifier_declare      = identifier_add("DECLARE") ;
 
     identifier_include      = identifier_add("INCLUDE") ;
     identifier_program      = identifier_add("PROGRAM") ;
@@ -447,16 +451,24 @@ void compile_process ()
 {
     PROCDEF * proc ;
     VARIABLE  * var ;
+    int is_declare = 0 ;
     int is_function = 0 ;
     int type_implicit = 1;
     int code, tcode, params ;
-    BASETYPE type ;
-    TYPEDEF ctype ;
+    BASETYPE type, typeb ;
+    TYPEDEF ctype, ctypeb ;
 
     int signed_prefix = 0;
     int unsigned_prefix = 0;
 
     tcode = token.code ;
+
+    if ( tcode == identifier_declare ) { /* Es una declaracion? */
+        is_declare = 1;
+        token_next() ;
+        tcode = token.code;
+    }
+
     if (tcode == identifier_function) { /* Es funcion? */
         is_function = 1;
     }
@@ -481,7 +493,7 @@ void compile_process ()
         token_next() ;
     }
 
-    while (token.code == identifier_pointer) { /* Salto el indentificador POINTER */
+    while (token.code == identifier_pointer || token.code == identifier_multiply) { /* Salto el indentificador POINTER */
         tcode = token.code ;
         token_next() ;
     }
@@ -502,7 +514,7 @@ void compile_process ()
     proc = procdef_search (code) ;
     if (!proc) {
         proc = procdef_new (procdef_getid(), code) ;
-    } else if (proc->defined) {
+    } else if (proc->defined || is_declare) {
         compile_error (MSG_PROC_ALREADY_DEFINED);
     }
 
@@ -513,50 +525,72 @@ void compile_process ()
         compile_error (MSG_EXPECTED, "(") ;
     }
 
-    proc->defined = 1 ;
+    if ( !is_declare )
+        proc->defined = 1 ;
 
     if (is_function) {
+        if (is_declare && proc->flags & PROC_FUNCTION)
+            compile_error (MSG_PROTO_ERROR) ;
+
         proc->flags |= PROC_FUNCTION;
     }
 
     if (tcode == identifier_float){
+        if (is_declare && proc->type != TYPE_FLOAT)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_FLOAT ;
     }
 
     if (tcode == identifier_string){
+        if (is_declare && proc->type != TYPE_STRING)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_STRING ;
     }
 
     if (tcode == identifier_word){
+        if (is_declare && proc->type != signed_prefix ? TYPE_SHORT : TYPE_WORD)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_SHORT : TYPE_WORD;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_dword){
+        if (is_declare && proc->type != signed_prefix ? TYPE_INT : TYPE_DWORD)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_INT : TYPE_DWORD;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_byte){
+        if (is_declare && proc->type != signed_prefix ? TYPE_SBYTE : TYPE_BYTE)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_SBYTE : TYPE_BYTE;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_int){
+        if (is_declare && proc->type != unsigned_prefix ? TYPE_DWORD : TYPE_INT)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_short){
+        if (is_declare && proc->type != unsigned_prefix ? TYPE_WORD : TYPE_SHORT)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_char){
+        if (is_declare && proc->type != TYPE_CHAR)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_CHAR;
     }
 
-    if (tcode == identifier_pointer){
+    if (tcode == identifier_pointer || tcode == identifier_multiply){
+        if (is_declare && proc->type != TYPE_POINTER)
+            compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_POINTER ;
     }
 
@@ -570,11 +604,16 @@ void compile_process ()
 
     params = 0 ;
     type = TYPE_INT;
+    typeb = TYPE_INT;
     type_implicit = 1;
     ctype = typedef_new(type) ;
+    ctypeb = ctype ;
     signed_prefix = unsigned_prefix = 0;
     while (token.type != IDENTIFIER || token.code != identifier_rightp)
     {
+        type = typeb;
+        ctype = ctypeb;
+
         /* Recogo signo del parametro */
         if (token.type == IDENTIFIER && token.code == identifier_unsigned){
             unsigned_prefix = 1;
@@ -643,7 +682,11 @@ void compile_process ()
             signed_prefix = unsigned_prefix = 0;
         }
 
-        while (token.type == IDENTIFIER && token.code == identifier_pointer)
+
+        typeb = type;
+        ctypeb = ctype;
+
+        while (token.type == IDENTIFIER && (token.code == identifier_pointer || token.code == identifier_multiply))
         {
             type_implicit = 0;
             type = TYPE_POINTER ;
@@ -662,61 +705,27 @@ void compile_process ()
             compile_error (MSG_INVALID_PARAM) ;
 
         /* Check if the process was used before declared */
-
-        var = varspace_search (&local, token.code) ;
-        if (var) {
-            /* El parámetro es en realidad un local */
-            if (type_implicit) {
-                type = typedef_base(var->type);
-                ctype = var->type;
-            }
-            if (typedef_base(var->type) != type) {
-                if (typedef_is_integer(var->type) && typedef_is_integer(typedef_new(type)))
-                {
-                    /*
-                        A parameter was used before the process is declared. The
-                        data type declared is different from the data type used,
-                        but both are integers. The error is ignored, but no
-                        conversion is done. This can lead to type conversion issues.
-                    */
-                } else
-                    compile_error (MSG_INVALID_PARAMT) ;
-            }
-            codeblock_add (&proc->code, MN_LOCAL, var->offset) ;
-            codeblock_add (&proc->code, MN_PRIVATE, proc->pridata->current) ;
-            codeblock_add (&proc->code, MN_PTR, 0) ;
-
-            if (typedef_base(var->type) == TYPE_STRING)
-                codeblock_add (&proc->code, MN_LET | MN_STRING, 0) ;
-            else
-                codeblock_add (&proc->code, MN_LET, 0) ;
-
-            codeblock_add (&proc->code, MN_POP, 0) ;
-
-            if (proc->privars->reserved == proc->privars->count)
-                varspace_alloc (proc->privars, 16) ;
-
-            proc->privars->vars[proc->privars->count].type   = typedef_new (TYPE_DWORD);
-            proc->privars->vars[proc->privars->count].offset = proc->pridata->current ;
-            proc->privars->vars[proc->privars->count].code   = -1 ;
-
-            proc->privars->count++ ;
-
-            segment_add_dword (proc->pridata, 0) ;
-        } else {
-            var = varspace_search (&global, token.code);
-            if (var)
-            {
-                /* El parámetro es en realidad un global */
-                if (type_implicit)
-                {
+        if (!proc->declared) {
+            var = varspace_search (&local, token.code) ;
+            if (var) {
+                /* El parámetro es en realidad un local */
+                if (type_implicit) {
                     type = typedef_base(var->type);
                     ctype = var->type;
                 }
-                if (typedef_base(var->type) != type)
-                    compile_error (MSG_INVALID_PARAMT) ;
-
-                codeblock_add (&proc->code, MN_GLOBAL, var->offset) ;
+                if (typedef_base(var->type) != type) {
+                    if (typedef_is_integer(var->type) && typedef_is_integer(typedef_new(type)))
+                    {
+                        /*
+                            A parameter was used before the process is declared. The
+                            data type declared is different from the data type used,
+                            but both are integers. The error is ignored, but no
+                            conversion is done. This can lead to type conversion issues.
+                        */
+                    } else
+                        compile_error (MSG_INVALID_PARAMT) ;
+                }
+                codeblock_add (&proc->code, MN_LOCAL, var->offset) ;
                 codeblock_add (&proc->code, MN_PRIVATE, proc->pridata->current) ;
                 codeblock_add (&proc->code, MN_PTR, 0) ;
 
@@ -737,21 +746,59 @@ void compile_process ()
                 proc->privars->count++ ;
 
                 segment_add_dword (proc->pridata, 0) ;
-            }
-            else
-            {
-                /* Crear la variable privada */
-                if (proc->privars->reserved == proc->privars->count)
-                    varspace_alloc (proc->privars, 16) ;
-                if (type == TYPE_STRING)
-                    varspace_varstring (proc->privars, proc->pridata->current) ;
-                proc->privars->vars[proc->privars->count].type   = ctype;
-                proc->privars->vars[proc->privars->count].offset = proc->pridata->current ;
-                proc->privars->vars[proc->privars->count].code   = token.code ;
-                proc->privars->count++ ;
-                segment_add_dword (proc->pridata, 0) ;
+            } else {
+                var = varspace_search (&global, token.code);
+                if (var)
+                {
+                    /* El parámetro es en realidad un global */
+                    if (type_implicit)
+                    {
+                        type = typedef_base(var->type);
+                        ctype = var->type;
+                    }
+                    if (typedef_base(var->type) != type)
+                        compile_error (MSG_INVALID_PARAMT) ;
+
+                    codeblock_add (&proc->code, MN_GLOBAL, var->offset) ;
+                    codeblock_add (&proc->code, MN_PRIVATE, proc->pridata->current) ;
+                    codeblock_add (&proc->code, MN_PTR, 0) ;
+
+                    if (typedef_base(var->type) == TYPE_STRING)
+                        codeblock_add (&proc->code, MN_LET | MN_STRING, 0) ;
+                    else
+                        codeblock_add (&proc->code, MN_LET, 0) ;
+
+                    codeblock_add (&proc->code, MN_POP, 0) ;
+
+                    if (proc->privars->reserved == proc->privars->count)
+                        varspace_alloc (proc->privars, 16) ;
+
+                    proc->privars->vars[proc->privars->count].type   = typedef_new (TYPE_DWORD);
+                    proc->privars->vars[proc->privars->count].offset = proc->pridata->current ;
+                    proc->privars->vars[proc->privars->count].code   = -1 ;
+
+                    proc->privars->count++ ;
+
+                    segment_add_dword (proc->pridata, 0) ;
+                }
+                else
+                {
+                    /* Crear la variable privada */
+                    if (proc->privars->reserved == proc->privars->count)
+                        varspace_alloc (proc->privars, 16) ;
+                    if (type == TYPE_STRING)
+                        varspace_varstring (proc->privars, proc->pridata->current) ;
+                    proc->privars->vars[proc->privars->count].type   = ctype;
+                    proc->privars->vars[proc->privars->count].offset = proc->pridata->current ;
+                    proc->privars->vars[proc->privars->count].code   = token.code ;
+                    proc->privars->count++ ;
+                    segment_add_dword (proc->pridata, 0) ;
+                }
             }
         }
+
+        if (proc->declared && proc->paramtype[params] != type)
+            compile_error (MSG_PROTO_ERROR) ;
 
         if (proc->params != -1)
         {
@@ -760,13 +807,13 @@ void compile_process ()
             if (proc->paramtype[params] == TYPE_UNDEFINED) {
                 proc->paramtype[params] = type ;
             } else if ((proc->paramtype[params] == TYPE_DWORD || proc->paramtype[params] == TYPE_INT) &&
-                     (type == TYPE_DWORD ||
-                      type == TYPE_INT   ||
-                      type == TYPE_BYTE  ||
-                      type == TYPE_WORD  ||
-                      type == TYPE_SHORT ||
-                      type == TYPE_SBYTE
-                     )) {
+                         (type == TYPE_DWORD ||
+                          type == TYPE_INT   ||
+                          type == TYPE_BYTE  ||
+                          type == TYPE_WORD  ||
+                          type == TYPE_SHORT ||
+                          type == TYPE_SBYTE
+                         )) {
                 proc->paramtype[params] = type ;
             } else if (type == TYPE_DWORD && (proc->paramtype[params] == TYPE_BYTE || proc->paramtype[params] == TYPE_WORD)) {
                 proc->paramtype[params] = type ;
@@ -800,66 +847,72 @@ void compile_process ()
        los datos declarados aquí tienen el mismo efecto que si son
        declarados externamente y afectarán a todos los procesos (Ya no va mas esto, ahora los datos locales son locales, Splinter) */
 
-    while ( token.type == IDENTIFIER && ( token.code == identifier_local  ||
-                                          token.code == identifier_public ||
-                                          token.code == identifier_private ) ) {
-        if ( token.code == identifier_local || token.code == identifier_public )
-        {
-            /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
-            /* Ahora las declaraciones locales, son solo locales al proceso, pero visibles desde todo proceso */
-            /* Se permite declarar local/publica una variable que haya sido declarada global, es una variable propia, no es la global */
-            VARSPACE * v[] = { &local, proc->privars, NULL };
-            compile_varspace ( proc->pubvars, proc->pubdata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
-            token_next () ;
-        }
+    if (!proc->declared) {
+        while ( token.type == IDENTIFIER && ( token.code == identifier_local  ||
+                                              token.code == identifier_public ||
+                                              token.code == identifier_private ) ) {
+            if ( token.code == identifier_local || token.code == identifier_public )
+            {
+                /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+                /* Ahora las declaraciones locales, son solo locales al proceso, pero visibles desde todo proceso */
+                /* Se permite declarar local/publica una variable que haya sido declarada global, es una variable propia, no es la global */
+                VARSPACE * v[] = { &local, proc->privars, NULL };
+                compile_varspace ( proc->pubvars, proc->pubdata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
+            } else if ( token.code == identifier_private ) {
+                /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
+                /* Se permite declarar privada una variable que haya sido declarada global, es una variable propia, no es la global */
+                VARSPACE * v[] = { &local, proc->pubvars, NULL };
+                compile_varspace ( proc->privars, proc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
+            }
 
-        if ( token.code == identifier_private)
-        {
-            /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
-            /* Se permite declarar privada una variable que haya sido declarada global, es una variable propia, no es la global */
-            VARSPACE * v[] = { &local, proc->pubvars, NULL };
-            compile_varspace ( proc->privars, proc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
             token_next () ;
         }
     }
 
     /* Gestiona procesos cuyos parámetros son variables locales */
 
-    if (token.type != IDENTIFIER || token.code != identifier_begin) {
-        compile_error (MSG_NO_BEGIN) ;
-    }
+    if (!is_declare) {
+        if (token.type != IDENTIFIER || token.code != identifier_begin) {
+            compile_error (MSG_NO_BEGIN) ;
+        }
 
-    compile_block (proc) ;
+        compile_block (proc) ;
 
-    if (token.type == IDENTIFIER && token.code == identifier_else) {
-        compile_error (MSG_ELSE_WOUT_IF) ;
+        if (token.type == IDENTIFIER && token.code == identifier_else) {
+            compile_error (MSG_ELSE_WOUT_IF) ;
+        }
     }
 
     if (token.type != IDENTIFIER || token.code != identifier_end) {
         compile_error (MSG_NO_END) ;
     }
 
-    codeblock_add (&proc->code, MN_END, 0) ;
+    if (!is_declare) {
+        codeblock_add (&proc->code, MN_END, 0) ;
 
-    if (debug)
-    {
-        printf ("\n\n---------- Process %d (%s)\n\n", proc->typeid, identifier_name(code)) ;
+        if (debug)
+        {
+            printf ("\n\n---------- Process %d (%s)\n\n", proc->typeid, identifier_name(code)) ;
 
-        if ( proc->privars->count ) {
-            printf ("---- Private variables\n") ;
-            varspace_dump (proc->privars, 0) ;
-            printf ("\n") ;
+            if ( proc->privars->count ) {
+                printf ("---- Private variables\n") ;
+                varspace_dump (proc->privars, 0) ;
+                printf ("\n") ;
+            }
+
+            if ( proc->pubvars->count ) {
+                printf ("---- Public variables\n") ;
+                varspace_dump (proc->pubvars, 0) ;
+                printf ("\n") ;
+            }
+
+            //segment_dump  (proc->pridata) ;
+            codeblock_dump (&proc->code) ;
         }
-
-        if ( proc->pubvars->count ) {
-            printf ("---- Public variables\n") ;
-            varspace_dump (proc->pubvars, 0) ;
-            printf ("\n") ;
-        }
-
-        //segment_dump  (proc->pridata) ;
-        codeblock_dump (&proc->code) ;
     }
+
+    proc->declared = 1 ;
+
 }
 
 void compile_program ()
@@ -908,7 +961,7 @@ void compile_program ()
         } else if (token.type == IDENTIFIER && token.code == identifier_private) {
             /* (2006/11/19 19:34 GMT-03:00, Splinter - jj_arg@yahoo.com) */
             VARSPACE * v[] = { &local, &global, NULL };
-            compile_varspace (mainproc->privars, mainproc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT) ;
+            compile_varspace ( mainproc->privars, mainproc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
         } else if (token.type == IDENTIFIER && token.code == identifier_begin) {
             if (mainproc->defined) {
                 /* Hack para poder redefinir el proceso

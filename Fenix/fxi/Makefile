@@ -54,7 +54,7 @@ COMMON_LIBS = -L/usr/local/lib -lz -lshlwapi
 CPP = gcc -E
 CPPFLAGS = 
 CYGPATH_W = echo
-DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.88d\" -DPACKAGE_STRING=\"fenix\ 0.88d\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.88d\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
+DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.89\" -DPACKAGE_STRING=\"fenix\ 0.89\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.89\" -DPACKAGE=\"fenix\" -DVERSION=\"0.89\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
 DEPDIR = .deps
 DO_FPG = 
 DO_FPG_FALSE = #
@@ -89,9 +89,9 @@ OBJEXT = o
 PACKAGE = fenix
 PACKAGE_BUGREPORT = 
 PACKAGE_NAME = fenix
-PACKAGE_STRING = fenix 0.88d
+PACKAGE_STRING = fenix 0.89
 PACKAGE_TARNAME = fenix
-PACKAGE_VERSION = 0.88d
+PACKAGE_VERSION = 0.89
 PATH_SEPARATOR = :
 SDL_CFLAGS = -I/usr/local/include/SDL -D_GNU_SOURCE=1 -Dmain=SDL_main
 SDL_CONFIG = /usr/local/bin/sdl-config
@@ -99,7 +99,7 @@ SDL_LIBS = -L/usr/local/lib -lmingw32 -lSDLmain -lSDL -mwindows
 SET_MAKE = 
 SHELL = /bin/sh
 STRIP = 
-VERSION = 0.88d
+VERSION = 0.89
 ac_ct_CC = gcc
 ac_ct_STRIP = 
 am__fastdepCC_FALSE = #
@@ -141,6 +141,8 @@ SUBDIRS = src
 subdir = fxi
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
+depcomp =
+am__depfiles_maybe =
 DIST_SOURCES =
 
 RECURSIVE_TARGETS = info-recursive dvi-recursive pdf-recursive \

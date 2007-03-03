@@ -42,6 +42,8 @@
 #include "fxi.h"
 #include "dcb.h"
 
+void mnemonic_dump (int i, int param);
+
 /* ---------------------------------------------------------------------- */
 /* Módulo principal del intérprete: función de ejecución de bloques       */
 /* ---------------------------------------------------------------------- */
@@ -170,7 +172,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 static void freestrings( PROCDEF * proc, int * data )
 {
     // Splinter, descarto todas las strings privadas
-    int i, partial, s = 0, r;
+    int i, s = 0, r;
 
     for ( i=0; s < proc->private_size; i++ ){
         r = freetype((Uint8 *)data + s, &dcb.proc[proc->type].privar[i].Type);
@@ -192,7 +194,7 @@ void instance_go_all ()
     {
         if (show_console & !must_exit) {
             gr_wait_frame() ;
-            gr_draw_frame() ;
+           gr_draw_frame() ;
         } else {
 
             if ( force_debug ) {
@@ -202,7 +204,7 @@ void instance_go_all ()
                 i_count = 0 ;
             }
 
-            while (i = instance_next_by_priority())
+            while ((i = instance_next_by_priority()))
             {
                 if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
                     continue;
@@ -317,14 +319,10 @@ int instance_go (INSTANCE * r)
        It is 0 if the current process uses the instance's private area instead */
     int * private_data = r->pridata;
 
-    /* This variable contains a pointer to the public area at the stack.
-       It is 0 if the current process uses the instance's public area instead */
-    int * public_data = r->pubdata;
-
     /* Pointer to the current process's code (it may be a called one) */
     int * base_code = r->code;
 
-    int switchval, switchval_string = 0, cased ;
+    int switchval = 0, switchval_string = 0, cased ;
 
     /* ------------------------------------------------------------------------------- */
 
@@ -504,7 +502,7 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
                 break ;
 
-            /* Acceso a variables tipo DWORD */
+            /* Acceso a direcciones de variables */
 
             case MN_PRIVATE:
             case MN_PRIVATE | MN_UNSIGNED:
@@ -526,7 +524,7 @@ int instance_go (INSTANCE * r)
             case MN_PUBLIC | MN_BYTE | MN_UNSIGNED:
             case MN_PUBLIC | MN_STRING:
             case MN_PUBLIC | MN_FLOAT:
-                *stack_ptr++ = (int) ((Uint8 *)public_data + ptr[1]);
+                *stack_ptr++ = (int) &PUBDWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
 
@@ -586,6 +584,8 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
                 break ;
 
+            /* Acceso a variables tipo DWORD */
+
             case MN_GET_PRIV:
             case MN_GET_PRIV | MN_FLOAT:
             case MN_GET_PRIV | MN_UNSIGNED:
@@ -596,7 +596,7 @@ int instance_go (INSTANCE * r)
             case MN_GET_PUBLIC:
             case MN_GET_PUBLIC | MN_FLOAT:
             case MN_GET_PUBLIC | MN_UNSIGNED:
-                *stack_ptr++ = *(int *) ((Uint8 *)public_data + ptr[1]);
+                *stack_ptr++ = PUBDWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
 
@@ -658,7 +658,7 @@ int instance_go (INSTANCE * r)
                 break ;
 
             case MN_GET_PUBLIC | MN_STRING:
-                *stack_ptr++ = *(int *) ((Uint8 *)public_data + ptr[1]);
+                *stack_ptr++ = PUBDWORD(r, ptr[1]) ;
                 string_use     ( stack_ptr[-1] ) ;
                 ptr += 2 ;
                 break ;
@@ -710,11 +710,11 @@ int instance_go (INSTANCE * r)
             /* Acceso a variables tipo WORD */
 
             case MN_WORD | MN_GET_PRIV:
-                *stack_ptr++ = (Sint16) PRIWORD(r, ptr[1]) ;
+                *stack_ptr++ = *(Sint16 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
             case MN_WORD | MN_GET_PRIV | MN_UNSIGNED:
-                *stack_ptr++ = PRIWORD(r, ptr[1]) ;
+                *stack_ptr++ = *(Uint16 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
             case MN_WORD | MN_GET_PUBLIC:
@@ -773,15 +773,15 @@ int instance_go (INSTANCE * r)
             /* Acceso a variables tipo BYTE */
 
             case MN_BYTE | MN_GET_PRIV:
-                *stack_ptr++ = (signed char) PRIBYTE(r, ptr[1]) ;
+                *stack_ptr++ = *(Sint8 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
             case MN_BYTE | MN_GET_PRIV | MN_UNSIGNED:
-                *stack_ptr++ = PRIBYTE(r, ptr[1]) ;
+                *stack_ptr++ = *(Uint8 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
             case MN_BYTE | MN_GET_PUBLIC:
-                *stack_ptr++ = (signed char) PUBBYTE(r, ptr[1]) ;
+                *stack_ptr++ = (Sint8) PUBBYTE(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
             case MN_BYTE | MN_GET_PUBLIC | MN_UNSIGNED:
@@ -837,11 +837,11 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
                 break ;
             case MN_BYTE | MN_PTR:
-                stack_ptr[-1] = *(Sint8 *)stack_ptr[-1] ;
+                stack_ptr[-1] = *((Sint8 *)stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
             case MN_BYTE | MN_PTR | MN_UNSIGNED:
-                stack_ptr[-1] = *(Uint8 *)stack_ptr[-1] ;
+                stack_ptr[-1] = *((Uint8 *)stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
             case MN_BYTE | MN_NOT:
@@ -853,52 +853,52 @@ int instance_go (INSTANCE * r)
             /* Operaciones matemáticas  en coma floatante */
 
             case MN_FLOAT | MN_NEG:
-                *(float *)&stack_ptr[-1] = -*(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-1] = -*((float *)&stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
             case MN_FLOAT | MN_NOT:
-                *(float *)&stack_ptr[-1] = (float) !*(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-1] = (float) !*((float *)&stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
             case MN_FLOAT | MN_ADD:
-                *(float *)&stack_ptr[-2] += *(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-2] += *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
             case MN_FLOAT | MN_SUB:
-                *(float *)&stack_ptr[-2] -= *(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-2] -= *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
             case MN_FLOAT | MN_MUL:
-                *(float *)&stack_ptr[-2] *= *(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-2] *= *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
             case MN_FLOAT | MN_DIV:
-                if (*(float *)&stack_ptr[-1] == 0.0)
+                if (*((float *)&stack_ptr[-1]) == 0.0)
                     gr_error ("Error: Division por cero\n") ;
-                *(float *)&stack_ptr[-2] /= *(float *)&stack_ptr[-1] ;
+                *(float *)&stack_ptr[-2] /= *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
             case MN_FLOAT2INT:
-                *(Sint32 *)&stack_ptr[-ptr[1]-1] = (Sint32) *(float *)&stack_ptr[-ptr[1]-1] ;
+                *(Sint32 *)&(stack_ptr[-ptr[1]-1]) = (Sint32) *(float *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr+=2 ;
                 break ;
             case MN_INT2FLOAT:
             case MN_INT2FLOAT | MN_UNSIGNED:
-                *(float *)&stack_ptr[-ptr[1]-1] = (float) *(Sint32 *)&stack_ptr[-ptr[1]-1] ;
+                *(float *)&(stack_ptr[-ptr[1]-1]) = (float) *(Sint32 *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr+=2 ;
                 break ;
             case MN_INT2WORD:
             case MN_INT2WORD | MN_UNSIGNED:
-                *(int *)&stack_ptr[-ptr[1]-1] = (Sint32)(Uint16) *(Sint32 *)&stack_ptr[-ptr[1]-1] ;
+                *(int *)&(stack_ptr[-ptr[1]-1]) = (Sint32)(Uint16) *(Sint32 *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr += 2;
                 break;
             case MN_INT2BYTE:
             case MN_INT2BYTE | MN_UNSIGNED:
-                *(int *)&stack_ptr[-ptr[1]-1] = (Sint32)(Uint8) *(Sint32 *)&stack_ptr[-ptr[1]-1] ;
+                *(int *)&(stack_ptr[-ptr[1]-1]) = (Sint32)(Uint8) *(Sint32 *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr += 2;
                 break;
 
@@ -1185,9 +1185,14 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
                 break ;
 
+            case MN_INT2STR | MN_UNSIGNED | MN_BYTE:
+                stack_ptr[-ptr[1]-1] = string_uitoa((Uint8) stack_ptr[-ptr[1]-1]) ;
+                string_use (stack_ptr[-ptr[1]-1]) ;
+                ptr += 2 ;
+                break ;
+
             case MN_INT2STR | MN_UNSIGNED:
             case MN_INT2STR | MN_UNSIGNED | MN_WORD:
-            case MN_INT2STR | MN_UNSIGNED | MN_BYTE:
                 stack_ptr[-ptr[1]-1] = string_uitoa((unsigned) stack_ptr[-ptr[1]-1]) ;
                 string_use (stack_ptr[-ptr[1]-1]) ;
                 ptr += 2 ;

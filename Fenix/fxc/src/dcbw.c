@@ -57,38 +57,35 @@ void dcb_add_file (const char * filename)
 	file * fp ;
 	long   size ;
 	const char * ptr ;
-        int i ;
+    int i ;
+    char    buffer[1024];
 
-        if (filename[0] == '@')
+    if (filename[0] == '@')
+    {
+        fp = file_open (filename+1, "rb") ;
+        if (!fp) return ;
+        while (!file_eof(fp))
         {
-                char buffer[256] ;
-
-                fp = file_open (filename+1, "rb") ;
-                if (!fp) return ;
-                while (!file_eof(fp))
-                {
-                        file_gets (fp, buffer, 256) ;
-                        if (strchr(buffer, '\n'))
-                                *strchr(buffer,'\n') = 0 ;
-                        if (buffer[0] == '#' || !buffer[0])
-                                continue ;
-                        dcb_add_file(buffer) ;
-                }
-                file_close(fp) ;
-                return ;
+            file_gets (fp, buffer, sizeof(buffer)) ;
+            if (strchr(buffer, '\n'))
+                *strchr(buffer,'\n') = 0 ;
+            if (buffer[0] == '#' || !buffer[0])
+                continue ;
+            dcb_add_file(buffer) ;
         }
+        file_close(fp) ;
+        return ;
+    }
 
-        fp = file_open (filename, "rb0") ;
-	if (!fp) return ;
-	size = file_size (fp) ;
+    fp = file_open (filename, "rb0") ;
+    if (!fp) return ;
+    size = file_size (fp) ;
 	file_close (fp) ;
 
 	if (dcb_ef_alloc == dcb_filecount)
 	{
-		dcb_files = (DCB_FILE *)realloc (dcb_files,
-				sizeof(DCB_FILE) * (dcb_ef_alloc += 16)) ;
-		dcb_fullname   = (char **)realloc (dcb_fullname,
-				sizeof(char *) * dcb_ef_alloc) ;
+		dcb_files = (DCB_FILE *)realloc (dcb_files, sizeof(DCB_FILE) * (dcb_ef_alloc += 16)) ;
+		dcb_fullname   = (char **)realloc (dcb_fullname, sizeof(char *) * dcb_ef_alloc) ;
 		if (!dcb_files || !dcb_fullname)
 			compile_error ("dcb_add_file: out of memory");
 	}
@@ -102,16 +99,18 @@ void dcb_add_file (const char * filename)
 		return ;
 	}
 
-        /* Comprueba que el fichero no haya sido ya añadido */
+    /* Comprueba que el fichero no haya sido ya añadido */
 
-        for (i = 0 ; i < dcb_filecount ; i++)
-                if (strcmp(ptr, dcb_files[i].Name) == 0)
-                        return ;
+    for (i = 0 ; i < dcb_filecount ; i++)
+        if (strcmp(ptr, dcb_files[i].Name) == 0)
+            return ;
 
 	strcpy (dcb_files[dcb_filecount].Name, ptr) ;
 	dcb_files[dcb_filecount].SFile = size ;
 	dcb_fullname[dcb_filecount] = strdup(filename) ;
+
 	dcb_filecount++ ;
+
 }
 
 /* Hack para poder asignar ID's a los varspaces */
@@ -197,7 +196,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	}
 
 	/* Write the stub file */
-
 	if (stubname != NULL)
 	{
 		file * stub = file_open (stubname, "rb0");
@@ -235,7 +233,7 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	/* 1. Rellenar los datos de la cabecera */
 
 	memcpy (dcb.data.Header, "dcb\xD\xA\x1F\00\00", 8) ;
-	dcb.data.Version = DCB_VERSION ;
+	dcb.data.Version      = DCB_VERSION ;
 
 	dcb.data.NProcs       = procdef_count ;
 	dcb.data.NFiles       = dcb_filecount ;
@@ -373,15 +371,15 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
 	/* 4. Cálculo de offsets */
 
-	offset = DCB_HEADER_SIZE ;
+	offset = sizeof(DCB_HEADER_DATA) ;
 
-	dcb.data.OProcsTab    = offset ; offset += DCB_PROC_SIZE * dcb.data.NProcs ;
+	dcb.data.OProcsTab    = offset ; offset += sizeof(DCB_PROC_DATA) * dcb.data.NProcs ;
 	dcb.data.OStrings     = offset ; offset += 4 * dcb.data.NStrings ;
-	dcb.data.OGloVars     = offset ; offset += DCB_VAR_SIZE * dcb.data.NGloVars ;
-	dcb.data.OLocVars     = offset ; offset += DCB_VAR_SIZE * dcb.data.NLocVars ;
+	dcb.data.OGloVars     = offset ; offset += sizeof(DCB_VAR) * dcb.data.NGloVars ;
+	dcb.data.OLocVars     = offset ; offset += sizeof(DCB_VAR) * dcb.data.NLocVars ;
 	dcb.data.OLocStrings  = offset ; offset += 4 * dcb.data.NLocStrings ;
-	dcb.data.OID          = offset ; offset += DCB_ID_SIZE * dcb.data.NID ;
-	dcb.data.OVarSpaces   = offset ; offset += DCB_VARSPACE_SIZE * dcb.data.NVarSpaces ;
+	dcb.data.OID          = offset ; offset += sizeof(DCB_ID) * dcb.data.NID ;
+	dcb.data.OVarSpaces   = offset ; offset += sizeof(DCB_VARSPACE) * dcb.data.NVarSpaces ;
 	dcb.data.OText        = offset ; offset += dcb.data.SText ;
 	dcb.data.OImports     = offset ; offset += 4 * dcb.data.NImports ;
 	dcb.data.OGlobal      = offset ; offset += dcb.data.SGlobal ;
@@ -390,25 +388,25 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
 	for (n = 0 ; n < dcb.data.NVarSpaces ; n++)
 	{
-		dcb.varspace[n].OVars       = offset ; offset += DCB_VAR_SIZE * dcb.varspace[n].NVars ;
+		dcb.varspace[n].OVars       = offset ; offset += sizeof(DCB_VAR) * dcb.varspace[n].NVars ;
 	}
 
 	for (n = 0 ; n < dcb.data.NProcs ; n++)
     {
-        dcb.proc[n].data.OSentences  = offset ; offset += DCB_SENTENCE_SIZE * dcb.proc[n].data.NSentences ;
+        dcb.proc[n].data.OSentences  = offset ; offset += sizeof(DCB_SENTENCE) * dcb.proc[n].data.NSentences ;
         /* Privadas */
-        dcb.proc[n].data.OPriVars    = offset ; offset += DCB_VAR_SIZE * dcb.proc[n].data.NPriVars ;
+        dcb.proc[n].data.OPriVars    = offset ; offset += sizeof(DCB_VAR) * dcb.proc[n].data.NPriVars ;
 		dcb.proc[n].data.OPriStrings = offset ; offset += 4 * dcb.proc[n].data.NPriStrings ;
 		dcb.proc[n].data.OPrivate    = offset ; offset += dcb.proc[n].data.SPrivate ;
 		/* Publicas */
-		dcb.proc[n].data.OPubVars    = offset ; offset += DCB_VAR_SIZE * dcb.proc[n].data.NPubVars ;
+		dcb.proc[n].data.OPubVars    = offset ; offset += sizeof(DCB_VAR) * dcb.proc[n].data.NPubVars ;
 		dcb.proc[n].data.OPubStrings = offset ; offset += 4 * dcb.proc[n].data.NPubStrings ;
 		dcb.proc[n].data.OPublic     = offset ; offset += dcb.proc[n].data.SPublic ;
 		/* Code */
 		dcb.proc[n].data.OCode       = offset ; offset += dcb.proc[n].data.SCode ;
 	}
 
-	dcb.data.OFilesTab   = offset ; offset += DCB_FILE_SIZE * dcb.data.NFiles ;
+	dcb.data.OFilesTab   = offset ; offset += sizeof(DCB_FILE) * dcb.data.NFiles ;
 
 	for (n = 0 ; n < dcb.data.NFiles ; n++)
 	{
@@ -418,17 +416,17 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
 	/* 5. Guardar todo en disco ordenadamente */
 
-	file_write (fp, &dcb, DCB_HEADER_SIZE) ;
+	file_write (fp, &dcb, sizeof(DCB_HEADER_DATA)) ;
 
 	for (n = 0 ; n < dcb.data.NProcs ; n++)
-		file_write (fp, &dcb.proc[n], DCB_PROC_SIZE) ;
+		file_write (fp, &dcb.proc[n], sizeof(DCB_PROC_DATA)) ;
 
 	file_write (fp, string_offset, 4 * dcb.data.NStrings) ;
-	file_write (fp, dcb.glovar, DCB_VAR_SIZE * dcb.data.NGloVars) ;
-	file_write (fp, dcb.locvar, DCB_VAR_SIZE * dcb.data.NLocVars) ;
+	file_write (fp, dcb.glovar, sizeof(DCB_VAR) * dcb.data.NGloVars) ;
+	file_write (fp, dcb.locvar, sizeof(DCB_VAR) * dcb.data.NLocVars) ;
 	file_write (fp, local.stringvars, 4 * dcb.data.NLocStrings) ;
-	file_write (fp, dcb.id, DCB_ID_SIZE * dcb.data.NID) ;
-	file_write (fp, dcb.varspace, DCB_VARSPACE_SIZE * dcb.data.NVarSpaces) ;
+	file_write (fp, dcb.id, sizeof(DCB_ID) * dcb.data.NID) ;
+	file_write (fp, dcb.varspace, sizeof(DCB_VARSPACE) * dcb.data.NVarSpaces) ;
 	file_write (fp, string_mem, dcb.data.SText) ;
 	file_write (fp, &imports, 4 * dcb.data.NImports) ;
 	file_write (fp, globaldata->bytes, dcb.data.SGlobal) ;
@@ -448,19 +446,19 @@ int dcb_save (const char * filename, int options, const char * stubname)
 			v.ID     = var->code ;
 			v.Offset = var->offset ;
 
-			file_write (fp, &v, DCB_VAR_SIZE) ;
+			file_write (fp, &v, sizeof(DCB_VAR)) ;
 		}
 	}
 
 	for (n = 0 ; n < dcb.data.NProcs ; n++)
     {
-        file_write (fp, dcb.proc[n].sentence, DCB_SENTENCE_SIZE * dcb.proc[n].data.NSentences) ;
+        file_write (fp, dcb.proc[n].sentence, sizeof(DCB_SENTENCE) * dcb.proc[n].data.NSentences) ;
         /* Privadas */
-        file_write (fp, dcb.proc[n].privar, DCB_VAR_SIZE * dcb.proc[n].data.NPriVars) ;
+        file_write (fp, dcb.proc[n].privar, sizeof(DCB_VAR) * dcb.proc[n].data.NPriVars) ;
 		file_write (fp, procs[n]->privars->stringvars, 4 * dcb.proc[n].data.NPriStrings) ;
 		file_write (fp, procs[n]->pridata->bytes, dcb.proc[n].data.SPrivate) ;
         /* Publicas */
-		file_write (fp, dcb.proc[n].pubvar, DCB_VAR_SIZE * dcb.proc[n].data.NPubVars) ;
+		file_write (fp, dcb.proc[n].pubvar, sizeof(DCB_VAR) * dcb.proc[n].data.NPubVars) ;
 		file_write (fp, procs[n]->pubvars->stringvars, 4 * dcb.proc[n].data.NPubStrings) ;
 		file_write (fp, procs[n]->pubdata->bytes, dcb.proc[n].data.SPublic) ;
 		/* Code */
@@ -469,7 +467,7 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
     offset_dcbfiles = file_pos(fp) ;
     file_seek  (fp, offset_dcbfiles, SEEK_SET) ;
-	file_write (fp, dcb.file, DCB_FILE_SIZE * dcb.data.NFiles) ;
+	file_write (fp, dcb.file, sizeof(DCB_FILE) * dcb.data.NFiles) ;
 
 	for (n = 0 ; n < dcb.data.NFiles ; n++)
 	{
@@ -482,7 +480,7 @@ int dcb_save (const char * filename, int options, const char * stubname)
 		while (!file_eof(fp_r))
 		{
 			chunk_size = file_read  (fp_r, buffer, 8192) ;
-			file_write (fp,   buffer, chunk_size) ;
+			file_write (fp, buffer, chunk_size) ;
             if (chunk_size < 8192) {
                 break ;
             }
@@ -494,10 +492,9 @@ int dcb_save (const char * filename, int options, const char * stubname)
 		file_close (fp_r) ;
 	}
 
-
     offset = file_pos(fp) ;
 	file_seek  (fp, offset_dcbfiles, SEEK_SET) ;
-	file_write (fp, dcb.file, DCB_FILE_SIZE * dcb.data.NFiles) ;
+	file_write (fp, dcb.file, sizeof(DCB_FILE) * dcb.data.NFiles) ;
 
 	/* Write the stub signature */
 
@@ -510,10 +507,13 @@ int dcb_save (const char * filename, int options, const char * stubname)
 		}
 		dcb_signature;
 
+	    /* Voy al final del archivo */
+	    file_seek  (fp, offset, SEEK_SET) ;
+
 		strcpy (dcb_signature.magic, "DCB Stub\x1A\x0D\x0A");
 		dcb_signature.dcb_offset = (int)stubsize;
 
-		ARRANGE_DWORD(dcb_signature.dcb_offset);
+		ARRANGE_DWORD(&dcb_signature.dcb_offset);
 
 		file_write (fp, &dcb_signature, sizeof(dcb_signature));
 	}
@@ -543,5 +543,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	}
 
 	printf ("\n") ;
+
 	return 1 ;
 }

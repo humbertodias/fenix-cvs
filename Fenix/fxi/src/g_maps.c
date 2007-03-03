@@ -509,8 +509,7 @@ void bitmap_analize (GRAPH * bitmap)
 	{
 		for (y = 0 ; y < bitmap->height ; y++)
 		{
-			Uint8 * ptr = memchr ((Uint8 *)bitmap->data + bitmap->pitch*y,
-								  0, bitmap->width) ;
+			Uint8 * ptr = memchr ((Uint8 *)bitmap->data + bitmap->pitch*y, 0, bitmap->width) ;
 			if (ptr) break;
 		}
 		if (y == bitmap->height)

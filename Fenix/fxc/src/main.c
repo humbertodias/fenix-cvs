@@ -130,6 +130,16 @@ main (int argc, char **argv)
 #endif
 	langinfo[2] = 0 ;
 
+	srand (time(NULL)) ;
+
+	/* Init SDL */
+
+	if ( SDL_Init (SDL_INIT_VIDEO) < 0 )
+	{
+		printf ("SDL Init Error: %s\n", SDL_GetError()) ;
+		exit(1) ;
+	}
+
 	/* Get command line parameters */
 
 	for (i = 1 ; i < argc ; i++)

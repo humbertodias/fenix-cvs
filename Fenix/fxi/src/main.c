@@ -208,7 +208,7 @@ main (int argc, char **argv)
 
 			if (strcmp(dcb_signature.magic, DCB_MAGIC) == 0)
 			{
-				ARRANGE_DWORD (dcb_signature.dcb_offset);
+				ARRANGE_DWORD (&dcb_signature.dcb_offset);
 
 				filename = argv[0];
 				embedded = 1;
@@ -224,7 +224,6 @@ main (int argc, char **argv)
 	 		*ptr = 0 ;
 		}
 	}
-
 
  	if (fxi)
 	{
@@ -331,9 +330,8 @@ main (int argc, char **argv)
 	else
 	{
 		dcb_load_from(fp, dcb_signature.dcb_offset);
-		file_close (fp);
+/*		file_close (fp); */
 	}
-
 
 	/* If the dcb is not in debug mode, switch off the profiler */
 

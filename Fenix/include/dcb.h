@@ -63,8 +63,6 @@
 /* Please update the version's high-number between Fenix versions */
 #define DCB_VERSION 0x0500
 
-#define DCB_ID_SIZE sizeof(DCB_ID)
-
 typedef struct
 {
     Uint8   Name[60] ;
@@ -72,8 +70,6 @@ typedef struct
 }
 __PACKED
 DCB_ID ;
-
-#define DCB_FILE_SIZE       sizeof(DCB_FILE)
 
 #define DCB_FILE_COMPRESSED 1
 
@@ -87,8 +83,6 @@ typedef struct
 __PACKED
 DCB_FILE ;
 
-#define DCB_SENTENCE_SIZE sizeof(DCB_SENTENCE)
-
 typedef struct
 {
     Uint32  NFile ;
@@ -99,7 +93,6 @@ typedef struct
 __PACKED
 DCB_SENTENCE ;
 
-#define DCB_TYPEDEF_SIZE sizeof(DCB_TYPEDEF)
 #define NO_MEMBERS       0xFFFFFFFF
 
 typedef struct
@@ -111,8 +104,6 @@ typedef struct
 __PACKED
 DCB_TYPEDEF ;
 
-#define DCB_VAR_SIZE sizeof(DCB_VAR)
-
 typedef struct
 {
     DCB_TYPEDEF Type ;      /* 40 bytes */
@@ -123,8 +114,6 @@ typedef struct
 __PACKED
 DCB_VAR ;
 
-#define DCB_VARSPACE_SIZE sizeof(DCB_VARSPACE)
-
 typedef struct
 {
     Uint32  NVars ;
@@ -132,8 +121,6 @@ typedef struct
 }
 __PACKED
 DCB_VARSPACE ;
-
-#define DCB_PROC_SIZE  sizeof(DCB_PROC_DATA)
 
 typedef struct          /* Cabecera de cada proceso     */
 {
@@ -176,8 +163,6 @@ typedef struct          /* Cabecera de cada proceso     */
 }
 __PACKED
 DCB_PROC ;
-
-#define DCB_HEADER_SIZE     sizeof(DCB_HEADER_DATA)
 
 typedef struct          /* Cabecera general del fichero */
 {

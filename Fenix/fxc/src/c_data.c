@@ -76,9 +76,7 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
             count += subsize ;
             remaining -= subsize ;
         }
-        else if (token.type == IDENTIFIER && (
-            token.code == identifier_rightp ||
-            token.code == identifier_semicolon) )
+        else if (token.type == IDENTIFIER && ( token.code == identifier_rightp || token.code == identifier_semicolon) )
         {
             token_back() ;
             break ;
@@ -99,8 +97,9 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
             if (*t == TYPE_UNDEFINED)
             {
                 *t = typedef_base (res.type) ;
-                if (*t != TYPE_FLOAT && *t != TYPE_STRING && *t != TYPE_DWORD)
+                if (*t != TYPE_FLOAT && *t != TYPE_STRING && *t != TYPE_DWORD) {
                     compile_error (MSG_INCOMP_TYPE) ;
+                }
             }
             base = res.value ;
             if (*t == TYPE_FLOAT) base = *(int *)&res.fvalue ;
@@ -529,7 +528,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         }
 
         /* Tipos de datos derivados */
-        while (token.type == IDENTIFIER && token.code == identifier_pointer) {
+        while (token.type == IDENTIFIER && (token.code == identifier_pointer || token.code == identifier_multiply)) {
             is_pointer++ ;
             token_next() ;
         }
@@ -545,7 +544,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         while (is_pointer) {
             type = typedef_enlarge(type) ;
             type.chunk[0].type = TYPE_POINTER ;
-            basetype = TYPE_POINTER ;
+/*            basetype = TYPE_POINTER ; */
             is_pointer-- ;
             s = 0 ;
             v = 0 ;
@@ -661,6 +660,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
             n->size += typedef_size(type) ;
             n->vars[n->count].type = type ;
             n->count++ ;
+
             continue ;  /* No ; */
 
         } else if (token.type == IDENTIFIER && token.code == identifier_leftb) { /* Compila un array */
@@ -837,6 +837,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         n->count++ ;
 
         token_next() ;
+
         if (token.type == IDENTIFIER && token.code == identifier_comma) {
             if (this_is_array) {
                 // Restauro el tipo base? Splinter

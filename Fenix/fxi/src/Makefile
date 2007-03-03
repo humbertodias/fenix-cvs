@@ -54,7 +54,7 @@ COMMON_LIBS = -L/usr/local/lib -lz -lshlwapi
 CPP = gcc -E
 CPPFLAGS = 
 CYGPATH_W = echo
-DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.88d\" -DPACKAGE_STRING=\"fenix\ 0.88d\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.88d\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
+DEFS = -DPACKAGE_NAME=\"fenix\" -DPACKAGE_TARNAME=\"fenix\" -DPACKAGE_VERSION=\"0.89\" -DPACKAGE_STRING=\"fenix\ 0.89\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE=\"fenix\" -DVERSION=\"0.89\" -DPACKAGE=\"fenix\" -DVERSION=\"0.89\" -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 
 DEPDIR = .deps
 DO_FPG = 
 DO_FPG_FALSE = #
@@ -89,9 +89,9 @@ OBJEXT = o
 PACKAGE = fenix
 PACKAGE_BUGREPORT = 
 PACKAGE_NAME = fenix
-PACKAGE_STRING = fenix 0.88d
+PACKAGE_STRING = fenix 0.89
 PACKAGE_TARNAME = fenix
-PACKAGE_VERSION = 0.88d
+PACKAGE_VERSION = 0.89
 PATH_SEPARATOR = :
 SDL_CFLAGS = -I/usr/local/include/SDL -D_GNU_SOURCE=1 -Dmain=SDL_main
 SDL_CONFIG = /usr/local/bin/sdl-config
@@ -99,7 +99,7 @@ SDL_LIBS = -L/usr/local/lib -lmingw32 -lSDLmain -lSDL -mwindows
 SET_MAKE = 
 SHELL = /bin/sh
 STRIP = 
-VERSION = 0.88d
+VERSION = 0.89
 ac_ct_CC = gcc
 ac_ct_STRIP = 
 am__fastdepCC_FALSE = #
@@ -142,24 +142,25 @@ bin_PROGRAMS = fxi
 INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc -DDEBUG
 
 fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
-#-lvorbisfile -lvorbis
+
 fxi_LDFLAGS = --as-needed
 
 fxi_SOURCES = main.c dcbr.c instance.c strings.c \
-        i_main.c i_debug.c i_func.c \
-	    g_main.c g_maps.c g_blit.c g_texts.c g_pal.c g_draw.c \
-		g_systexts.c g_console.c g_scroll.c g_flic.c g_mode7.c \
-		img_png.c img_pcx.c sound.c pathfind.c fnc_exports.c \
-		g_conversion.c g_font.c g_fpg.c g_blendop.c f_bgload.c \
-		f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
-		../../common/dirs.c ../../common/regex.c \
-		../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c \
-		scaler_scanline.c scaler_normal.c scaler_hq2x.c scaler_scale2x.c mmx_main.c mmx_hspan.c
+              i_main.c i_debug.c i_func.c \
+	          g_main.c g_maps.c g_blit.c g_texts.c g_pal.c g_draw.c \
+		      g_systexts.c g_console.c g_scroll.c g_flic.c g_mode7.c \
+		      img_png.c img_pcx.c sound.c pathfind.c fnc_exports.c \
+		      g_conversion.c g_font.c g_fpg.c g_blendop.c f_bgload.c \
+		      f_cd.c f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c  \
+		      ../../common/dirs.c ../../common/regex.c \
+		      ../../common/files.c ../../common/xctype.c g_profiler.c i_saveload.c \
+		      scaler_scanline.c scaler_normal.c scaler_hq2x.c scaler_scale2x.c \
+		      mmx_main.c mmx_hspan.c
 
 
 #hacer un if con mmx para activarlo o no
 noinst_HEADERS = ../inc/fxi.h    ../../include/files.h ../../include/xctype.h \
-          ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
+                 ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
 
 subdir = fxi/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
@@ -187,33 +188,8 @@ fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 
 DEFAULT_INCLUDES =  -I. -I$(srcdir)
-depcomp = $(SHELL) $(top_srcdir)/depcomp
-am__depfiles_maybe = depfiles
-DEP_FILES = ./$(DEPDIR)/dcbr.Po ./$(DEPDIR)/dirs.Po \
-	./$(DEPDIR)/f_bgload.Po ./$(DEPDIR)/f_cd.Po \
-	./$(DEPDIR)/f_joystick.Po ./$(DEPDIR)/f_sort.Po \
-	./$(DEPDIR)/fbm.Po ./$(DEPDIR)/fgc.Po \
-	./$(DEPDIR)/files.Po ./$(DEPDIR)/fnc_exports.Po \
-	./$(DEPDIR)/fpl.Po ./$(DEPDIR)/g_blendop.Po \
-	./$(DEPDIR)/g_blit.Po ./$(DEPDIR)/g_console.Po \
-	./$(DEPDIR)/g_conversion.Po ./$(DEPDIR)/g_draw.Po \
-	./$(DEPDIR)/g_flic.Po ./$(DEPDIR)/g_font.Po \
-	./$(DEPDIR)/g_fpg.Po ./$(DEPDIR)/g_main.Po \
-	./$(DEPDIR)/g_maps.Po ./$(DEPDIR)/g_mode7.Po \
-	./$(DEPDIR)/g_pal.Po ./$(DEPDIR)/g_profiler.Po \
-	./$(DEPDIR)/g_scroll.Po ./$(DEPDIR)/g_systexts.Po \
-	./$(DEPDIR)/g_texts.Po ./$(DEPDIR)/i_copy.Po \
-	./$(DEPDIR)/i_debug.Po ./$(DEPDIR)/i_func.Po \
-	./$(DEPDIR)/i_main.Po ./$(DEPDIR)/i_saveload.Po \
-	./$(DEPDIR)/img_pcx.Po ./$(DEPDIR)/img_png.Po \
-	./$(DEPDIR)/instance.Po ./$(DEPDIR)/main.Po \
-	./$(DEPDIR)/mmx_hspan.Po ./$(DEPDIR)/mmx_main.Po \
-	./$(DEPDIR)/pathfind.Po ./$(DEPDIR)/regex.Po \
-	./$(DEPDIR)/scaler_hq2x.Po \
-	./$(DEPDIR)/scaler_normal.Po \
-	./$(DEPDIR)/scaler_scale2x.Po \
-	./$(DEPDIR)/scaler_scanline.Po ./$(DEPDIR)/sound.Po \
-	./$(DEPDIR)/strings.Po ./$(DEPDIR)/xctype.Po
+depcomp =
+am__depfiles_maybe =
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
@@ -271,166 +247,35 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-include ./$(DEPDIR)/dcbr.Po
-include ./$(DEPDIR)/dirs.Po
-include ./$(DEPDIR)/f_bgload.Po
-include ./$(DEPDIR)/f_cd.Po
-include ./$(DEPDIR)/f_joystick.Po
-include ./$(DEPDIR)/f_sort.Po
-include ./$(DEPDIR)/fbm.Po
-include ./$(DEPDIR)/fgc.Po
-include ./$(DEPDIR)/files.Po
-include ./$(DEPDIR)/fnc_exports.Po
-include ./$(DEPDIR)/fpl.Po
-include ./$(DEPDIR)/g_blendop.Po
-include ./$(DEPDIR)/g_blit.Po
-include ./$(DEPDIR)/g_console.Po
-include ./$(DEPDIR)/g_conversion.Po
-include ./$(DEPDIR)/g_draw.Po
-include ./$(DEPDIR)/g_flic.Po
-include ./$(DEPDIR)/g_font.Po
-include ./$(DEPDIR)/g_fpg.Po
-include ./$(DEPDIR)/g_main.Po
-include ./$(DEPDIR)/g_maps.Po
-include ./$(DEPDIR)/g_mode7.Po
-include ./$(DEPDIR)/g_pal.Po
-include ./$(DEPDIR)/g_profiler.Po
-include ./$(DEPDIR)/g_scroll.Po
-include ./$(DEPDIR)/g_systexts.Po
-include ./$(DEPDIR)/g_texts.Po
-include ./$(DEPDIR)/i_copy.Po
-include ./$(DEPDIR)/i_debug.Po
-include ./$(DEPDIR)/i_func.Po
-include ./$(DEPDIR)/i_main.Po
-include ./$(DEPDIR)/i_saveload.Po
-include ./$(DEPDIR)/img_pcx.Po
-include ./$(DEPDIR)/img_png.Po
-include ./$(DEPDIR)/instance.Po
-include ./$(DEPDIR)/main.Po
-include ./$(DEPDIR)/mmx_hspan.Po
-include ./$(DEPDIR)/mmx_main.Po
-include ./$(DEPDIR)/pathfind.Po
-include ./$(DEPDIR)/regex.Po
-include ./$(DEPDIR)/scaler_hq2x.Po
-include ./$(DEPDIR)/scaler_normal.Po
-include ./$(DEPDIR)/scaler_scale2x.Po
-include ./$(DEPDIR)/scaler_scanline.Po
-include ./$(DEPDIR)/sound.Po
-include ./$(DEPDIR)/strings.Po
-include ./$(DEPDIR)/xctype.Po
-
-distclean-depend:
-	-rm -rf ./$(DEPDIR)
-
 .c.o:
-	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" \
-	  -c -o $@ `test -f '$<' || echo '$(srcdir)/'`$<; \
-	then mv "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; \
-	else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; \
-	fi
-#	source='$<' object='$@' libtool=no \
-#	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(COMPILE) -c `test -f '$<' || echo '$(srcdir)/'`$<
+	$(COMPILE) -c `test -f '$<' || echo '$(srcdir)/'`$<
 
 .c.obj:
-	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" \
-	  -c -o $@ `if test -f '$<'; then $(CYGPATH_W) '$<'; else $(CYGPATH_W) '$(srcdir)/$<'`; \
-	then mv "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; \
-	else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; \
-	fi
-#	source='$<' object='$@' libtool=no \
-#	depfile='$(DEPDIR)/$*.Po' tmpdepfile='$(DEPDIR)/$*.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(COMPILE) -c `if test -f '$<'; then $(CYGPATH_W) '$<'; else $(CYGPATH_W) '$(srcdir)/$<'`
+	$(COMPILE) -c `if test -f '$<'; then $(CYGPATH_W) '$<'; else $(CYGPATH_W) '$(srcdir)/$<'`
 
 dirs.o: ../../common/dirs.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT dirs.o -MD -MP -MF "$(DEPDIR)/dirs.Tpo" \
-	  -c -o dirs.o `test -f '../../common/dirs.c' || echo '$(srcdir)/'`../../common/dirs.c; \
-	then mv "$(DEPDIR)/dirs.Tpo" "$(DEPDIR)/dirs.Po"; \
-	else rm -f "$(DEPDIR)/dirs.Tpo"; exit 1; \
-	fi
-#	source='../../common/dirs.c' object='dirs.o' libtool=no \
-#	depfile='$(DEPDIR)/dirs.Po' tmpdepfile='$(DEPDIR)/dirs.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.o `test -f '../../common/dirs.c' || echo '$(srcdir)/'`../../common/dirs.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.o `test -f '../../common/dirs.c' || echo '$(srcdir)/'`../../common/dirs.c
 
 dirs.obj: ../../common/dirs.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT dirs.obj -MD -MP -MF "$(DEPDIR)/dirs.Tpo" \
-	  -c -o dirs.obj `if test -f '../../common/dirs.c'; then $(CYGPATH_W) '../../common/dirs.c'; else $(CYGPATH_W) '$(srcdir)/../../common/dirs.c'`; \
-	then mv "$(DEPDIR)/dirs.Tpo" "$(DEPDIR)/dirs.Po"; \
-	else rm -f "$(DEPDIR)/dirs.Tpo"; exit 1; \
-	fi
-#	source='../../common/dirs.c' object='dirs.obj' libtool=no \
-#	depfile='$(DEPDIR)/dirs.Po' tmpdepfile='$(DEPDIR)/dirs.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.obj `if test -f '../../common/dirs.c'; then $(CYGPATH_W) '../../common/dirs.c'; else $(CYGPATH_W) '$(srcdir)/../../common/dirs.c'`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o dirs.obj `if test -f '../../common/dirs.c'; then $(CYGPATH_W) '../../common/dirs.c'; else $(CYGPATH_W) '$(srcdir)/../../common/dirs.c'`
 
 regex.o: ../../common/regex.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT regex.o -MD -MP -MF "$(DEPDIR)/regex.Tpo" \
-	  -c -o regex.o `test -f '../../common/regex.c' || echo '$(srcdir)/'`../../common/regex.c; \
-	then mv "$(DEPDIR)/regex.Tpo" "$(DEPDIR)/regex.Po"; \
-	else rm -f "$(DEPDIR)/regex.Tpo"; exit 1; \
-	fi
-#	source='../../common/regex.c' object='regex.o' libtool=no \
-#	depfile='$(DEPDIR)/regex.Po' tmpdepfile='$(DEPDIR)/regex.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.o `test -f '../../common/regex.c' || echo '$(srcdir)/'`../../common/regex.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.o `test -f '../../common/regex.c' || echo '$(srcdir)/'`../../common/regex.c
 
 regex.obj: ../../common/regex.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT regex.obj -MD -MP -MF "$(DEPDIR)/regex.Tpo" \
-	  -c -o regex.obj `if test -f '../../common/regex.c'; then $(CYGPATH_W) '../../common/regex.c'; else $(CYGPATH_W) '$(srcdir)/../../common/regex.c'`; \
-	then mv "$(DEPDIR)/regex.Tpo" "$(DEPDIR)/regex.Po"; \
-	else rm -f "$(DEPDIR)/regex.Tpo"; exit 1; \
-	fi
-#	source='../../common/regex.c' object='regex.obj' libtool=no \
-#	depfile='$(DEPDIR)/regex.Po' tmpdepfile='$(DEPDIR)/regex.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.obj `if test -f '../../common/regex.c'; then $(CYGPATH_W) '../../common/regex.c'; else $(CYGPATH_W) '$(srcdir)/../../common/regex.c'`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o regex.obj `if test -f '../../common/regex.c'; then $(CYGPATH_W) '../../common/regex.c'; else $(CYGPATH_W) '$(srcdir)/../../common/regex.c'`
 
 files.o: ../../common/files.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT files.o -MD -MP -MF "$(DEPDIR)/files.Tpo" \
-	  -c -o files.o `test -f '../../common/files.c' || echo '$(srcdir)/'`../../common/files.c; \
-	then mv "$(DEPDIR)/files.Tpo" "$(DEPDIR)/files.Po"; \
-	else rm -f "$(DEPDIR)/files.Tpo"; exit 1; \
-	fi
-#	source='../../common/files.c' object='files.o' libtool=no \
-#	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.o `test -f '../../common/files.c' || echo '$(srcdir)/'`../../common/files.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.o `test -f '../../common/files.c' || echo '$(srcdir)/'`../../common/files.c
 
 files.obj: ../../common/files.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT files.obj -MD -MP -MF "$(DEPDIR)/files.Tpo" \
-	  -c -o files.obj `if test -f '../../common/files.c'; then $(CYGPATH_W) '../../common/files.c'; else $(CYGPATH_W) '$(srcdir)/../../common/files.c'`; \
-	then mv "$(DEPDIR)/files.Tpo" "$(DEPDIR)/files.Po"; \
-	else rm -f "$(DEPDIR)/files.Tpo"; exit 1; \
-	fi
-#	source='../../common/files.c' object='files.obj' libtool=no \
-#	depfile='$(DEPDIR)/files.Po' tmpdepfile='$(DEPDIR)/files.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.obj `if test -f '../../common/files.c'; then $(CYGPATH_W) '../../common/files.c'; else $(CYGPATH_W) '$(srcdir)/../../common/files.c'`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o files.obj `if test -f '../../common/files.c'; then $(CYGPATH_W) '../../common/files.c'; else $(CYGPATH_W) '$(srcdir)/../../common/files.c'`
 
 xctype.o: ../../common/xctype.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT xctype.o -MD -MP -MF "$(DEPDIR)/xctype.Tpo" \
-	  -c -o xctype.o `test -f '../../common/xctype.c' || echo '$(srcdir)/'`../../common/xctype.c; \
-	then mv "$(DEPDIR)/xctype.Tpo" "$(DEPDIR)/xctype.Po"; \
-	else rm -f "$(DEPDIR)/xctype.Tpo"; exit 1; \
-	fi
-#	source='../../common/xctype.c' object='xctype.o' libtool=no \
-#	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.o `test -f '../../common/xctype.c' || echo '$(srcdir)/'`../../common/xctype.c
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.o `test -f '../../common/xctype.c' || echo '$(srcdir)/'`../../common/xctype.c
 
 xctype.obj: ../../common/xctype.c
-	if $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT xctype.obj -MD -MP -MF "$(DEPDIR)/xctype.Tpo" \
-	  -c -o xctype.obj `if test -f '../../common/xctype.c'; then $(CYGPATH_W) '../../common/xctype.c'; else $(CYGPATH_W) '$(srcdir)/../../common/xctype.c'`; \
-	then mv "$(DEPDIR)/xctype.Tpo" "$(DEPDIR)/xctype.Po"; \
-	else rm -f "$(DEPDIR)/xctype.Tpo"; exit 1; \
-	fi
-#	source='../../common/xctype.c' object='xctype.obj' libtool=no \
-#	depfile='$(DEPDIR)/xctype.Po' tmpdepfile='$(DEPDIR)/xctype.TPo' \
-#	$(CCDEPMODE) $(depcomp) \
-#	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.obj `if test -f '../../common/xctype.c'; then $(CYGPATH_W) '../../common/xctype.c'; else $(CYGPATH_W) '$(srcdir)/../../common/xctype.c'`
+	$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o xctype.obj `if test -f '../../common/xctype.c'; then $(CYGPATH_W) '../../common/xctype.c'; else $(CYGPATH_W) '$(srcdir)/../../common/xctype.c'`
 uninstall-info-am:
 
 ETAGS = etags
@@ -556,8 +401,8 @@ clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
 
 distclean: distclean-am
 
-distclean-am: clean-am distclean-compile distclean-depend \
-	distclean-generic distclean-tags
+distclean-am: clean-am distclean-compile distclean-generic \
+	distclean-tags
 
 dvi: dvi-am
 
@@ -597,11 +442,11 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 
 .PHONY: CTAGS GTAGS all all-am check check-am clean clean-binPROGRAMS \
 	clean-generic ctags distclean distclean-compile \
-	distclean-depend distclean-generic distclean-tags distdir dvi \
-	dvi-am info info-am install install-am install-binPROGRAMS \
-	install-data install-data-am install-exec install-exec-am \
-	install-info install-info-am install-man install-strip \
-	installcheck installcheck-am installdirs maintainer-clean \
+	distclean-generic distclean-tags distdir dvi dvi-am info \
+	info-am install install-am install-binPROGRAMS install-data \
+	install-data-am install-exec install-exec-am install-info \
+	install-info-am install-man install-strip installcheck \
+	installcheck-am installdirs maintainer-clean \
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am

@@ -156,8 +156,8 @@ static inline int diffYUV(int yuv1, int yuv2) {
 */
 }
 
-static inline hq2x_main ( int w1, int w2, int w3, int w4, int w5, int w6, int w7, int w8, int w9,
-                          Uint32 nextlineSrc, Uint32 nextlineDst, Uint16 *p, Uint16 *q, int skiplastline )
+static void inline hq2x_main ( int w1, int w2, int w3, int w4, int w5, int w6, int w7, int w8, int w9,
+                               Uint32 nextlineSrc, Uint32 nextlineDst, Uint16 *p, Uint16 *q, int skiplastline )
 {
 	int pattern = 0;
 

@@ -48,15 +48,15 @@ char * possible_paths[32] =
 	0
 } ;
 
-#define MAX_X_FILES 256
+int opened_files = 0;
+
+#define MAX_X_FILES 2048
 
 typedef struct
 {
 	char name[40] ;
 	int  offset ;
-	long pos ;
 	int  size ;
-	int  eof ;
 	FILE * fp ;
 }
 XFILE ;
@@ -75,8 +75,8 @@ void file_add_xfile (file * fp, long offset, char * name, int size)
 	x_file[x_files_count].fp = fp->fp ;
 	x_file[x_files_count].offset = offset ;
 	x_file[x_files_count].size = size ;
-	x_file[x_files_count].pos = offset ;
-	x_file[x_files_count].eof = 0 ;
+/*	x_file[x_files_count].pos = offset ;
+	x_file[x_files_count].eof = 0 ; */
 	strncpy (x_file[x_files_count].name, name, 39) ;
 	x_file[x_files_count].name[39] = 0 ;
 
@@ -96,21 +96,22 @@ int file_read (file * fp, void * buffer, int len)
 
 		xf = &x_file[fp->n] ;
 
-		if (len + xf->pos > xf->offset + xf->size)
+		if ((len + fp->pos) > (xf->offset + xf->size))
 		{
-			xf->eof = 1 ;
-			len = xf->size + xf->offset - xf->pos ;
+			fp->eof = 1 ;
+			len = xf->size + xf->offset - fp->pos ;
 		}
-		fseek (xf->fp, xf->pos, SEEK_SET) ;
+		fseek (xf->fp, fp->pos, SEEK_SET) ;
 		result = fread (buffer, 1, len, xf->fp) ;
-		xf->pos = ftell (xf->fp) ;
+		fp->pos = ftell (xf->fp) ;
 		return result ;
 	}
+
 	if (fp->type == F_GZFILE)
 	{
 		int result = gzread (fp->gz, buffer, len) ;
-		if ((fp->error = result < 0) != 0)
-                        result = 0 ;
+		if ((fp->error = (result < 0)) != 0)
+            result = 0 ;
 		return result ;
 	}
 
@@ -169,22 +170,22 @@ int file_gets (file * fp, char * buffer, int len)
 
 		xf = &x_file[fp->n] ;
 
-		fseek (xf->fp, xf->pos, SEEK_SET) ;
+		fseek (xf->fp, fp->pos, SEEK_SET) ;
 		while (l < len)
 		{
-			if (xf->pos >= xf->offset + xf->size)
+			if (fp->pos >= xf->offset + xf->size)
 			{
-				xf->eof = 1 ;
+				fp->eof = 1 ;
 				break ;
 			}
 			fread (ptr, 1, 1, xf->fp) ;
 			result++ ;
-			xf->pos++ ;
+			fp->pos++ ;
 			if (*ptr++ == '\n')
 				break ;
 		}
 		*ptr = 0 ;
-		xf->pos = ftell(xf->fp) ;
+		fp->pos = ftell(xf->fp) ;
 	}
 	else if (fp->type == F_GZFILE)
 	{
@@ -316,22 +317,23 @@ int file_write (file * fp, void * buffer, int len)
 
 		xf = &x_file[fp->n] ;
 
-		if (len + xf->pos > xf->offset + xf->size)
+		if ((len + fp->pos) > (xf->offset + xf->size))
 		{
-			xf->eof = 1 ;
-			len = xf->size + xf->offset - xf->pos ;
+			fp->eof = 1 ;
+			len = xf->size + xf->offset - fp->pos ;
 		}
-		fseek (xf->fp, xf->pos, SEEK_SET) ;
+		fseek (xf->fp, fp->pos, SEEK_SET) ;
 		result = fwrite (buffer, 1, len, xf->fp) ;
-		xf->pos = ftell (xf->fp) ;
+		fp->pos = ftell (xf->fp) ;
 		return result ;
 	}
+
 	if (fp->type == F_GZFILE)
 	{
 		int result = gzwrite (fp->gz, buffer, len) ;
-		if ((fp->error = result < 0) != 0)
-                        result = 0 ;
-		return result < len ? 0 : len ;
+		if ((fp->error = (result < 0)) != 0)
+            result = 0 ;
+		return ( result < len ) ? 0 : len ;
 	}
 
 
@@ -346,6 +348,7 @@ int file_size (file * fp)
 
 	if (fp->type == F_XFILE)
 		return x_file[fp->n].size ;
+
 	if (fp->type == F_GZFILE)
 	{
 		fprintf (stderr, "file_size: inválida en ficheros comprimidos\n") ;
@@ -364,7 +367,8 @@ int file_size (file * fp)
 int file_pos (file * fp)
 {
 	if (fp->type == F_XFILE)
-		return x_file[fp->n].pos - x_file[fp->n].offset ;
+		return fp->pos - x_file[fp->n].offset ;
+
 	if (fp->type == F_GZFILE)
 		return gztell(fp->gz) ;
 
@@ -381,15 +385,17 @@ int file_seek (file * fp, int pos, int where)
 		if (where == SEEK_END)
 			pos = x_file[fp->n].size - pos + 1 ;
 		else if (where == SEEK_CUR)
-			pos += x_file[fp->n].pos - x_file[fp->n].offset ;
+			pos += ( fp->pos - x_file[fp->n].offset );
 
 		if (x_file[fp->n].size < pos)
 			pos = x_file[fp->n].size ;
+
 		if (pos < 0) pos = 0 ;
 
-		x_file[fp->n].pos = pos + x_file[fp->n].offset ;
-		return x_file[fp->n].pos - x_file[fp->n].offset ;
+		fp->pos = pos + x_file[fp->n].offset ;
+		return pos ;
 	}
+
 	if (fp->type == F_GZFILE)
 	{
 		assert(fp->gz);
@@ -408,8 +414,10 @@ static int open_raw (file * f, const char * filename, const char * mode)
 	{
 		f->type = F_GZFILE ;
 		f->gz = gzopen (filename, mode) ;
+		f->eof  = 0 ;
 		if (f->gz) return 1 ;
 	}
+	f->eof  = 0 ;
 	f->type = F_FILE ;
 	f->fp = fopen (filename, mode) ;
 	if (f->fp) return 1 ;
@@ -432,7 +440,7 @@ file * file_open (const char * filename, char * mode)
 
 	f = (file *) malloc(sizeof(file)) ;
 	assert (f) ;
-	memset (f, 0, sizeof(f)) ;
+	memset (f, 0, sizeof(file)) ;
 	strncpy (f->name, filename, MAX_PATH);
 
 	c = filename ;
@@ -453,21 +461,28 @@ file * file_open (const char * filename, char * mode)
 		if (path[j] == '\\') path[j] = '/' ;
 #endif
 
-	if (strchr(mode,'r') && strchr(mode,'b'))
-	for (i = 0 ; i < x_files_count ; i++)
-	{
-		if (strcmp(name, x_file[i].name) == 0)
-		{
-			x_file[i].pos = x_file[i].offset ;
-			f->type = F_XFILE ;
-			f->n = i ;
-			return f ;
-		}
-	}
-
 	strcpy (here, path) ;
 	strcat (here, name) ;
-	if (open_raw (f, here, mode)) return f ;
+	if (open_raw (f, here, mode)) {
+        opened_files++;
+	    return f ;
+	}
+
+    /* Si archivo real no existe en disco */
+	if (strchr(mode,'r') && strchr(mode,'b') && !strchr(mode,'+') && !strchr(mode,'w')) {
+    	for (i = 0 ; i < x_files_count ; i++)
+    	{
+    		if (strcmp(name, x_file[i].name) == 0)
+    		{
+    			f->eof  = 0 ;
+    			f->pos  = x_file[i].offset ;
+    			f->type = F_XFILE ;
+    			f->n = i ;
+                opened_files++;
+    			return f ;
+    		}
+    	}
+    }
 
 	/* Busca por el directorio de la extensión (directorio FPG para FPG) */
 	if (strchr(name,'.'))
@@ -476,7 +491,10 @@ file * file_open (const char * filename, char * mode)
 		strcat (here, PATH_SEP) ;
 		strcat (here, path) ;
 		strcat (here, name) ;
-		if (open_raw (f, here, mode)) return f ;
+    	if (open_raw (f, here, mode)) {
+            opened_files++;
+	        return f ;
+	    }
 	}
 
 	for (i = 0 ; possible_paths[i] ; i++)
@@ -487,7 +505,10 @@ file * file_open (const char * filename, char * mode)
 		for (j = 0 ; here[j] ; j++)
 			if (here[j] == '\\') here[j] = '/' ;
 #endif
-		if (open_raw (f, here, mode)) return f ;
+    	if (open_raw (f, here, mode)) {
+            opened_files++;
+	        return f ;
+	    }
 	}
 
 	free (f) ;
@@ -500,12 +521,19 @@ void file_close (file * fp)
 {
 	if (fp == NULL)
 		return;
+
+/*
 	if (fp->type == F_XFILE)
-                x_file[fp->n].pos = x_file[fp->n].offset ;
+        fp->pos = x_file[fp->n].offset ;
+*/
 	if (fp->type == F_FILE)
 		fclose(fp->fp) ;
+
 	if (fp->type == F_GZFILE)
 		gzclose(fp->gz) ;
+
+    opened_files--;
+
 	free(fp) ;
 }
 
@@ -550,14 +578,14 @@ int file_eof (file * fp)
 {
 	if (fp->type == F_XFILE)
 	{
-		XFILE * f = &x_file[fp->n] ;
-		return f->eof ? 1:0;
+		return fp->eof ? 1:0;
 	}
+
 	if (fp->type == F_GZFILE)
-        {
-                if (fp->error) return 1 ;
-		return gzeof(fp->gz) ? 1:0;
-        }
+    {
+        if (fp->error) return 1 ;
+	    return gzeof(fp->gz) ? 1:0;
+    }
 
 	return feof(fp->fp) ? 1:0;
 }
@@ -569,8 +597,9 @@ FILE * file_fp (file * f)
 	if (f->type == F_XFILE)
 	{
 		XFILE * xf = &x_file[f->n] ;
-		fseek (xf->fp, xf->pos, SEEK_SET) ;
+		fseek (xf->fp, f->pos, SEEK_SET) ;
 		return xf->fp ;
 	}
+
 	return f->fp ;
 }

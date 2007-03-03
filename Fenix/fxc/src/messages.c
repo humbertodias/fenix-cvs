@@ -103,7 +103,8 @@
 #define MSG_CONVERSION			"Unsupported data type cast"
 #define MSG_PROC_ALREADY_DEFINED "Process already defined"
 #define MSG_FRAME_REQUIRES_INT  "FRAME requires an INT return value type"
-#define MSG_VARIABLE_ERROR         "Variable already defined as process, expected type or variable name"
+#define MSG_VARIABLE_ERROR      "Variable already defined as process, expected type or variable name"
+#define MSG_PROTO_ERROR         "Conflict with previous declaration"
 
 #else
 
@@ -185,6 +186,7 @@
 #define MSG_CONVERSION			"Conversión de tipo de dato no soportada"
 #define MSG_PROC_ALREADY_DEFINED "Proceso ya definido"
 #define MSG_FRAME_REQUIRES_INT  "FRAME requiere que el proceso devuelva un tipo INT"
-#define MSG_VARIABLE_ERROR         "Variable definida como proceso, se espera tipo o nombre de variable"
+#define MSG_VARIABLE_ERROR      "Variable definida como proceso, se espera tipo o nombre de variable"
+#define MSG_PROTO_ERROR         "Conflicto con declaracion previa"
 
 #endif

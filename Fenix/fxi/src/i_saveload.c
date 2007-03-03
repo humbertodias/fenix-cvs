@@ -233,7 +233,7 @@ static int savetype (file * fp, void * data, DCB_TYPEDEF * var)
 			case TYPE_STRING:
 				str = string_get(*(Uint32 *)data);
 				len = strlen(str);
-				ARRANGE_DWORD(len);
+				ARRANGE_DWORD(&len);
 				file_write (fp, &len, 4);
 				file_write (fp, (void*)str, len);
 				result += 4;
@@ -320,7 +320,7 @@ static int loadtype (file * fp, void * data, DCB_TYPEDEF * var)
 			case TYPE_STRING:
 				string_discard (*(Uint32*)data);
 				file_read (fp, &len, 4);
-				ARRANGE_DWORD(len);
+				ARRANGE_DWORD(&len);
 				str = malloc(len+1);
 				if (str == 0)
 				{

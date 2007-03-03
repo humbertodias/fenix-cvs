@@ -72,10 +72,11 @@ PROCDEF * procdef_new (int typeid, int id)
     proc->pubvars = varspace_new() ;
     /* (2006/11/19 23:15 GMT-03:00, Splinter - jj_arg@yahoo.com) */
 
-    proc->params  = -1 ;
-    proc->defined = 0 ;
-    proc->type    = TYPE_DWORD ;
-    proc->flags   = 0 ;
+    proc->params    = -1 ;
+    proc->defined   = 0 ;
+    proc->declared  = 0 ;
+    proc->type      = TYPE_DWORD ;
+    proc->flags     = 0 ;
 
     proc->sentence_count = 0 ;
     proc->sentences      = 0 ;

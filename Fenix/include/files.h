@@ -63,4 +63,6 @@ extern void   file_add_xfile   (file * fp, long offset, char * name, int size) ;
 extern int    file_eof         (file * fp) ;
 extern FILE * file_fp          (file * fp) ;
 
+extern int    opened_files;
+
 #endif

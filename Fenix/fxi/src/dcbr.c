@@ -149,13 +149,12 @@ int dcb_load_from (file * fp, int offset)
 	/* Lee el contenido del fichero */
 
 	file_seek (fp, offset, SEEK_SET);
-	file_read (fp, &dcb, DCB_HEADER_SIZE) ;
+	file_read (fp, &dcb, sizeof(DCB_HEADER_DATA)) ;
 
 	if (memcmp (dcb.data.Header, "dcb\xD\x0A\x1F\x00\x00", 8) != 0 ||
 	    (dcb.data.Version & 0xFF00) != (DCB_VERSION & 0xFF00))
 	{
-	/*	gr_error ("%s: no es un DCB version %d o compatible",
-				filename, DCB_VERSION >> 8) ;*/
+	/*	gr_error ("%s: no es un DCB version %d o compatible", filename, DCB_VERSION >> 8) ;*/
 		return 0 ;
 	}
 
@@ -187,7 +186,7 @@ int dcb_load_from (file * fp, int offset)
 	file_seek (fp, offset + dcb.data.OProcsTab, SEEK_SET) ;
 	for (n = 0 ; n < dcb.data.NProcs ; n++)
 	{
-		file_read (fp, &dcb.proc[n], DCB_PROC_SIZE) ;
+		file_read (fp, &dcb.proc[n], sizeof(DCB_PROC_DATA)) ;
 	}
 
 	/* Recupera los procesos */
@@ -241,16 +240,16 @@ int dcb_load_from (file * fp, int offset)
 
 		if (dcb.proc[n].data.NPriVars)
 		{
-			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
+			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
 			file_seek (fp, offset + dcb.proc[n].data.OPriVars, SEEK_SET) ;
-			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * DCB_VAR_SIZE) ;
+			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
 		}
 
 		if (dcb.proc[n].data.NPubVars)
 		{
-			dcb.proc[n].pubvar = (DCB_VAR *)malloc(dcb.proc[n].data.NPubVars * DCB_VAR_SIZE) ;
+			dcb.proc[n].pubvar = (DCB_VAR *)malloc(dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
 			file_seek (fp, offset + dcb.proc[n].data.OPubVars, SEEK_SET) ;
-			file_read (fp, dcb.proc[n].pubvar, dcb.proc[n].data.NPubVars * DCB_VAR_SIZE) ;
+			file_read (fp, dcb.proc[n].pubvar, dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
 		}
 	}
 
@@ -270,8 +269,7 @@ int dcb_load_from (file * fp, int offset)
 
 		for (n = 0 ; n < dcb.data.NFiles ; n++)
 		{
-			file_add_xfile (fp, dcb.file[n].OFile,
-				dcb.file[n].Name, dcb.file[n].SFile) ;
+			file_add_xfile (fp, dcb.file[n].OFile, dcb.file[n].Name, dcb.file[n].SFile) ;
 		}
 	}
 
@@ -290,39 +288,39 @@ int dcb_load_from (file * fp, int offset)
 	{
 		dcb.id = (DCB_ID *) malloc(sizeof(DCB_ID) * dcb.data.NID) ;
 		file_seek (fp, offset + dcb.data.OID, SEEK_SET) ;
-		file_read (fp, dcb.id, DCB_ID_SIZE * dcb.data.NID) ;
+		file_read (fp, dcb.id, sizeof(DCB_ID) * dcb.data.NID) ;
 	}
 
 	if (dcb.data.NGloVars)
 	{
 		dcb.glovar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.data.NGloVars) ;
 		file_seek (fp, offset + dcb.data.OGloVars, SEEK_SET) ;
-		file_read (fp, dcb.glovar, DCB_VAR_SIZE * dcb.data.NGloVars) ;
+		file_read (fp, dcb.glovar, sizeof(DCB_VAR) * dcb.data.NGloVars) ;
 	}
 
 	if (dcb.data.NLocVars)
 	{
 		dcb.locvar = (DCB_VAR *) malloc(sizeof(DCB_VAR) * dcb.data.NLocVars) ;
 		file_seek (fp, offset + dcb.data.OLocVars, SEEK_SET) ;
-		file_read (fp, dcb.locvar, DCB_VAR_SIZE * dcb.data.NLocVars) ;
+		file_read (fp, dcb.locvar, sizeof(DCB_VAR) * dcb.data.NLocVars) ;
 	}
 
 	if (dcb.data.NVarSpaces)
 	{
-		dcb.varspace = (DCB_VARSPACE *) malloc(DCB_VARSPACE_SIZE * dcb.data.NVarSpaces) ;
+		dcb.varspace = (DCB_VARSPACE *) malloc(sizeof(DCB_VARSPACE) * dcb.data.NVarSpaces) ;
 		dcb.varspace_vars = (DCB_VAR **) malloc(sizeof(DCB_VAR *) * dcb.data.NVarSpaces) ;
 		file_seek (fp, offset + dcb.data.OVarSpaces, SEEK_SET) ;
-		file_read (fp, dcb.varspace, DCB_VARSPACE_SIZE * dcb.data.NVarSpaces) ;
+		file_read (fp, dcb.varspace, sizeof(DCB_VARSPACE) * dcb.data.NVarSpaces) ;
 
 		for (n = 0 ; n < dcb.data.NVarSpaces ; n++)
 		{
 			dcb.varspace_vars[n] = 0 ;
 			if (!dcb.varspace[n].NVars) continue ;
 			dcb.varspace_vars[n] = (DCB_VAR *)
-				malloc (DCB_VAR_SIZE * dcb.varspace[n].NVars) ;
+				malloc (sizeof(DCB_VAR) * dcb.varspace[n].NVars) ;
 			file_seek (fp, offset + dcb.varspace[n].OVars, SEEK_SET) ;
 			file_read (fp, dcb.varspace_vars[n],
-				DCB_VAR_SIZE * dcb.varspace[n].NVars) ;
+				sizeof(DCB_VAR) * dcb.varspace[n].NVars) ;
 		}
 	}
 

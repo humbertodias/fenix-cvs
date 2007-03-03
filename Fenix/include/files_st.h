@@ -64,6 +64,8 @@ typedef struct
     int     n ;
     int     error ;
 	char	name[MAX_PATH];
+	long    pos ;
+	int     eof ;
 }
 file ;
 

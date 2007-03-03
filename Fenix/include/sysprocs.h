@@ -87,15 +87,15 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x51, "GET_JOY_BUTTON"        , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_get_button) },
     { 0x52, "GET_JOY_POSITION"      , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_get_position) },
     { 0x53, "SELECT_JOY"            , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_select) },
-	{ 0x54, "NUMBER_JOY"            , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_num) },
-	{ 0x55, "JOY_NAME"              , "I"     , TYPE_STRING , 1 , SYSMACRO(fxi_joy_name) },
-	{ 0x56, "JOY_BUTTONS"           , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_buttons) },
-	{ 0x57, "JOY_AXES"              , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_axes) },
+    { 0x54, "NUMBER_JOY"            , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_num) },
+    { 0x55, "JOY_NAME"              , "I"     , TYPE_STRING , 1 , SYSMACRO(fxi_joy_name) },
+    { 0x56, "JOY_BUTTONS"           , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_buttons) },
+    { 0x57, "JOY_AXES"              , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_joy_axes) },
 
     { 0x58, "GET_JOY_BUTTON"        , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_joy_get_button_specific) },
     { 0x59, "GET_JOY_POSITION"      , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_joy_get_position_specific) },
-	{ 0x5A, "JOY_BUTTONS"           , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_buttons_specific) },
-	{ 0x5B, "JOY_AXES"              , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_axes_specific) },
+    { 0x5A, "JOY_BUTTONS"           , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_buttons_specific) },
+    { 0x5B, "JOY_AXES"              , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_joy_axes_specific) },
 
 
     /* Inicialización y carga */
@@ -288,8 +288,8 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x13F, "SET_WAV_VOLUME"       , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_wav_volume) },
     { 0x140, "FADE_MUSIC_IN"        , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_fade_music_in) },
     { 0x141, "FADE_MUSIC_OFF"       , "I"    , TYPE_DWORD   , 1 , SYSMACRO(fxi_fade_music_off) },
-	{ 0x142, "SET_CHANNEL_VOLUME"   , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_channel_volume) },
-	{ 0x143, "RESERVE_CHANNELS"     , "I"    , TYPE_DWORD   , 1 , SYSMACRO(fxi_reserve_channels) },
+    { 0x142, "SET_CHANNEL_VOLUME"   , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_channel_volume) },
+    { 0x143, "RESERVE_CHANNELS"     , "I"    , TYPE_DWORD   , 1 , SYSMACRO(fxi_reserve_channels) },
     { 0x148, "SET_PANNING"          , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_set_panning) },
     { 0x149, "SET_POSITION"         , "III"  , TYPE_DWORD   , 3 , SYSMACRO(fxi_set_position) },
     { 0x14A, "SET_DISTANCE"         , "II"   , TYPE_DWORD   , 2 , SYSMACRO(fxi_set_distance) },
@@ -340,7 +340,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x17E, "MOVE_DRAW"            , "III"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_move_drawing) },
     { 0x17F, "DRAWING_ALPHA"        , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_drawing_alpha) },
 
-	/* Nuevas funciones en la 0.84 */
+    /* Nuevas funciones en la 0.84 */
     { 0x180, "CD"                   , ""      , TYPE_STRING , 0 , SYSMACRO(fxi_cd) } ,
     { 0x181, "CHDIR"                , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_chdir) },
     { 0x182, "MKDIR"                , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_mkdir) } ,
@@ -360,7 +360,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x19E, "SAVE_PAL"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_save_pal) },
     { 0x19F, "SAVE_FPL"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_save_fpl) },
 
-	/* Nuevas funciones en la 0.85 */
+    /* Nuevas funciones en la 0.85 */
     { 0x1A0, "#COPY#"               , "PV++"  , TYPE_POINTER, 4 , SYSMACRO(fxi_copy_struct) },
     { 0x1A1, "LOAD_FBM"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_load_fbm) },
     { 0x1A2, "SAVE_FBM"             , "IIS"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_save_fbm) },
@@ -377,13 +377,13 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x1AD, "CD_RESUME"            , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_resume) },
     { 0x1AE, "CD_EJECT"             , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_eject) },
     { 0x1AF, "MINIMIZE"             , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_minimize) },
-	{ 0x1B0, "MOVE_WINDOW"          , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_move_window) },
+    { 0x1B0, "MOVE_WINDOW"          , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_move_window) },
     { 0x1B1, "KSORT"                , "V++V++", TYPE_DWORD  , 6 , SYSMACRO(fxi_ksort) },
     { 0x1B2, "KSORT"                , "V++V++I",TYPE_DWORD  , 7 , SYSMACRO(fxi_ksort_n) },
     { 0x1B3, "SORT"                 , "V++I"  , TYPE_DWORD  , 4 , SYSMACRO(fxi_sort_n) },
     { 0x1B4, "SORT"                 , "V++"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_sort) },
-	{ 0x1B5, "LOAD_FPG"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fpg) },
-	{ 0x1B6, "LOAD_FGC"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fgc) },
+    { 0x1B5, "LOAD_FPG"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fpg) },
+    { 0x1B6, "LOAD_FGC"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fgc) },
 
     { 0    , 0                      , ""      , 0           , 0 , 0  }
 } ;

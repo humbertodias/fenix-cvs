@@ -5,17 +5,17 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- */ 
- 
+ */
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -40,7 +40,7 @@ char * policy = "wb" ;
 #define AC_PALETTE 	2
 #define AC_ADD   	3
 #define AC_DELETE	4
-#define AC_EXTRACT      5 
+#define AC_EXTRACT      5
 #define AC_16BITS	6
 #define AC_CREATE	7
 
@@ -147,10 +147,10 @@ MAP * png_load (const char * filename)
 	unsigned int n, x ;
 	Uint16 * ptr ;
 	Uint32 * orig ;
-	Uint32 row[2048] ;
+	Uint32 *row ;
 	FILE * png ;
 
-	png_bytep	rowpointers[2048] ;
+	png_bytep	*rowpointers ;
 
 	png_structp	png_ptr ;
 	png_infop	info_ptr, end_info ;
@@ -158,8 +158,8 @@ MAP * png_load (const char * filename)
 	int		depth, color ;
 
 	/* Opción de especificar un número de código */
-	
-	if (strchr(filename, ':') && isdigit(*filename)) 
+
+	if (strchr(filename, ':') && isdigit(*filename))
 	{
 		png_code = atoi(filename) ;
 		filename = strchr(filename, ':')+1 ;
@@ -193,18 +193,30 @@ MAP * png_load (const char * filename)
 	png_read_info (png_ptr, info_ptr) ;
 	png_get_IHDR (png_ptr, info_ptr, &width, &height, &depth, &color, 0, 0 , 0) ;
 
+
+    row = malloc( sizeof(Uint32) * width );
+    if ( !row ) {
+		fclose (png) ;
+        return 0 ;
+    }
+
+    rowpointers = malloc( sizeof(png_bytep) * height );
+    if ( !rowpointers ) {
+		fclose (png) ;
+        free ( row ) ;
+        return 0 ;
+    }
+
 	if (color == PNG_COLOR_TYPE_GRAY || color == PNG_COLOR_TYPE_GRAY_ALPHA)
 		fatal_error ("No se soportan PNG en escala de grises") ;
-	if (height > 2048 || width > 2048) 
-		fatal_error ("PNG demasiado grande") ;
 
 	/* Configura los distintos modos disponibles */
 
-	if (depth < 8) 
+	if (depth < 8)
 		png_set_expand(png_ptr) ;
-	if (depth == 16) 
+	if (depth == 16)
 		png_set_strip_16(png_ptr) ;
-	if (color == PNG_COLOR_TYPE_RGB) 
+	if (color == PNG_COLOR_TYPE_RGB)
 		png_set_filler (png_ptr, 0xFF, PNG_FILLER_AFTER) ;
 	png_set_bgr(png_ptr) ;
 
@@ -214,7 +226,12 @@ MAP * png_load (const char * filename)
 
 	//bitmap = bitmap_new (0, width, height, color == PNG_COLOR_TYPE_PALETTE ? 8 : 16) ;
 	bitmap = (MAP *) malloc(sizeof(MAP)) ;
-	if (!bitmap) return 0 ;
+	if (!bitmap) {
+		fclose (png) ;
+        free ( rowpointers ) ;
+        free ( row ) ;
+	    return 0 ;
+	}
 	bitmap->palette       = (void *)malloc(PALETTE_SIZE) ;
 	bitmap->data          = malloc(width*height*(color == PNG_COLOR_TYPE_PALETTE ? 1:2)) ;
 	bitmap->cpoints       = 0 ;
@@ -264,7 +281,7 @@ MAP * png_load (const char * filename)
 			orig = row ;
 			for (x = 0 ; x < width ; x++)
 			{
-				if ((*orig) & 0x80000000) 
+				if ((*orig) & 0x80000000)
 				{
 				  *ptr = ((*orig & 0x0000F8) >> 3)|
 					 ((*orig & 0x00FC00) >> 5)|
@@ -281,6 +298,8 @@ MAP * png_load (const char * filename)
 
 	png_read_end (png_ptr, 0) ;
 	fclose (png) ;
+    free ( rowpointers ) ;
+    free ( row ) ;
 	return bitmap ;
 }
 
@@ -288,7 +307,7 @@ MAP * png_load (const char * filename)
 
 MAP * load_map (const char * filename)
 {
-	gzFile * file ; 
+	gzFile * file ;
 	MAP * map ;
 	int error = 0, len, clen, force_code = -1 ;
 
@@ -298,7 +317,7 @@ MAP * load_map (const char * filename)
 		if (map) return map ;
 	}
 
-	if (strchr(filename, ':') && isdigit(*filename)) 
+	if (strchr(filename, ':') && isdigit(*filename))
 	{
 		force_code = atoi(filename) ;
 		filename = strchr(filename, ':')+1 ;
@@ -334,7 +353,7 @@ MAP * load_map (const char * filename)
 		if (gzread (file, map->palette, PALETTE_SIZE) < PALETTE_SIZE) error = 1 ;
 	}
 
-	gzread (file, &map->n_flags, 2) ; 
+	gzread (file, &map->n_flags, 2) ;
 
 	if (map->n_flags & F_NCPOINTS)
 	{
@@ -442,7 +461,7 @@ void fpg_list (const char * filename)
 	Uint16 x, y, frames ;
 
 	file = fpg_open (filename, &is_16bits) ;
-	if (!file) 
+	if (!file)
 	{
 		printf ("\n") ;
 		return ;
@@ -452,7 +471,7 @@ void fpg_list (const char * filename)
 
 	if (!is_16bits) gzseek (file, PALETTE_SIZE, SEEK_CUR) ;
 
-	printf ("# Contenido del fichero %s (%d bits):\n\n", 
+	printf ("# Contenido del fichero %s (%d bits):\n\n",
 			filename, is_16bits ? 16 : 8) ;
 
 	while (!gzeof(file))
@@ -624,7 +643,7 @@ void fpg_process(const char * filename, int * nfile)
 	static int    buffer_len = 0 ;
 
 	static char * palette ;
-	
+
 	/* Abre o crea el fichero */
 
 	if (action == AC_CREATE)
@@ -645,7 +664,7 @@ void fpg_process(const char * filename, int * nfile)
 		for (n = (*nfile)+1 ; n < n_files ; n++)
 		{
 			maps[n_maps] = load_map (files[n]) ;
-			if (maps[n_maps]) 
+			if (maps[n_maps])
 			{
 				if (!palette_file) palette_file = files[n] ;
 				if (maps[n_maps]->header.code > 0 &&
@@ -667,7 +686,7 @@ void fpg_process(const char * filename, int * nfile)
 			}
 		}
 		*nfile = n_files ;
-		if (n_maps == 0 && action == AC_ADD) 
+		if (n_maps == 0 && action == AC_ADD)
 			printf ("Aviso: el fichero FPG se creará vacío\n") ;
 	}
 
@@ -676,7 +695,7 @@ void fpg_process(const char * filename, int * nfile)
 	if (!is_16bits)
 	{
 		palette = (char *) malloc (PALETTE_SIZE) ;
-		
+
 		if (gzread (file, palette, PALETTE_SIZE) < (int)PALETTE_SIZE)
 		{
 			fatal_error ("%s: fichero truncado\n", filename) ;
@@ -747,7 +766,7 @@ mainloop:
 	if (action != AC_CREATE)
 	while (!gzeof(file))
 	{
-		if (gzread (file, &map, sizeof(FPG_MAPHEADER)) 
+		if (gzread (file, &map, sizeof(FPG_MAPHEADER))
 				< (int)sizeof(FPG_MAPHEADER))
 			break ;
 
@@ -764,7 +783,7 @@ mainloop:
 
 		/* Extrae gráficos */
 
-		if (action == AC_EXTRACT) 
+		if (action == AC_EXTRACT)
 		for (n = (*nfile)+1 ; n_files < 2 || n < n_files ; n++)
 		{
 			MAP_HEADER h ;
@@ -894,7 +913,7 @@ mainloop:
 
 		/* Pasa los gráficos al nuevo fichero */
 
-		if (gzwrite (ofile, &map, sizeof(map)) 
+		if (gzwrite (ofile, &map, sizeof(map))
 				< (int)sizeof(map))
 		{
 			fatal_error ("%s: error de escritura\n", output_filename) ;
@@ -1026,7 +1045,7 @@ mainloop:
 		}
 		*nfile = n_files ;
 	}
-	
+
 	printf ("\n") ;
 	gzclose (ofile) ;
 	gzclose (file) ;
@@ -1039,7 +1058,7 @@ mainloop:
 	}
 	else unlink (output_filename) ;
 
-	if (action == AC_DELETE || action == AC_EXTRACT) 
+	if (action == AC_DELETE || action == AC_EXTRACT)
 		*nfile = n_files ;
 }
 
@@ -1079,7 +1098,7 @@ int main (int argc, char ** argv)
 
 			while (*ptr)
 			{
-				if (isdigit(*ptr)) 
+				if (isdigit(*ptr))
 				{
 					policy = strdup ("wb ") ;
 					policy[2] = *ptr ;

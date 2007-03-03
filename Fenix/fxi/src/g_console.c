@@ -377,6 +377,8 @@ console_vars[] =
         { "CONSOLE_LINES",      &console_lines,         CON_DWORD },
         { "CONSOLE_COLUMNS",    &console_columns,       CON_DWORD },
 
+        { "FILES",              &opened_files,          CON_DWORD },
+
 } ;
 
 static char * describe_type (DCB_TYPEDEF type, int from) ;
@@ -541,7 +543,7 @@ void gr_con_do (const char * command)
             "QUIT             Kill the program and exit\n\n"
             "You can evaluate free expressions in the console,\n"
             "and you can see or change local, public and private vars\n"
-            "using the . operator (65535.X, MAIN.X, etc.)\n");
+            "using the '.' operator (65535.X, MAIN.X, etc.)\n");
         return;
     }
 
@@ -650,18 +652,24 @@ static char * show_value (DCB_TYPEDEF type, void * data)
     char * newbuffer ;
     int subsize;
     unsigned int n ;
+    unsigned int count ;
 
     switch (type.BaseType[0])
     {
         case TYPE_ARRAY:
+            count = type.Count[0];
+
             type = reduce_type(type) ;
             subsize = type_size(type) ;
-            if (type.BaseType[0] == TYPE_STRUCT)
+            if (type.BaseType[0] == TYPE_STRUCT) {
                 return "" ;
+            }
             newbuffer = (char *) malloc(256) ;
             strcpy (newbuffer, "= (") ;
-            for (n = 0 ; n < type.Count[0] ; n++)
+            for (n = 0 ; n < count ; n++)
             {
+                if (n)
+                    strcat (newbuffer, ", ") ;
                 show_value (type, data) ;
                 if (strlen(newbuffer) + strlen(buffer) > 30)
                 {
@@ -669,10 +677,9 @@ static char * show_value (DCB_TYPEDEF type, void * data)
                     break ;
                 }
                 strcat (newbuffer, buffer + 2) ;
-                strcat (newbuffer, ", ") ;
                 data = (Uint8*)data + subsize ;
             }
-            strcat (buffer, ")") ;
+            strcat (newbuffer, ")") ;
             strcpy (buffer, newbuffer) ;
             free(newbuffer) ;
             return buffer ;

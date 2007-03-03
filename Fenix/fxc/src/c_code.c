@@ -240,7 +240,7 @@ int compile_sizeof (VARSPACE * here)
 
     /* Base datatypes */
 
-         if (token.code == identifier_pointer) base = 4 ;
+         if (token.code == identifier_pointer || token.code == identifier_multiply) base = 4 ;
     else if (token.code == identifier_dword)   base = 4 ;
     else if (token.code == identifier_int)     base = 4 ;
     else if (token.code == identifier_string)  base = 4 ;
@@ -257,7 +257,7 @@ int compile_sizeof (VARSPACE * here)
     if (base) {
         for (;;) {
             token_next() ;
-            if (token.type == IDENTIFIER && token.code == identifier_pointer) /* "POINTER" */
+            if (token.type == IDENTIFIER && (token.code == identifier_pointer || token.code == identifier_multiply)) /* "POINTER" */
             {
                 base = 4 ;
                 continue ;
@@ -930,7 +930,7 @@ expresion_result compile_cast ()
 
     // Check for pointers to defined types
 
-    while (token.type == IDENTIFIER && token.code == identifier_pointer) /* "POINTER" */
+    while (token.type == IDENTIFIER && (token.code == identifier_pointer || token.code == identifier_multiply)) /* "POINTER" */
     {
         type = typedef_pointer(type);
         tokens++;
@@ -1450,7 +1450,9 @@ expresion_result compile_factor ()
     {
         part = compile_factor() ;
         if (!part.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
-        if (typedef_is_string(part.type)) compile_error (MSG_INCOMP_TYPE) ;
+        if (typedef_is_string(part.type)) {
+            compile_error (MSG_INCOMP_TYPE) ;
+        }
         if (typedef_is_pointer(part.type))
              codeblock_add (code,  MN_INC, typedef_size(typedef_reduce(part.type))) ;
         else codeblock_add (code, mntype(part.type, 0) | MN_INC, 1) ;
@@ -1463,7 +1465,9 @@ expresion_result compile_factor ()
     {
         part = compile_factor() ;
         if (!part.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
-        if (typedef_is_string(part.type)) compile_error (MSG_INCOMP_TYPE) ;
+        if (typedef_is_string(part.type)) {
+            compile_error (MSG_INCOMP_TYPE) ;
+        }
         if (typedef_is_pointer(part.type))
              codeblock_add (code,  MN_DEC, typedef_size(typedef_reduce(part.type))) ;
         else codeblock_add (code, mntype(part.type, 0) | MN_DEC, 1) ;
@@ -1512,7 +1516,9 @@ expresion_result compile_factor ()
         else if (token.type == IDENTIFIER && token.code == identifier_plusplus) /* Operador ++ posterior */
         {
             if (!part.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
-            if (typedef_is_string(part.type)) compile_error (MSG_INCOMP_TYPE) ;
+            if (typedef_is_string(part.type)) {
+                compile_error (MSG_INCOMP_TYPE) ;
+            }
             if (typedef_is_pointer(part.type))
                  codeblock_add (code,  MN_POSTINC, typedef_size(typedef_reduce(part.type))) ;
             else codeblock_add (code, mntype(part.type, 0) | MN_POSTINC, 1) ;
@@ -1523,7 +1529,9 @@ expresion_result compile_factor ()
         else if (token.type == IDENTIFIER && token.code == identifier_minusminus) /* Operador -- posterior */
         {
             if (!part.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
-            if (typedef_is_string(part.type)) compile_error (MSG_INCOMP_TYPE) ;
+            if (typedef_is_string(part.type)) {
+                compile_error (MSG_INCOMP_TYPE) ;
+            }
             if (typedef_is_pointer(part.type))
                  codeblock_add (code,  MN_POSTDEC, typedef_size(typedef_reduce(part.type))) ;
             else codeblock_add (code, mntype(part.type, 0) | MN_POSTDEC, 1) ;

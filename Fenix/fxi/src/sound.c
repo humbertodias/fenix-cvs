@@ -36,8 +36,6 @@
 #pragma comment (lib, "SDL_mixer")
 
 
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,6 +47,55 @@ int sound_active=0;     //variable para comprobar si el sonido está activado.
 
 static SDL_CD* cdrom ;
 
+/* ------------------------------------- */
+/* Interfaz SDL_RWops Fenix              */
+/* ------------------------------------- */
+
+static int SDLCALL fenix_seek(SDL_RWops *context, int offset, int whence)
+{
+    return(file_seek(context->hidden.unknown.data1, offset, whence));
+}
+
+static int SDLCALL fenix_read(SDL_RWops *context, void *ptr, int size, int maxnum)
+{
+	int ret = file_read(context->hidden.unknown.data1, ptr, size*maxnum);
+    if (ret>0)
+        ret /= size;
+	return(ret);
+}
+
+static int SDLCALL fenix_write(SDL_RWops *context, const void *ptr, int size, int num)
+{
+    int ret = file_write(context->hidden.unknown.data1, ptr, size*num);
+    if (ret>0)
+        ret /= size;
+	return(ret);
+}
+
+static int SDLCALL fenix_close(SDL_RWops *context)
+{
+	if ( context ) {
+	    file_close(context->hidden.unknown.data1);
+		SDL_FreeRW(context);
+	}
+	return(0);
+}
+
+SDL_RWops *SDL_RWFromFenixFP(file *fp)
+{
+	SDL_RWops *rwops = NULL;
+
+	rwops = SDL_AllocRW();
+
+	if ( rwops != NULL ) {
+		rwops->seek = fenix_seek;
+		rwops->read = fenix_read;
+		rwops->write = fenix_write;
+		rwops->close = fenix_close;
+		rwops->hidden.unknown.data1 = fp;
+	}
+	return(rwops);
+}
 
 
 /*
@@ -177,16 +224,22 @@ void sound_close()
 int load_song (const char * filename)
 {
 	Mix_Music *music = NULL;
+	file      *fp;
 
 	if (audio_initialized == 0)
 		sound_init();
 	if (sound_active==0) return(-1);
 
-	music = Mix_LoadMUS(filename);
+    fp=file_open(filename, "rb");
+    if (!fp)
+        return (-1);
+
+    music = Mix_LoadMUS_RW(SDL_RWFromFenixFP(fp));
 
 	if ( music == NULL ) {
-			gr_con_printf("Couldn't load %s: %s\n",filename, SDL_GetError());
-			return(-1);
+	    file_close(fp);
+		gr_con_printf("Couldn't load %s: %s\n",filename, SDL_GetError());
+		return(-1);
 	} else {
 		return ((int)music);
 	}
@@ -507,16 +560,21 @@ int set_song_volume (int volume)
 
 int load_wav (const char * filename)
 {
-	static Mix_Chunk *music = NULL;
+	Mix_Chunk *music = NULL;
+	file      *fp;
 
 	if (audio_initialized == 0)
 		sound_init();
 	if (sound_active==0) return(-1);
 
-	music = Mix_LoadWAV(filename);
+    fp=file_open(filename, "rb");
+    if (!fp)
+        return (-1);
+
+	music = Mix_LoadWAV_RW(SDL_RWFromFenixFP(fp),1);
 
 	if ( music == NULL ) {
-		gr_con_printf("Couldn't load %s: %s\n",filename, SDL_GetError());
+ 		gr_con_printf("Couldn't load %s: %s\n",filename, SDL_GetError());
 		return(0);
 	} else {
 		return ((int)music);

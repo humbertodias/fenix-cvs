@@ -75,6 +75,7 @@ typedef struct _procdef
 	int identifier ;
 	int params ;
 	int defined ;
+	int declared ;
 	int flags ;
 
 	BASETYPE   paramtype[MAX_PARAMS] ;

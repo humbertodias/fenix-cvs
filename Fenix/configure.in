@@ -1,4 +1,4 @@
-AC_INIT(fenix,0.88d)
+AC_INIT(fenix,0.89)
 
 AC_CANONICAL_SYSTEM
 AC_ARG_PROGRAM
@@ -73,6 +73,8 @@ case "$target_os" in
 esac
 
 AM_INIT_AUTOMAKE(1.6)
+AM_INIT_AUTOMAKE(no-dependencies)
+
 AC_PROG_INSTALL
 
 dnl Check for compilers

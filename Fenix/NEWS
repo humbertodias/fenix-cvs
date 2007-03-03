@@ -1,3 +1,48 @@
+0.89
+- Se corrije y se deja funcional todo el esquema de stub.
+- Se agrega inicializacion de la SDL en el compilador, antes no lo hacia,
+  entonces no se guardaban los datos segun byteorder.
+- Correccion en visualizacion de arrays en consola de debug.
+- Fix general al modulo files, para carga de archivos.
+- Modificacion del sound.c para dar soporte a carga desde un archivo stub
+  de los sonidos SDL. (Tambien usada ahora para archivos comunes)
+- Se corrigen byteorder en algunos cuantos datos.
+- Se quita limite de tamano en carga y grabacion de png.
+- Se corrige bug en grabacion de strings a archivos.
+- Se agrega variable de consola de debug "FILES" que muestra
+  la cantidad de archivos en uso (abiertos).
+- Correccion de bug en acceso/operacion con variables locales, publicas y privadas,
+  lo que provocaba extranos comportamientos con datos tipo BYTE y WORD (y variantes)
+- Se agrega identificador "DECLARE" que nos permite declarar prototipos de funciones/procesos,
+  con sus variables, antes de su uso.
+  Esto es el punto pendiente que quedaba para completar el sistema de variables publicas.
+  Por ejemplo:
+
+  /* Declaracion del prototipo */
+  declare process localvar()
+     public
+         priv1; // Variable Local
+         glob1; // Variable Local
+     private
+         int text1, text2, text3, text4, text5;
+     end
+  end
+
+  /* Funcion */
+  process localvar();
+  /* Si ya se hizo previamente un DECLARE de este proceso no se permiten
+     declarar variables en este punto */
+  begin
+    loc1=0;
+    glob1=0;
+    while(1); frame();end
+  end
+
+- POINTER deja de ser basetype, que hacia que expresiones del tipo
+  "string pointer pointer a, pointer b;" transmitan incrementalmente
+  la cantidad de "pointers" entre cada una de las variables declaradas,
+  el verdadero basetype de la linea ejemplo es "string".
+
 0.88d
 - Fix assert en compilacion donde las funciones no coinciden en la cantidad de parametros
 - Si bien no eran necesarias, se agregan las siguientes funciones por cuestion de claridad:
@@ -5,6 +50,7 @@
     UNLOAD_FGC
     UNLOAD_FBM
 - Posibilidad de cambiar tamaño de la consola de debug
+  (Variables de debug: CONSOLE_LINES, CONSOLE_COLUMNS)
 - Correccion en actualizacion menores de pantalla en 8bits de profundidad
 - Ahora la consola debug congela toda actualizacion y procesamiento fenix
 - Ahora la instruccion "DEBUG;" congela inmediatamente la ejecucion,

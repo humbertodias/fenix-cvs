@@ -37,9 +37,9 @@
 #endif
 
 #ifdef TARGET_MAC
-#include <SDL/SDL_types.h>
+#include <SDL/SDL.h>
 #else
-#include <SDL_types.h>
+#include <SDL.h>
 #endif
 
 #include "files.h"

@@ -1,7 +1,7 @@
 /*
  *  Fenix - Videogame compiler/interpreter
  *  Current release       : FENIX - PROJECT 1.0 - R 0.75
- *  Last stable release   : 
+ *  Last stable release   :
  *  Project documentation : http://fenix.divsite.net
  *
  *
@@ -16,7 +16,7 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *  along with this program; if not, write to the Free Software 
+ *  along with this program; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA
  *
  *  Copyright © 1999 José Luis Cebrián Pagüe
@@ -30,8 +30,8 @@
  *
  * HISTORY:
  *
- */ 
- 
+ */
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -190,9 +190,9 @@ void save_map (const char * filename, MAP * map)
 	gzwrite (file, &map->header, sizeof(MAP_HEADER)) ;
 	if (map->depth == 8) gzwrite (file, map->palette, PALETTE_SIZE) ;
 	gzwrite (file, &map->n_flags, 2) ;
-	if (map->n_flags & F_NCPOINTS) 
+	if (map->n_flags & F_NCPOINTS)
 		gzwrite (file, map->cpoints, 4 * (map->n_flags & F_NCPOINTS)) ;
-	if (map->n_flags & F_ANIMATION) 
+	if (map->n_flags & F_ANIMATION)
 	{
 		gzwrite (file, &map->frames, 2) ;
 		gzwrite (file, &map->animation_length, 2) ;
@@ -231,11 +231,11 @@ MAP * load_gif (const char * filename)
 
 	map->palette = (void *)malloc(PALETTE_SIZE) ;
 	pal = file->SColorMap ;
-	if (!pal) 
+	if (!pal)
 		pal = file->SavedImages[0].ImageDesc.ColorMap ;
-	if (!pal) 
+	if (!pal)
 		fatal_error ("El GIF no contiene una paleta de colores") ;
-	if (pal->ColorCount > 255) 
+	if (pal->ColorCount > 255)
 		fatal_error ("El GIF tiene más de 256 colores") ;
 
 	memset (map->palette, 0, PALETTE_SIZE) ;
@@ -272,7 +272,7 @@ MAP * load_gif (const char * filename)
 		Uint8 * base, * bptr, * ptr ;
 		int x, y, bw, bg ;
 
-		line += file->SavedImages[i].ImageDesc.Top 
+		line += file->SavedImages[i].ImageDesc.Top
 			* map->header.width * map->frames ;
 
 		base = file->SavedImages[i].RasterBits ;
@@ -288,7 +288,7 @@ MAP * load_gif (const char * filename)
 			if (ext->Function == 0xf9)
 			{
 				bg = (Uint8)ext->Bytes[3] ;
-				map->animation_speed = 10 * 
+				map->animation_speed = 10 *
 					(((int)ext->Bytes[2] << 8) + ext->Bytes[1]) ;
 			}
 			else
@@ -318,10 +318,10 @@ MAP * load_gif (const char * filename)
 			for (x = 0 ; x < bw ; x++)
 			{
 				if ((*bptr) == bg)
-					*ptr++ = 0 ; 
+					*ptr++ = 0 ;
 				else if (*bptr == 0)
-					*ptr++ = bg ; 
-				else  
+					*ptr++ = bg ;
+				else
 					*ptr++ = *bptr ;
 				bptr++ ;
 			}
@@ -373,11 +373,11 @@ MAP * load_map (const char * filename)
 		len          = map->header.width * map->header.height ;
 		map->depth   = 8 ;
 		map->palette = (void *)malloc(PALETTE_SIZE) ;
-		if (gzread (file, map->palette, PALETTE_SIZE) < PALETTE_SIZE) 
+		if (gzread (file, map->palette, PALETTE_SIZE) < PALETTE_SIZE)
 			error = 1 ;
 	}
 
-	gzread (file, &map->n_flags, 2) ; 
+	gzread (file, &map->n_flags, 2) ;
 	clen = (map->n_flags & F_NCPOINTS) * 4 ;
 	map->cpoints = (Sint16 *)malloc(clen+4) ;
 	map->animation_length  = 0 ;
@@ -388,7 +388,7 @@ MAP * load_map (const char * filename)
 	if (map->n_flags & F_NCPOINTS)
 		if (gzread (file, map->cpoints, clen) < clen) error = 1 ;
 
-	if (map->n_flags & F_ANIMATION) 
+	if (map->n_flags & F_ANIMATION)
 	{
 		if (gzread (file, &map->frames, 2) < 2) error = 1 ;
 		if (gzread (file, &map->animation_length, 2) < 2) error = 1 ;
@@ -414,23 +414,30 @@ void save_png (const char * filename, MAP * map)
 	png_structp	png_ptr ;
 	png_infop	info_ptr ;
 	png_uint_32	k, i ;
-	png_bytep	row_pointers[8192] ;
+	png_bytep	*rowpointers ;
 	png_colorp	palette ;
-	Uint32          * data, * ptr ;
+	Uint32      * data, * ptr ;
 	Uint16		* orig ;
 
 	if (!file) fatal_error ("%s: error al crear", filename) ;
 
-	if (map->header.height > 8192 || map->header.width > 8192)
-		fatal_error ("Tamaño demasiado grande") ;
+    rowpointers = malloc( sizeof(png_bytep) * map->header.height );
+    if ( !rowpointers ) {
+        fclose(file) ;
+        return 0 ;
+    }
 
 	png_ptr  = png_create_write_struct (PNG_LIBPNG_VER_STRING, 0, 0, 0) ;
 	info_ptr = png_create_info_struct  (png_ptr) ;
-	
-	if (!png_ptr || !info_ptr) fatal_error ("Sin memoria") ;
+
+	if (!png_ptr || !info_ptr) {
+        free ( rowpointers ) ;
+	    fatal_error ("Sin memoria") ;
+	}
 
 	if (setjmp(png_ptr->jmpbuf))
 	{
+        free ( rowpointers ) ;
 		fclose (file) ;
 		png_destroy_write_struct (&png_ptr, NULL) ;
 		fatal_error ("%s: error al escribir", filename) ;
@@ -446,7 +453,11 @@ void save_png (const char * filename, MAP * map)
 			PNG_FILTER_TYPE_BASE) ;
 
 		palette = (png_colorp) png_malloc (png_ptr, 256*sizeof(png_color)) ;
-		if (!palette) fatal_error ("Sin memoria") ;
+		if (!palette) {
+            free ( rowpointers ) ;
+            fclose (file);
+		    fatal_error ("Sin memoria") ;
+		}
 		for (k = 0 ; k < 256 ; k++)
 		{
 			palette[k].red   = map->palette[k*3]*4 ;
@@ -456,26 +467,30 @@ void save_png (const char * filename, MAP * map)
 		png_set_PLTE (png_ptr, info_ptr, palette, 256) ;
 		png_write_info (png_ptr, info_ptr) ;
 		for (k = 0 ; k < map->header.height ; k++)
-			row_pointers[k] = (Uint8 *)map->data + map->header.width*k ;
-		png_write_image (png_ptr, row_pointers) ;
+			rowpointers[k] = (Uint8 *)map->data + map->header.width*k ;
+		png_write_image (png_ptr, rowpointers) ;
 		free (info_ptr->palette) ;
 		info_ptr->palette = NULL ;
 	}
 	else
 	{
 		png_set_IHDR (png_ptr, info_ptr, map->header.width,
-			map->header.height, 8, PNG_COLOR_TYPE_RGB_ALPHA,
-			PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE,
-			PNG_FILTER_TYPE_BASE) ;
+                      map->header.height, 8, PNG_COLOR_TYPE_RGB_ALPHA,
+                      PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE,
+                      PNG_FILTER_TYPE_BASE) ;
 		png_write_info (png_ptr, info_ptr) ;
 
 		data = malloc (map->header.width * map->header.height * map->frames * 4) ;
-		if (!data) fatal_error ("Sin memoria") ;
+		if (!data) {
+            free ( rowpointers ) ;
+            fclose (file);
+		    fatal_error ("Sin memoria") ;
+		}
 		for (k = 0 ; k < map->header.height ; k++)
 		{
 			ptr  = data + map->header.width * k ;
 			orig = (Uint16 *)map->data + map->header.width * map->frames * k ;
-			row_pointers[k] = (Uint8 *)ptr ;
+			rowpointers[k] = (Uint8 *)ptr ;
 			for (i = 0 ; i < map->header.width ; i++)
 			{
 				if (*orig == 0) *ptr = 0x00000000 ;
@@ -489,13 +504,15 @@ void save_png (const char * filename, MAP * map)
 				ptr++  ;
 			}
 		}
-		png_write_image (png_ptr, row_pointers) ;
+		png_write_image (png_ptr, rowpointers) ;
 		free (data) ;
 		data = NULL ;
 	}
 
 	png_write_end (png_ptr, info_ptr) ;
-	fclose (file) ;
+
+    free ( rowpointers ) ;
+    fclose (file);
 
 	printf (" => %s\n", filename) ;
 }
@@ -509,10 +526,10 @@ MAP * load_png (const char * filename)
 	int k ;
 	Uint16 * ptr ;
 	Uint32 * orig ;
-	Uint32 row[2048] ;
+	Uint32 * row ;
 	FILE * png ;
 
-	png_bytep	rowpointers[2048] ;
+	png_bytep	*rowpointers ;
 
 	png_structp	png_ptr ;
 	png_infop	info_ptr, end_info ;
@@ -551,18 +568,29 @@ MAP * load_png (const char * filename)
 	png_read_info (png_ptr, info_ptr) ;
 	png_get_IHDR (png_ptr, info_ptr, &width, &height, &depth, &color, 0, 0 , 0) ;
 
+    row = malloc( sizeof(Uint32) * width );
+    if ( !row ) {
+		fclose (png) ;
+        return 0 ;
+    }
+
+    rowpointers = malloc( sizeof(png_bytep) * height );
+    if ( !rowpointers ) {
+		fclose (png) ;
+        free ( row ) ;
+        return 0 ;
+    }
+
 	if (color == PNG_COLOR_TYPE_GRAY || color == PNG_COLOR_TYPE_GRAY_ALPHA)
 		fatal_error ("No se soportan PNG en escala de grises") ;
-	if (height > 2048 || width > 2048) 
-		fatal_error ("PNG demasiado grande") ;
 
 	/* Configura los distintos modos disponibles */
 
-	if (depth < 8) 
+	if (depth < 8)
 		png_set_expand(png_ptr) ;
-	if (depth == 16) 
+	if (depth == 16)
 		png_set_strip_16(png_ptr) ;
-	if (color == PNG_COLOR_TYPE_RGB) 
+	if (color == PNG_COLOR_TYPE_RGB)
 		png_set_filler (png_ptr, 0xFF, PNG_FILLER_AFTER) ;
 	png_set_bgr(png_ptr) ;
 
@@ -571,7 +599,12 @@ MAP * load_png (const char * filename)
 	rowbytes = png_get_rowbytes (png_ptr, info_ptr) ;
 
 	bitmap = (MAP *) malloc(sizeof(MAP)) ;
-	if (!bitmap) return 0 ;
+	if (!bitmap) {
+		fclose (png) ;
+        free ( rowpointers ) ;
+        free ( row ) ;
+	    return 0 ;
+	}
 	bitmap->palette       = (void *)malloc(PALETTE_SIZE) ;
 	bitmap->data          = malloc(width*height*(color == PNG_COLOR_TYPE_PALETTE ? 1:2)) ;
 	bitmap->cpoints       = 0 ;
@@ -599,15 +632,15 @@ MAP * load_png (const char * filename)
 		png_get_PLTE (png_ptr, info_ptr, &palette, &k) ;
 		for (k-- ; k >= 0 ; k--)
 		{
-			bitmap->palette[k*3]   = palette[k].red/4   ; 
-			bitmap->palette[k*3+1] = palette[k].green/4 ; 
-			bitmap->palette[k*3+2] = palette[k].blue/4  ; 
+			bitmap->palette[k*3]   = palette[k].red/4   ;
+			bitmap->palette[k*3+1] = palette[k].green/4 ;
+			bitmap->palette[k*3+2] = palette[k].blue/4  ;
 		}
-		
+
 		for (n = 0 ; n < height ; n++)
 			rowpointers[n] = ((Uint8*)bitmap->data) + n*width ;
 		png_read_image (png_ptr, rowpointers) ;
- 
+
  		if (do_zeroc)
  		{
  			char tr[256] ;
@@ -649,7 +682,7 @@ MAP * load_png (const char * filename)
  				    ((*orig & 0xFF0000) >> 16) >= zeroc[0][2] &&
  				    ((*orig & 0xFF0000) >> 16) <= zeroc[1][2])
  					*orig = 0x00000000 ;
- 
+
 				if ((*orig) & 0x80000000)
 				{
 					*ptr = ((*orig & 0x0000F8) >> 3)|
@@ -667,6 +700,8 @@ MAP * load_png (const char * filename)
 
 	png_read_end (png_ptr, 0) ;
 	fclose (png) ;
+    free ( rowpointers ) ;
+    free ( row ) ;
 	return bitmap ;
 }
 
@@ -686,7 +721,7 @@ void data_notrans (MAP * map)
 	if (map->depth == 16)
 	{
 		Uint16 * ptr = (Uint16 *) map->data ;
-		while (n--) 
+		while (n--)
 		{
 			if (*ptr == 0) *ptr = 1 ;
 			ptr++ ;
@@ -704,7 +739,7 @@ void data_notrans (MAP * map)
 			if (c < bc) bc = c, b = i ;
 		}
 
-		while (n--) 
+		while (n--)
 		{
 			if (*ptr == 0) *ptr = b ;
 			ptr++ ;
@@ -856,7 +891,7 @@ void parse_rgbrange (char * text, Uint16 * range)
  		while (*text && !isdigit(*text)) text++ ;
  		n++, c++ ;
  	}
- 	if (n == 3) 
+ 	if (n == 3)
  	{
  		range[3] = range[0] ;
  		range[4] = range[1] ;
@@ -865,7 +900,7 @@ void parse_rgbrange (char * text, Uint16 * range)
  	printf ("Rango de color: #%02X%02X%02X - #%02X%02X%02X\n",
  		range[0], range[1], range[2], range[3], range[4], range[5]) ;
 }
- 
+
 void parse_coords (char * text, int * x, int * y)
 {
 	char * comma ;
@@ -896,7 +931,7 @@ void parse_animation (char * text, MAP * map)
 		frames[n_frames] = atoi(text) ;
 		if (frames[n_frames] < 1)
 			frames[n_frames] = 1 ;
-		if (frames[n_frames] > max_frame) 
+		if (frames[n_frames] > max_frame)
 			max_frame = frames[n_frames] ;
 		n_frames++ ;
 
@@ -999,8 +1034,8 @@ int main (int argc, char ** argv)
 		{
 			ptr = argv[i] + 1 ;
 
-			while (*ptr) 
-                        if (isdigit(*ptr)) 
+			while (*ptr)
+                        if (isdigit(*ptr))
                         {
                                 policy = strdup ("wb ") ;
                                 policy[2] = *ptr++ ;
