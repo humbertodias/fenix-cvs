@@ -410,6 +410,9 @@ int file_seek (file * fp, int pos, int where)
 
 static int open_raw (file * f, const char * filename, const char * mode)
 {
+    char    _mode[5];
+    char    *p;
+
 	if (!strchr(mode,'0'))
 	{
 		f->type = F_GZFILE ;
@@ -417,9 +420,20 @@ static int open_raw (file * f, const char * filename, const char * mode)
 		f->eof  = 0 ;
 		if (f->gz) return 1 ;
 	}
+
+    p=_mode;
+    while(*mode){
+        if(*mode!='0'){
+            *p=*mode;
+            p++;
+        }
+        mode++;
+    }
+    *p='\0';
+
 	f->eof  = 0 ;
 	f->type = F_FILE ;
-	f->fp = fopen (filename, mode) ;
+	f->fp = fopen (filename, _mode) ;
 	if (f->fp) return 1 ;
 	return 0 ;
 }

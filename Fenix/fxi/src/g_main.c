@@ -1687,9 +1687,9 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
         i = first_instance ;
         while (i)
         {
-            if ((LOCDWORD(i,GRAPHID) || LOCDWORD(i,XGRAPH)) && LOCDWORD(i,CTYPE) == 0 &&
-                (LOCDWORD(i,STATUS) == STATUS_RUNNING ||
-                LOCDWORD(i,STATUS) == STATUS_FROZEN))
+            if ((LOCDWORD(i,GRAPHID) || LOCDWORD(i,XGRAPH)) &&
+                 LOCDWORD(i,CTYPE) == 0 &&
+                (LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN))
             {
                 if (object_list_allocated == object_count)
                 {
@@ -1754,7 +1754,7 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
         {
             if (gr_scroll_active(n))
             {
-                object_list[object_count].z = *(int *)(&GLODWORD(SCROLLS) + 10*n + 4) ;
+                object_list[object_count].z = *(int *)(&GLODWORD(SCROLLS) + 20*n + 4) ;
                 object_list[object_count].draw = draw_scroll ;
                 object_list[object_count].info = info_scroll ;
                 object_list[object_count].what = (void *)n ;

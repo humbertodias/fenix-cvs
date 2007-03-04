@@ -529,67 +529,69 @@ void compile_process ()
         proc->defined = 1 ;
 
     if (is_function) {
-        if (is_declare && proc->flags & PROC_FUNCTION)
+        if (is_declare && proc->declared && !(proc->flags&PROC_FUNCTION)) {
             compile_error (MSG_PROTO_ERROR) ;
+        }
 
         proc->flags |= PROC_FUNCTION;
     }
 
     if (tcode == identifier_float){
-        if (is_declare && proc->type != TYPE_FLOAT)
+        if (is_declare && proc->declared && proc->type != TYPE_FLOAT) {
             compile_error (MSG_PROTO_ERROR) ;
+        }
         proc->type = TYPE_FLOAT ;
     }
 
     if (tcode == identifier_string){
-        if (is_declare && proc->type != TYPE_STRING)
+        if (is_declare && proc->declared && proc->type != TYPE_STRING)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_STRING ;
     }
 
     if (tcode == identifier_word){
-        if (is_declare && proc->type != signed_prefix ? TYPE_SHORT : TYPE_WORD)
+        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_SHORT : TYPE_WORD)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_SHORT : TYPE_WORD;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_dword){
-        if (is_declare && proc->type != signed_prefix ? TYPE_INT : TYPE_DWORD)
+        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_INT : TYPE_DWORD)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_INT : TYPE_DWORD;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_byte){
-        if (is_declare && proc->type != signed_prefix ? TYPE_SBYTE : TYPE_BYTE)
+        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_SBYTE : TYPE_BYTE)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = signed_prefix ? TYPE_SBYTE : TYPE_BYTE;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_int){
-        if (is_declare && proc->type != unsigned_prefix ? TYPE_DWORD : TYPE_INT)
+        if (is_declare && proc->declared && proc->type != unsigned_prefix ? TYPE_DWORD : TYPE_INT)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_short){
-        if (is_declare && proc->type != unsigned_prefix ? TYPE_WORD : TYPE_SHORT)
+        if (is_declare && proc->declared && proc->type != unsigned_prefix ? TYPE_WORD : TYPE_SHORT)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_char){
-        if (is_declare && proc->type != TYPE_CHAR)
+        if (is_declare && proc->declared && proc->type != TYPE_CHAR)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_CHAR;
     }
 
     if (tcode == identifier_pointer || tcode == identifier_multiply){
-        if (is_declare && proc->type != TYPE_POINTER)
+        if (is_declare && proc->declared && proc->type != TYPE_POINTER)
             compile_error (MSG_PROTO_ERROR) ;
         proc->type = TYPE_POINTER ;
     }
@@ -964,8 +966,7 @@ void compile_program ()
             compile_varspace ( mainproc->privars, mainproc->pridata, 1, 1, 0, v, DEFAULT_ALIGNMENT ) ;
         } else if (token.type == IDENTIFIER && token.code == identifier_begin) {
             if (mainproc->defined) {
-                /* Hack para poder redefinir el proceso
-                 * principal */
+                /* Hack para poder redefinir el proceso principal */
                 mainproc->code.current -= 1 ;
             }
             mainproc->defined = 1 ;
@@ -998,7 +999,11 @@ void compile_program ()
             if (token.code != identifier_end) {
                 compile_error (MSG_NO_END) ;
             }
-        } else if (token.type == IDENTIFIER && (token.code == identifier_process || token.code == identifier_function || identifier_is_basic_type(token.type))) { /* Definición de proceso */
+        } else if (token.type == IDENTIFIER &&
+                                    (token.code == identifier_process  ||
+                                     token.code == identifier_function ||
+                                     token.code == identifier_declare  ||
+                                     identifier_is_basic_type(token.type))) { /* Definición de proceso */
             compile_process() ;
 
         } else if (segment_by_name(token.code)) {

@@ -1,3 +1,9 @@
+0.89b
+- Correccion en prototipado de procesos/funciones
+- Correcciones varias en mecanismo de scroll
+- Habilitado funcion "move_scroll()"
+- Correccion de apertura de archivos en Windows Vista
+
 0.89a
 - Correccion en compilacion con punteros a structuras
 - Correccion en consola de debug al querer mostar idproce.variable[indice]

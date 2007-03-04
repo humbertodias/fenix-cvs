@@ -3103,7 +3103,7 @@ static int fxi_stop_scroll (INSTANCE * my, int * params)
 
 static int fxi_move_scroll (INSTANCE * my, int * params)
 {
-    //gr_scroll_draw (params[0], 0, 0) ;
+    gr_scroll_draw (params[0], 0, 0) ;
     return 1 ;
 }
 
