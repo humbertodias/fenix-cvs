@@ -294,8 +294,8 @@ void gr_con_draw()
         {
             gr_sys_color (0xFFFFFF, 0) ;
             gr_sys_puts (scrbitmap,
-                (scrbitmap->width - strlen(result)*CHARWIDTH)/2,
-                con_y <= 0 ? 2:con_y+CHARHEIGHT, result, strlen(result));
+                         (scrbitmap->width - strlen(result)*CHARWIDTH)/2,
+                         con_y <= 0 ? 2:con_y+CHARHEIGHT, result, strlen(result));
             gr_mark_rect (0, con_y <= 0 ? 2:con_y+CHARHEIGHT, scr_width, CHARHEIGHT);
         }
     }
@@ -396,8 +396,8 @@ void gr_con_do (const char * command)
 
     ptr = command ;
     while (*ptr && *ptr != ' ') ptr++ ;
-    strncpy (action, command, ptr-command) ;
-    action[ptr-command] = 0 ;
+    strncpy (action, command, ptr - command) ;
+    action[ptr - command] = 0 ;
     while (*ptr == ' ') ptr++ ;
     aptr = action ;
     while (*aptr) *aptr++ = TOUPPER(*aptr) ;
@@ -532,15 +532,15 @@ void gr_con_do (const char * command)
     if (strcmp (action, "HELP") == 0)
     {
         gr_con_printf (
-            "STRINGS          Show all strings in memory\n"
-            "GLOBALS          Show global vars with values\n"
-            "LOCALS proc      Show a process's local vars\n"
-            "PRIVATES proc    Show a process's private vars\n"
-            "PUBLICS proc     Show a process's public vars\n"
-            "INSTANCES        List all running processes\n"
-            "SHOW expression  Evaluate and show some expression\n"
-            "VARS             Show internals vars\n"
-            "QUIT             Kill the program and exit\n\n"
+            "¬12STRINGS        ¬07  Show all strings in memory\n"
+            "¬12GLOBALS        ¬07  Show global vars with values\n"
+            "¬12LOCALS proc    ¬07  Show a process's local vars\n"
+            "¬12PRIVATES proc  ¬07  Show a process's private vars\n"
+            "¬12PUBLICS proc   ¬07  Show a process's public vars\n"
+            "¬12INSTANCES      ¬07  List all running processes\n"
+            "¬12SHOW expression¬07  Evaluate and show some expression\n"
+            "¬12VARS           ¬07  Show internals vars\n"
+            "¬12QUIT           ¬07  Kill the program and exit\n\n"
             "You can evaluate free expressions in the console,\n"
             "and you can see or change local, public and private vars\n"
             "using the '.' operator (65535.X, MAIN.X, etc.)\n");
@@ -733,8 +733,7 @@ static void show_struct (int num, char * title, int indent, void * data)
 
     for (n = 0 ; n < count ; n++)
     {
-        show_var (vars[n], 0, data ? (Uint8*)data + vars[n].Offset : 0,
-            title, indent) ;
+        show_var (vars[n], 0, data ? (Uint8*)data + vars[n].Offset : 0, title, indent) ;
     }
 }
 
@@ -1003,7 +1002,7 @@ void eval_local (DCB_PROC * proc, INSTANCE * i)
         }
     }
 
-    gr_con_printf ("Local or private variable not found") ;
+    gr_con_printf ("Local or private or public variable not found") ;
     result.type = T_ERROR ;
 }
 
@@ -1142,7 +1141,7 @@ void eval_value()
                 }
                 get_token() ;
                 eval_local (&dcb.proc[i->proc->type], i) ;
-                return ;
+                continue;
             }
 
             if (result.type != T_VARIABLE
@@ -1189,8 +1188,7 @@ void eval_value()
             void * i_data = result.data ;
             char name[256] ;
 
-            if (result.type != T_VARIABLE
-                || result.var.Type.BaseType[0] != TYPE_ARRAY)
+            if (result.type != T_VARIABLE || result.var.Type.BaseType[0] != TYPE_ARRAY)
             {
                 gr_con_printf ("%s is not an array", result.name) ;
                 result.type = T_ERROR ;
@@ -1314,8 +1312,8 @@ static char * eval_expression(const char * here, int interactive)
 
     token_ptr = here ;
     get_token() ;
-
     eval_subexpression() ;
+
     if (token.type != NOTOKEN && token.name[0] != ',' && token.name[0] != '=')
     {
         if (result.type != T_ERROR)
@@ -1327,7 +1325,7 @@ static char * eval_expression(const char * here, int interactive)
     }
 
     memset (part, 0, sizeof(buffer));
-    strncpy (part, here, token_ptr-here-(token.type != NOTOKEN ? 1:0));
+    strncpy (part, here, token_ptr - here - (token.type != NOTOKEN ? 1:0));
 
     if (result.type == T_CONSTANT)
     {
@@ -1383,10 +1381,9 @@ static char * eval_expression(const char * here, int interactive)
             }
         }
 
-        if (interactive)
+        if (interactive) {
             show_var (lvalue.var, lvalue.name, lvalue.data, "", 0) ;
-        else
-        {
+        } else {
             strcpy (buffer, part) ;
             strcat (buffer, " ") ;
             strcat (buffer, show_value (lvalue.var.Type, lvalue.data));

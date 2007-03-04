@@ -404,11 +404,11 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
     int total_length ;
     int size, count ;
     int code ;
-    BASETYPE basetype = TYPE_UNDEFINED ;
     int is_pointer = 0 ;
+    BASETYPE basetype = TYPE_UNDEFINED ;
+    BASETYPE basetypeb = TYPE_UNDEFINED ;
     TYPEDEF type ;
-    TYPEDEF btype ;         // Usada para guardar tipo base en arrays (Splinter)
-    int this_is_array;      // Usada para determinar si recuperar tipo base en arrays (Splinter)
+    TYPEDEF typeb ;
     expresion_result res ;
     segment * s = 0 ;
     VARSPACE * v = 0 ;
@@ -417,6 +417,10 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
     PROCDEF * proc = NULL;
 
     for (;;) {
+
+        basetype = basetypeb ;
+        type = typeb ;
+        is_pointer = 0;
 
         if (n->reserved == n->count) {
             varspace_alloc (n, 16) ;
@@ -447,11 +451,14 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         }
 
         if (token.code == identifier_comma) {
+            basetype = basetypeb ;
+            type = typeb ;
             continue ;
         }
 
         if (token.code == identifier_semicolon) {
             basetype = TYPE_UNDEFINED ;
+            basetypeb = TYPE_UNDEFINED ;
             is_pointer = 0 ;
             s = 0 ;
             v = 0 ;
@@ -541,10 +548,13 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
             s = 0 ;
         }
 
+        basetypeb = basetype ;
+        typeb = type ;
+
         while (is_pointer) {
             type = typedef_enlarge(type) ;
             type.chunk[0].type = TYPE_POINTER ;
-/*            basetype = TYPE_POINTER ; */
+            basetype = TYPE_POINTER ;
             is_pointer-- ;
             s = 0 ;
             v = 0 ;
@@ -592,8 +602,6 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         token_next() ;
 
         /* Compila una estructura no predefinida */
-
-        this_is_array = 0;
 
         if (!s && typedef_is_struct(type)) {
             VARSPACE * members ;
@@ -665,10 +673,6 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
 
         } else if (token.type == IDENTIFIER && token.code == identifier_leftb) { /* Compila un array */
             total_count = 1 ;
-
-            // Para restaurar el tipo base
-            this_is_array = 1;
-            btype=type;
 
             while (token.type == IDENTIFIER && token.code == identifier_leftb) {
                 if (type.depth == MAX_TYPECHUNKS) {
@@ -839,15 +843,12 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         token_next() ;
 
         if (token.type == IDENTIFIER && token.code == identifier_comma) {
-            if (this_is_array) {
-                // Restauro el tipo base? Splinter
-                type=btype;
-            }
             continue ;
         }
 
         if (token.type == IDENTIFIER && token.code == identifier_semicolon) {
             basetype = TYPE_UNDEFINED;
+            basetypeb = basetype;
             is_pointer = 0 ;
             continue ;
         }
