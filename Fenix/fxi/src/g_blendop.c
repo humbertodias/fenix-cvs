@@ -83,17 +83,17 @@
  *	The other blend_x funcions change the Src_param and Dst_param formulas.
  *	The Dst_color formula is immutable and embedded in the blitter
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the new blendop table or NULL if not enough memory
  */
 
 Sint16 * blend_create ()
 {
 	Sint16 * blend ;
-	
+
 	blend = malloc(65536*2*sizeof(Sint16)) ;
 	if (!blend) gr_error ("blend_create: sin memoria") ;
 	blend_init (blend) ;
@@ -105,10 +105,10 @@ Sint16 * blend_create ()
  *
  *  Free the memory used by a blendop table
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -125,21 +125,21 @@ void blend_free (Sint16 * blend)
  *		Src_param	=	Src_color
  *		Dst_param	=	0
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *		ammount			Color component factor (1.0f leaves source unchanged)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_init (Sint16 * blend)
 {
 	int i ;
-	
+
 	for (i = 0 ; i < 65536 ; i++)
 		blend[i] = i ;
-	
+
 	blend += 65536 ;
 	for (i = 0 ; i < 65536 ; i++)
 		blend[i] = 0 ;
@@ -154,20 +154,20 @@ void blend_init (Sint16 * blend)
  *
  *		Src_param	=	(previous Src_param) * ammount
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *		ammount			Color component factor (1.0f leaves source unchanged)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_intensity (Sint16 * blend, float ammount)
 {
 	int i, r, g, b ;
-	
+
 	if (ammount < 0.0f) ammount = 0.0f ;
-	
+
 	for (i = 0 ; i < 65536 ; i++)
 	{
 		r = (int)(GETR(blend[i]) * ammount) ;
@@ -181,25 +181,25 @@ void blend_intensity (Sint16 * blend, float ammount)
  *  FUNCTION : blend_translucency
  *
  *  Modify a blend table as a translucency combination operation
- *  
+ *
  *		Src_param	=	(previous Src_param) * ammount
  *		Dst_param	=	Dst_color * (1.0 - ammount)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *		ammount			Opacity factor (1.0f = opaque, 0.0f = transparent)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_translucency (Sint16 * blend, float ammount)
 {
 	int i, r, g, b ;
-	
+
 	if (ammount > 1.0f) ammount = 1.0f ;
 	if (ammount < 0.0f) ammount = 0.0f ;
-	
+
 	ammount = 1.0f - ammount ;
 	for (i = 0 ; i < 65536 ; i++)
 	{
@@ -208,7 +208,7 @@ void blend_translucency (Sint16 * blend, float ammount)
 		b = (int)(GETB(blend[i]) * ammount) ;
 		blend[i] = MAKERGB (r, g, b) ;
 	}
-	
+
 	blend += 65536 ;
 	ammount = 1.0f - ammount ;
 	for (i = 0 ; i < 65536 ; i++)
@@ -227,27 +227,27 @@ void blend_translucency (Sint16 * blend, float ammount)
  *  color value of the source object as a combination of a given
  *  color and the source color with the factor given)
  *
- *		Src_param = Const_color * ammount 
+ *		Src_param = Const_color * ammount
  *					+ (previous Src_Param) * (1.0f-ammount)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *		ammount			Color component factor (1.0f = Full Const color)
  *		cr				Constant color, red component (0-255)
  *		cg				Constant color, green component (0-255)
  *		cb				Constant color, blue component (0-255)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_tint (Sint16 * blend, float ammount, Uint8 cr, Uint8 cg, Uint8 cb)
 {
 	int i, r, g, b ;
-	
+
 	if (ammount > 1.0f) ammount = 1.0f ;
 	if (ammount < 0.0f) ammount = 0.0f ;
-	
+
 	for (i = 0 ; i < 65536 ; i++)
 	{
 		r = (int)(ammount * cr + (1.0f - ammount) * GETR(blend[i])) ;
@@ -271,18 +271,18 @@ void blend_tint (Sint16 * blend, float ammount, Uint8 cr, Uint8 cg, Uint8 cb)
  *
  *		Src_param	=	Grayscale_operation(previous Src_param)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *		method			Method of operation
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_grayscale (Sint16 * blend, int method)
 {
 	int i, r, g, b, max, min ;
-	
+
 	if (method == 1)
 	{
 		for (i = 0 ; i < 65536 ; i++)
@@ -318,7 +318,7 @@ void blend_grayscale (Sint16 * blend, int method)
 			blend[i] = MAKERGB(max, max, max) ;
 		}
 	}
-	
+
 	blend += 65536 ;
 	for (i = 0 ; i < 65536 ; i++)
 		blend[i] = 0 ;
@@ -330,17 +330,17 @@ void blend_grayscale (Sint16 * blend, int method)
  *  Swaps a blendop table. That is, change the blend operation so
  *  the Dst_color and Src_color are exchanged in the formulas.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		blend			Pointer to the blend table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
 void blend_swap (Sint16 * blend)
 {
 	int i, j ;
-	
+
 	for (i = 0 ; i < 65536 ; i++)
 	{
 		j = blend[i] ;
@@ -355,11 +355,11 @@ void blend_swap (Sint16 * blend)
  *  Assign a blend operation to a graphic. The graphic will be
  *  drawn using this blend operation thereafter.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the graphic
  *		blend			Pointer to the blend table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -374,11 +374,11 @@ void blend_assign (GRAPH * map, Sint16 * blend)
  *  Apply a blend operation to the pixels of a graphic, as if it was
  *  rendered into a black (color 0) background
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the graphic
  *		blend			Pointer to the blend table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  */
 
@@ -386,15 +386,15 @@ void blend_apply (GRAPH * map, Sint16 * blend)
 {
 	Uint16 * ptr ;
 	Uint32 x, y ;
-	
+
 	if (map->depth != 16) return ;
-	
+
 	for (y = 0 ; y < map->height ; y++)
 	{
 		ptr = (Uint16 *)map->data + map->pitch * y / 2 ;
 		for (x = 0 ; x < map->width ; x++, ptr++)
 		{
-			if (*ptr) 
+			if (*ptr)
 				*ptr = blend[*ptr] + blend[65536+*ptr] ;
 		}
 	}

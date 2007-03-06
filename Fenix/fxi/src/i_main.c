@@ -166,6 +166,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 		}
 		break;
 	}
+
 	return result;
 }
 
@@ -192,11 +193,11 @@ void instance_go_all ()
 
     while (first_instance)
     {
-        if (show_console & !must_exit) {
+        if (show_console) {
             gr_wait_frame() ;
-           gr_draw_frame() ;
-        } else {
+            gr_draw_frame() ;
 
+        } else {
             if ( force_debug ) {
                 force_debug = 0;
             } else {
@@ -216,12 +217,14 @@ void instance_go_all ()
 
                     instance_go (i);
 
-                    if (force_debug) {
+                    if (force_debug || must_exit) {
                         break;
                     }
                     i_count++;
                 }
             }
+
+            if (must_exit) break ;
 
             /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
 
@@ -279,8 +282,6 @@ void instance_go_all ()
 
                 gr_advance_timers() ;
 
-                if (must_exit) break ;
-
                 continue ;
             }
 
@@ -289,7 +290,6 @@ void instance_go_all ()
     }
 
     gprof_end ("Interpreter");
-
 }
 
 int instance_go (INSTANCE * r)
@@ -349,7 +349,7 @@ int instance_go (INSTANCE * r)
 
     LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
 
-    for (;;)
+    for (;!must_exit;)
     {
 #ifdef DEBUG
         if (debug)

@@ -50,6 +50,15 @@
 #define SCALE_SCANLINE2X    0x0003
 #define SCALE_NOFILTER      0x0004
 
+/* Flags para gr_blit */
+#define B_HMIRROR       0x0001
+#define B_VMIRROR       0x0002
+#define B_TRANSLUCENT   0x0004
+#define B_ALPHA         0x0008
+#define B_ABLEND		0x0010
+#define B_SBLEND		0x0020
+#define B_NOCOLORKEY    0x0080
+
 /* --------------------- */
 /* Flags para mnemónicos */
 /* --------------------- */

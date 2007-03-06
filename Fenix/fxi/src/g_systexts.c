@@ -922,7 +922,7 @@ void gr_sys_putchar (GRAPH * map, int ox, int oy, Uint8 c)
                                 *ptr++ = bg ;            			\
                         else ptr++ ;                     			\
                 }                                        			\
-        } 
+        }
 
         if (map->depth == 8)
 		{
@@ -958,7 +958,7 @@ void gr_sys_puts (GRAPH * map, int x, int y, Uint8 * str, int len)
 		gr_sys_puts (map, x, y+1, str, len);
 		fg = ofg;
 	}
-	
+
 	while (*str && len--)
 	{
 		if (*str == (Uint8)'¬')
@@ -999,7 +999,7 @@ void gr_sys_color (int cfg, int cbg)
 	{
 		if (!trans_table_updated)
 			gr_make_trans_table() ;
-		
+
 		if (cfg > 0)
 			fg = gr_find_nearest_color (
 				((cfg & 0xFF0000) >> 16),

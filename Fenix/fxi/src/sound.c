@@ -53,7 +53,11 @@ static SDL_CD* cdrom ;
 
 static int SDLCALL fenix_seek(SDL_RWops *context, int offset, int whence)
 {
-    return(file_seek(context->hidden.unknown.data1, offset, whence));
+    if (file_seek(context->hidden.unknown.data1, offset, whence)<0) {
+        return (-1);
+    }
+
+    return(file_pos(context->hidden.unknown.data1));
 }
 
 static int SDLCALL fenix_read(SDL_RWops *context, void *ptr, int size, int maxnum)
@@ -230,7 +234,7 @@ int load_song (const char * filename)
 		sound_init();
 	if (sound_active==0) return(-1);
 
-    fp=file_open(filename, "rb");
+    fp=file_open(filename, "rb0");
     if (!fp)
         return (-1);
 
@@ -567,7 +571,7 @@ int load_wav (const char * filename)
 		sound_init();
 	if (sound_active==0) return(-1);
 
-    fp=file_open(filename, "rb");
+    fp=file_open(filename, "rb0");
     if (!fp)
         return (-1);
 

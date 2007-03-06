@@ -51,10 +51,10 @@ int    font_count = 0 ;		/* Fuente 0 reservada para sistema */
  *  Create a new font, with no characters in it.
  *  The font uses the MS-DOS charset and 8bpp by default.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Code of the new font or -1 if error
  *      The font data is in the global array fonts[index]
  *
@@ -89,10 +89,10 @@ int gr_font_new ()
  *  FUNCTION : gr_font_newfrombitmap
  *
  *  Create a new font using a bitmap as source. The bitmap should be
- *  in black and white (1 bit per pixel) with a fixed character size 
+ *  in black and white (1 bit per pixel) with a fixed character size
  *  and a character width of 8, 16, 24...
  *
- *  PARAMS : 
+ *  PARAMS :
  *		chardata		Pointer to the bitmap
  *		width			Width of each character, in bits (pixels)
  *		height			Height of each character
@@ -101,7 +101,7 @@ int gr_font_new ()
  *	NFB_FIXEDWIDTH		Create a fixed width font
  *						(the default is a propotional width one)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if MMX available, 0 otherwise
  *
  */
@@ -141,12 +141,12 @@ int gr_font_newfrombitmap (char * chardata, int width, int height, int options)
 		f->glyph[i].bitmap = bitmap;
 		f->glyph[i].xoffset = 0;
 		f->glyph[i].yoffset = 0;
-		
+
 		if (options != NFB_FIXEDWIDTH)
 			f->glyph[i].xadvance = get_bitmap_char_width (charptr, width, height);
 		else
 			f->glyph[i].xadvance = width;
-		
+
 		bitmap_add_cpoint (bitmap, 0, 0) ;
 		ptr = bitmap->data ;
 		for (y = 0 ; y < height ; y++, ptr += bitmap->pitch)
@@ -172,7 +172,7 @@ static void align_bitmap_char_left (unsigned char *data, int width, int height)
 {
 	int        leftest, n, c ;
 	static int leftest_table[256] = { 0 } ;
-	
+
 	if (leftest_table[0] == 0)
 	{
 		for (n = 0 ; n < 256 ; n++)
@@ -188,7 +188,7 @@ static void align_bitmap_char_left (unsigned char *data, int width, int height)
 			else               leftest_table[n] = 8 ;
 		}
 	}
-	
+
 	leftest = 8 ;
 	for (n = 0 ; n < height ; n++)
 	{
@@ -198,7 +198,7 @@ static void align_bitmap_char_left (unsigned char *data, int width, int height)
 				leftest = c+leftest_table[data[(width*n+c)/8]] ;
 		}
 	}
-	
+
 	if (leftest > 7)
 	{
 		if (width > leftest)
@@ -221,9 +221,9 @@ static void align_bitmap_char_left (unsigned char *data, int width, int height)
 static int get_bitmap_char_width (unsigned char *data, int width, int height)
 {
 	int x, c, d, max = 0 ;
-	
+
 	while (height--)
-	{ 
+	{
 		for (x = 0 ; x < width ; x += 8)
 		{
 			c = *data++ ;
@@ -243,10 +243,10 @@ static int get_bitmap_char_width (unsigned char *data, int width, int height)
  *
  *  Create the system font. This function should be called once.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		chardata		Pointer to the system font data
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Always returns 1
  *
  */
@@ -268,10 +268,10 @@ int gr_font_systemfont (char * chardata)
  *
  *  Destroy a font and all the internal bitmap data
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fontid		ID of the font
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -301,10 +301,10 @@ void gr_font_destroy (int fontid)
  *
  *  Load a font from a given file, in FNT (DIV) format
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      ID of the new font, or -1 if error
  *
  */
@@ -351,7 +351,7 @@ static int gr_font_loadfrom (file * fp)
 		int	fileoffset ;
 	}
 	chardata[256] ;
-		
+
 	if (font_count == 256) return -1 ;
 
 	/* Read the file header */
@@ -367,15 +367,15 @@ static int gr_font_loadfrom (file * fp)
 
 	bpp = header[7];
 	if (bpp == 0) bpp = 8;
-	
+
 	/* Read or ignore the palette */
 
 	if (bpp == 8)
 	{
-		if (palette_loaded) 
+		if (palette_loaded)
 			file_seek (fp, 576 + 768, SEEK_CUR) ;
-		else 
-			if (!gr_read_pal (fp)) return -1 ; 
+		else
+			if (!gr_read_pal (fp)) return -1 ;
 	}
 
 	/* Read the character data (detect old format) */
@@ -383,7 +383,7 @@ static int gr_font_loadfrom (file * fp)
 	if (header[2] == 'x')
 	{
 		if (!file_readSint32(fp, &types)) return -1 ;
-		if (!file_read(fp, chardata, sizeof(chardata))) 
+		if (!file_read(fp, chardata, sizeof(chardata)))
 			return -1 ;
 		for (i = 0 ; i < 256 ; i++)
 		{
@@ -399,7 +399,7 @@ static int gr_font_loadfrom (file * fp)
 	else
 	{
 		if (!file_readSint32(fp, &types)) return -1 ;
-		if (!file_read(fp, oldchardata, sizeof(oldchardata))) 
+		if (!file_read(fp, oldchardata, sizeof(oldchardata)))
 			return -1 ;
 		for (i = 0 ; i < 256 ; i++)
 		{
@@ -454,7 +454,7 @@ static int gr_font_loadfrom (file * fp)
 		f->glyph[i].yoffset = chardata[i].yoffset ;
 
 		file_seek (fp, chardata[i].fileoffset, SEEK_SET) ;
-		f->glyph[i].bitmap = gr = bitmap_new (i, chardata[i].width, 
+		f->glyph[i].bitmap = gr = bitmap_new (i, chardata[i].width,
 			chardata[i].height, f->bpp, 1) ;
 		assert (gr) ;
 		bitmap_add_cpoint (gr, 0, 0) ;
@@ -469,7 +469,7 @@ static int gr_font_loadfrom (file * fp)
 
 		f->glyph[i].yoffset = chardata[i].yoffset ;
 	}
-	if (f->glyph[32].xadvance == 0) 
+	if (f->glyph[32].xadvance == 0)
 		f->glyph[32].xadvance = 4 ;
 
 	return id ;
@@ -481,11 +481,11 @@ static int gr_font_loadfrom (file * fp)
  *
  *  Write a font to disk, in FNT/FNX format
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fontid			ID of the font to save
  *		filename		Name of the file to create
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if succeded or 0 otherwise
  *
  */
@@ -527,7 +527,7 @@ int gr_font_save (int fontid, const char * filename)
 	memset (fullname, 0, sizeof(fullname));
 	strncpy (fullname, filename, 1000);
 	ptr = fullname + strlen(fullname) - 1;
-	while (ptr > fullname && !strchr("/\\.", *ptr)) 
+	while (ptr > fullname && !strchr("/\\.", *ptr))
 		ptr--;
 	if (*ptr != '.')
 		strcat (fullname, ".fnt");
@@ -549,22 +549,22 @@ int gr_font_save (int fontid, const char * filename)
 
 	/* Write the palette */
 
-	if (font->bpp == 8) 
+	if (font->bpp == 8)
 	{
 		Uint8   colors[256][3];
 		Uint8 * block = calloc(576,1) ;
 
-		for (n = 1 ; n < 256 ; n++) 
+		for (n = 1 ; n < 256 ; n++)
 		{
 			colors[n][0] = palette[n].r >> 2 ;
 			colors[n][1] = palette[n].g >> 2 ;
 			colors[n][2] = palette[n].b >> 2 ;
 		}
-		gzwrite (file, &colors, 768) ;		
-		gzwrite (file, block, 576) ;		
+		gzwrite (file, &colors, 768) ;
+		gzwrite (file, block, 576) ;
 		free(block) ;
 	}
-	
+
 	/* Write the character information */
 
 	memset (chardata, 0, sizeof(chardata));
@@ -630,7 +630,7 @@ int gr_font_save (int fontid, const char * filename)
 			}
 
 			lineptr = gr->data;
-			
+
 			for (y = 0 ; y < gr->height ; y++, lineptr += gr->pitch)
 			{
 				if (gr->depth == 16)
@@ -645,7 +645,7 @@ int gr_font_save (int fontid, const char * filename)
 					gzwrite (file, lineptr, gr->widthb);
 				}
 			}
-			
+
 			if (gr->depth == 16)
 				free(block);
 		}
@@ -659,13 +659,13 @@ int gr_font_save (int fontid, const char * filename)
  *  FUNCTION : gr_load_bdf
  *
  *  Load a BDF font from disk. This is a very simple loader that ignores
- *  anything that is not relevant to screen display or non-horizontal 
+ *  anything that is not relevant to screen display or non-horizontal
  *  writing fonts.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the BDF file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      ID of the font if succeded or -1 otherwise
  *
  */
@@ -699,7 +699,7 @@ int gr_load_bdf (const char * filename)
 
 	memset (nibbleh, 0, 256);
 	memset (nibblel, 0, 256);
-	
+
 	for (i = '0' ; i <= '9' ; i++)
 	{
 		nibbleh[i] = ((i - '0') << 4);
@@ -797,7 +797,7 @@ int gr_load_bdf (const char * filename)
 					minyoffset = -yoffset-height;
 
 				error = 1;
-				font->glyph[encoding].bitmap = 
+				font->glyph[encoding].bitmap =
 					bitmap_new (encoding, width, height, 1, 1);
 				if (font->glyph[encoding].bitmap == 0)
 					break;
@@ -813,7 +813,7 @@ int gr_load_bdf (const char * filename)
 					if (!file_gets (fp, line, 2047))
 						break;
 					ptr  = line;
-					optr = (Uint8 *)font->glyph[encoding].bitmap->data + 
+					optr = (Uint8 *)font->glyph[encoding].bitmap->data +
 						   font->glyph[encoding].bitmap->pitch * y;
 
 					for (x = 0 ; x < width ; x += 8)
@@ -852,12 +852,12 @@ int gr_load_bdf (const char * filename)
 /*
  *  FUNCTION : gr_font_get
  *
- *  Return a font object, given an ID 
+ *  Return a font object, given an ID
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id		id of the font
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the font object or NULL if it does not exist
  *
  */

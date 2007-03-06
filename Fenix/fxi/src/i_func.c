@@ -1588,11 +1588,11 @@ static int fxi_graphic_set (INSTANCE * my, int * params)
     switch (params[2])
     {
         case 2:     /* g_center_x */
-            bitmap_set_cpoint (map, 0, params[3], map->height/2) ;
+            bitmap_set_cpoint (map, 0, params[3], (map->ncpoints)?(map->cpoints[0].y):(map->height/2)) ;
             return 1 ;
 
         case 3:     /* g_center_y */
-            bitmap_set_cpoint (map, 0, map->width/2, params[3]) ;
+            bitmap_set_cpoint (map, 0, (map->ncpoints)?(map->cpoints[0].x):(map->width/2), params[3]) ;
             return 1 ;
     }
     return 1 ;
@@ -2418,29 +2418,29 @@ static int fxi_fputs (INSTANCE * my, int * params)
 static int fxi_file (INSTANCE * my, int * params)
 {
     char buffer[1030], *ptr = buffer ;
-        int str = string_new("") ;
-        file * f ;
+    int str = string_new("") ;
+    file * f ;
 
-        f = file_open (string_get(params[0]), "rb") ;
-        if (!f) return 0 ;
-        string_discard(params[0]) ;
+    f = file_open (string_get(params[0]), "rb") ;
+    string_discard(params[0]) ;
+    if (!f) return 0 ;
 
     while (!file_eof(f))
     {
         if (!file_read (f, ptr, 1))
-                        break ;
-                ptr++ ;
-                if (ptr == buffer+1024)
-                {
-                        *ptr = 0 ;
-                        string_concat (str, buffer) ;
-                        ptr = buffer ;
-                }
+            break ;
+        ptr++ ;
+        if (ptr == buffer+1024)
+        {
+            *ptr = 0 ;
+            string_concat (str, buffer) ;
+            ptr = buffer ;
+        }
     }
-        *ptr = 0 ;
-        string_concat (str, buffer) ;
+    *ptr = 0 ;
+    string_concat (str, buffer) ;
     string_use (str) ;
-        file_close (f) ;
+    file_close (f) ;
     return str ;
 }
 
@@ -2564,8 +2564,8 @@ static int fxi_play_song (INSTANCE * my, int * params)
 
 static int fxi_unload_song (INSTANCE * my, int * params)
 {
-       if (params[0]<0) return (-1);
-       return(unload_song(params[0]));
+    if (params[0]<0) return (-1);
+    return(unload_song(params[0]));
 
 }
 
@@ -2704,6 +2704,8 @@ static int fxi_set_song_volume (INSTANCE * my, int * params)
 
 static int fxi_fade_music_in (INSTANCE * my, int * params)
 {
+    if (params[0] == -1)
+        return -1;
     return (fade_music_in(params[0],params[1],params[2]));
 }
 
@@ -2780,6 +2782,8 @@ static int fxi_load_wav (INSTANCE * my, int * params)
 
 static int fxi_play_wav (INSTANCE * my, int * params)
 {
+    if (params[0] == -1)
+        return -1;
     return(play_wav(params[0],params[1],-1));
 }
 
@@ -2803,6 +2807,8 @@ static int fxi_play_wav (INSTANCE * my, int * params)
 
 static int fxi_play_wav_channel (INSTANCE * my, int * params)
 {
+    if (params[0] == -1)
+        return -1;
     return(play_wav(params[0],params[1],params[2]));
 }
 
@@ -2826,6 +2832,8 @@ static int fxi_play_wav_channel (INSTANCE * my, int * params)
 
 static int fxi_unload_wav (INSTANCE * my, int * params)
 {
+    if (params[0] == -1)
+        return -1;
     return(unload_wav(params[0]));
 }
 
@@ -4946,6 +4954,20 @@ fxi_save_fgc (INSTANCE * my, int * params)
     return result;
 }
 
+static int fxi_getenv (INSTANCE * my, int * params)
+{
+    char *e ;
+    int str ;
+
+    if (!(e=getenv(string_get(params[0])))){
+        str=string_new("") ;
+    } else {
+        str=string_new(e) ;
+    }
+    string_discard(params[0]) ;
+    string_use (str) ;
+    return str ;
+}
 
 /* ---------------------------------------------------------------------- */
 

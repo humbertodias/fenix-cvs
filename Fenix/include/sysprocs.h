@@ -162,7 +162,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x99, "SAVE_FNT"              , "IS"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_save_fnt) },
     { 0x9A, "LOAD_BDF"              , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_load_bdf) },
 
-    /* Fecha */
+    /* Fecha/Hora */
     { 0x9D, "GET_TIMER"             , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_get_timer) },
     { 0x9E, "TIME"                  , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_time) },
     { 0x9F, "FTIME"                 , "SI"    , TYPE_STRING , 2 , SYSMACRO(fxi_ftime) },
@@ -362,10 +362,14 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
 
     /* Nuevas funciones en la 0.85 */
     { 0x1A0, "#COPY#"               , "PV++"  , TYPE_POINTER, 4 , SYSMACRO(fxi_copy_struct) },
+
+    /* Carga de archivos */
     { 0x1A1, "LOAD_FBM"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_load_fbm) },
     { 0x1A2, "SAVE_FBM"             , "IIS"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_save_fbm) },
     { 0x1A3, "LOAD_FGC"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_load_fgc) },
     { 0x1A4, "SAVE_FGC"             , "IS"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_save_fgc) },
+
+    /* Funciones de manejo de CD */
     { 0x1A5, "CD_DRIVES"            , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_cd_drives) },
     { 0x1A6, "CD_STATUS"            , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_status) },
     { 0x1A7, "CD_NAME"              , "I"     , TYPE_STRING , 1 , SYSMACRO(fxi_cd_name) },
@@ -376,14 +380,23 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x1AC, "CD_PAUSE"             , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_pause) },
     { 0x1AD, "CD_RESUME"            , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_resume) },
     { 0x1AE, "CD_EJECT"             , "I"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_cd_eject) },
+
+    /* Funciones de ventana */
     { 0x1AF, "MINIMIZE"             , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_minimize) },
     { 0x1B0, "MOVE_WINDOW"          , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_move_window) },
+
+    /* Funciones sort */
     { 0x1B1, "KSORT"                , "V++V++", TYPE_DWORD  , 6 , SYSMACRO(fxi_ksort) },
     { 0x1B2, "KSORT"                , "V++V++I",TYPE_DWORD  , 7 , SYSMACRO(fxi_ksort_n) },
     { 0x1B3, "SORT"                 , "V++I"  , TYPE_DWORD  , 4 , SYSMACRO(fxi_sort_n) },
     { 0x1B4, "SORT"                 , "V++"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_sort) },
+
+    /* Carga de archivos */
     { 0x1B5, "LOAD_FPG"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fpg) },
     { 0x1B6, "LOAD_FGC"             , "SP"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_bgload_fgc) },
 
+    { 0x1C0, "GETENV"               , "S"     , TYPE_STRING , 1 , SYSMACRO(fxi_getenv) },
+
     { 0    , 0                      , ""      , 0           , 0 , 0  }
 } ;
+

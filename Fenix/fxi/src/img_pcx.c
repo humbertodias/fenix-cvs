@@ -82,12 +82,12 @@ typedef struct {
  *  PARAMS:
  *      CONST CHAR * filename: File to be read
  *
- *  RETURN VALUE: 
+ *  RETURN VALUE:
  *      pointer to the newly created GRAPH
  *
  */
 
-GRAPH * 
+GRAPH *
 gr_read_pcx (const char * filename)
 {
 	PCXheader header ;
@@ -95,10 +95,10 @@ gr_read_pcx (const char * filename)
 	int       width, height, x, y, p, count ;
 	GRAPH *   bitmap ;
 	Uint8 *   ptr, ch ;
-	
+
 	file = file_open (filename, "rb") ;
 	if (!file) gr_error ("%s: Could not open the file\n", filename) ;
-	
+
 	file_read (file, &header, sizeof(header)) ;
 
 	/* Arrange the data for big-endian machines */
@@ -119,7 +119,7 @@ gr_read_pcx (const char * filename)
 	if (!bitmap) gr_error ("%s: Could not allocate required memory\n", filename) ;
 
 	assert (width <= header.BytesPerLine) ;
-	
+
 	if (header.BitsPerPixel == 8) {
 		for (y = 0 ; y < height ; y++)
 		for (p = 0 ; p < header.NPlanes ; p++) {
@@ -143,7 +143,7 @@ gr_read_pcx (const char * filename)
 	} else {
 		gr_error ("%s: Non supported color depth\n", filename) ;
 	}
-	
+
 	bitmap->modified = 1 ;
 	return bitmap ;
 }

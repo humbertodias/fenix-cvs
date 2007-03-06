@@ -57,10 +57,10 @@ static int      alpha8_tables_ok = 0 ;
  *  Each alpha table has a 128K memory footprint. Having many alpha tables
  *  provides more transparency values.
  *
- *  PARAMS : 
- *		count			Number of tables 
+ *  PARAMS :
+ *		count			Number of tables
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -130,10 +130,10 @@ static void init_alpha16_tables (int count)
  *  provides more transparency values. Those tables should be updated
  *  when the palette changes.
  *
- *  PARAMS : 
- *		count			Number of tables 
+ *  PARAMS :
+ *		count			Number of tables
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -205,10 +205,10 @@ static void init_alpha8_tables (int count)
  *  Static routine used to initialize the 16 bits conversion
  *  tables (this only needs to be done once)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		None
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -228,8 +228,8 @@ static void init_conversion_tables()
 		gr_error ("init_conversion_tables: sin memoria");
 		return;
 	}
-	
-	if (!scr_initialized) 
+
+	if (!scr_initialized)
 		gr_init(320,200);
 	conversion_tables_ok = 1;
 
@@ -256,8 +256,8 @@ static void init_conversion_tables()
 		r = ((n >> 8) & 0xF8) >> screen->format->Rloss ;
 		g = ((n >> 3) & 0xFC) >> screen->format->Gloss ;
 		b = ((n << 3) & 0xF8) >> screen->format->Bloss ;
-		
-		convert565ToScreen[n] = 
+
+		convert565ToScreen[n] =
 			(r << screen->format->Rshift) |
 			(g << screen->format->Gshift) |
 			(b << screen->format->Bshift) ;
@@ -271,7 +271,7 @@ static void init_conversion_tables()
 		b = (((n & screen->format->Bmask) >> screen->format->Bshift)
 			    << screen->format->Bloss);
 
-		convertScreenTo565[n] = 
+		convertScreenTo565[n] =
 			((r & 0xF8) << 8) |
 			((g & 0xFC) << 3) |
 			((b & 0xF8) >> 3) ;
@@ -284,11 +284,11 @@ static void init_conversion_tables()
  *  Convert a sequence of 16 bits pixels from 5:6:5 format to
  *  the format used by the screen (usually 5:5:5 or 5:6:5)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		ptr				Pointer to the first pixel
  *		len				Number of pixels (not bytes!)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -308,11 +308,11 @@ void gr_convert16_565ToScreen (Uint16 * ptr, int len)
  *  (usually 5:5:5 or 5:6:5) to the 5:6:5 format used to
  *  store 16 bits pixel values to files in disk
  *
- *  PARAMS : 
+ *  PARAMS :
  *		ptr				Pointer to the first pixel
  *		len				Number of pixels (not bytes!)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -331,13 +331,13 @@ void gr_convert16_ScreenTo565 (Uint16 * ptr, int len)
  *  Fade a 16-bit graphic a given ammount. Fading values are given in percent
  *  (0% = black, 100% = original color, 200% = full color value)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		graph			Pointer to the graphic object
- *		r				Percent of Red component 
+ *		r				Percent of Red component
  *		g				Percent of Green component
  *		b				Percent of Blue component
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -368,7 +368,7 @@ void gr_fade16 (GRAPH * graph, int r, int g, int b)
 			Gtable[x] = (c * g / 100) >> screen->format->Gloss << screen->format->Gshift;
 		else
 			Gtable[x] = (c + (255-c) * (g-100) / 100) >> screen->format->Gloss << screen->format->Gshift;
-		
+
 		if (b <= 100)
 			Btable[x] = (c * b / 100) >> screen->format->Bloss << screen->format->Bshift;
 		else
@@ -402,10 +402,10 @@ void gr_fade16 (GRAPH * graph, int r, int g, int b)
  *  Get an alpha multiplication table (a table that, given a 16 bit color,
  *  returns the color multiplied by the alpha value)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		alpha			Alpha value for the requested table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -423,10 +423,10 @@ Uint16 * gr_alpha16 (int alpha)
  *  Get an alpha translation table (a table that, given two 8 bit color,
  *  returns the composite color given the alpha value)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		alpha			Alpha value for the requested table
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */

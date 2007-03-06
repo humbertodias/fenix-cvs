@@ -75,7 +75,7 @@ int fxi_cd_status (INSTANCE * my, int * params)
 int fxi_cd_name (INSTANCE * my, int * params)
 {
 	int result;
-	
+
 	if (params[0] < 0 || params[0] >= SDL_CDNumDrives())
 		return 0;
 
@@ -178,7 +178,7 @@ int fxi_cd_eject (INSTANCE * my, int * params)
 			return 0;
 		sdl_cdnum = params[0];
 	}
-	
+
 	return !SDL_CDEject(sdl_cd);
 }
 

@@ -52,7 +52,7 @@ void flic_destroy (FLIC * flic)
 {
 	file_close (flic->fp) ;
 
-	if (flic->bitmap) 
+	if (flic->bitmap)
 		bitmap_destroy (flic->bitmap) ;
 
 	free (flic->frame) ;
@@ -344,7 +344,7 @@ static FLIC * flic_do_chunk (FLIC * flic)
 		case CHUNK_FLI_COPY:
 			for (y = 0 ; y < flic->bitmap->height ; y++)
 			{
-				memcpy ((Uint8 *)flic->bitmap->data + flic->bitmap->pitch * y, 
+				memcpy ((Uint8 *)flic->bitmap->data + flic->bitmap->pitch * y,
 						flic->chunk->raw.data + flic->bitmap->width * y,
 						flic->bitmap->height) ;
 			}
@@ -410,7 +410,7 @@ FLIC * flic_do_frame (FLIC * flic)
 			flic_destroy (flic) ;
 			return 0 ;
 		}
-		if (flic->frame->type != CHUNK_FRAME && 
+		if (flic->frame->type != CHUNK_FRAME &&
 		    flic->frame->type != CHUNK_PREFIX)
 		{
 			/* Tipo de frame incorrecto */
@@ -429,7 +429,7 @@ FLIC * flic_do_frame (FLIC * flic)
 		if (flic->frame_reserved < flic->frame->size)
 		{
 			flic->frame_reserved = flic->frame->size ;
-			flic->frame = (FLIC_FRAME *) realloc (flic->frame, 
+			flic->frame = (FLIC_FRAME *) realloc (flic->frame,
 					flic->frame_reserved) ;
 
 			if (!flic->frame)
@@ -460,7 +460,7 @@ FLIC * flic_do_frame (FLIC * flic)
 		if (flic_do_chunk (flic) == 0)
 			return 0 ;
 
-		flic->chunk = (FLIC_CHUNK *) 
+		flic->chunk = (FLIC_CHUNK *)
 			(  ((Uint8 *)flic->chunk) + flic->chunk->header.size  ) ;
 	}
 

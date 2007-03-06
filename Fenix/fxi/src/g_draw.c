@@ -157,11 +157,11 @@ _inline void _Pixel16 (Uint16 * ptr)
  *
  *  Read a pixel from a bitmap
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap
  *		x, y			Pixel coordinates
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1, 8 or 16-bit integer with the pixel value
  *
  */
@@ -191,12 +191,12 @@ int gr_get_pixel (GRAPH * dest, int x, int y)
  *  Paint a pixel with no clipping whatsoever, except by
  *  the bitmap's dimensions
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap
  *		x, y			Pixel coordinates
  *		color			1, 8 or 16-bit pixel value
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -233,12 +233,12 @@ void gr_put_pixel (GRAPH * dest, int x, int y, int color)
  *  Paint a pixel with no clipping whatsoever, using
  *  a clipping region
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap
  *		x, y			Pixel coordinates
  *		color			1, 8 or 16-bit pixel value
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -254,10 +254,10 @@ void gr_put_pixelc (GRAPH * dest, REGION * clip, int x, int y, int color)
  *
  *  Clear a bitmap (paint all pixels as 0 [transparent])
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Bitmap to clear
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -277,11 +277,11 @@ void gr_clear (GRAPH * dest)
  *
  *  Clear a bitmap (paint all pixels as the given color)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Bitmap to clear
  *		color			8 or 16-bit color value
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -323,13 +323,13 @@ void gr_clear_as (GRAPH * dest, int color)
  *
  *  Draw a vertical rectangle
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the top-left pixel
  *		h				Height in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -411,13 +411,13 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
  *
  *  Draw an horizontal line
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the top-left pixel
  *		w				Width in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -477,7 +477,7 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
 			else
 				*ptr |= mask;
 			mask >>= 1;
-			if (!mask) 
+			if (!mask)
 			{
 				mask = 0x80;
 				ptr++;
@@ -491,14 +491,14 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
  *
  *  Draw a filled rectangle
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the top-left pixel
  *		w				Width in pixels
  *		h				Height in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -561,14 +561,14 @@ void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
  *
  *  Draw a rectangle (non-filled)
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the top-left pixel
  *		w				Width in pixels
  *		h				Height in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -596,13 +596,13 @@ void gr_rectangle (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
  *
  *  Draw a circle
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the center
  *		r				Radius, in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -614,7 +614,7 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
 	int color = dest->depth == 16 ? syscolor16 : syscolor8;
 
 	if (!clip)
-		do 
+		do
 		{
 			gr_put_pixel (dest, x+cx, y+cy, color) ;
 			gr_put_pixel (dest, x+cx, y-cy, color) ;
@@ -632,7 +632,7 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
 		}
 		while (cx <= cy) ;
 	else
-		do 
+		do
 		{
 			gr_put_pixelc (dest, clip, x+cx, y+cy, color) ;
 			gr_put_pixelc (dest, clip, x+cx, y-cy, color) ;
@@ -655,13 +655,13 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
  *
  *  Draw a filled circle
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the center
  *		r				Radius, in pixels
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -672,7 +672,7 @@ void gr_fcircle (GRAPH * dest, REGION * clip, int x, int y, int r)
 	int df = 1-r, de = 3, dse = -2*r + 5 ;
 	int old_stipple = drawing_stipple;
 	drawing_stipple = 0xFFFFFFFF;
-	do 
+	do
 	{
 		gr_hline (dest, clip, x-cx, y-cy, 2*cx) ;
 		gr_hline (dest, clip, x-cx, y+cy, 2*cx) ;
@@ -692,13 +692,13 @@ void gr_fcircle (GRAPH * dest, REGION * clip, int x, int y, int r)
  *
  *  Draw a line
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		x, y			Coordinates of the first point
  *		w, h			Distance to the second point
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -709,12 +709,12 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 	int i1, i2, dd ;
 	REGION base_clip ;
 
-	if (!w) { 
-		gr_vline (dest, clip, x, y, h) ; 
+	if (!w) {
+		gr_vline (dest, clip, x, y, h) ;
 		return ;
 		}
-	if (!h) { 
-		gr_hline (dest, clip, x, y, w) ; 
+	if (!h) {
+		gr_hline (dest, clip, x, y, w) ;
 		return ;
 		}
 
@@ -735,7 +735,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 	if (x < clip->x) /* izquierda */
 	{
 		if (x+w < clip->x) return;
-		n = clip->x - x ; 
+		n = clip->x - x ;
 		m = w ? n*h/ABS(w) : 0;
 		x += n, w -= n, y += m, h -= m ;
 		if (w == 0) return;
@@ -762,14 +762,14 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 	if (x > clip->x2) /* derecha */
 	{
 		if (x+w > clip->x2) return;
-		n = x - clip->x2 ; 
+		n = x - clip->x2 ;
 		m = w ? n*h/ABS(w) : 0;
 		x -= n, w += n, y += m, h -= m ;
 		if (w == 0) return;
 	}
 	if (x+w > clip->x2) /* w > 0 */
 	{
-		n = (x+w) - clip->x2 ; 
+		n = (x+w) - clip->x2 ;
 		m = w ? n*h/ABS(w) : 0;
 		w -= n, h -= m ;
 		if (w == 0) return;
@@ -777,14 +777,14 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 	if (y > clip->y2) /* abajo */
 	{
 		if (y+h > clip->y2) return;
-		m = y - clip->y2 ; 
+		m = y - clip->y2 ;
 		n = m*w/ABS(h);
 		x += n, w -= n, y -= m, h += m ;
 		if (h == 0) return;
 	}
 	if (y+h > clip->y2) /* h > 0 */
 	{
-		m = (y+h) - clip->y2 ; 
+		m = (y+h) - clip->y2 ;
 		n = h ? m*w/ABS(h) : 0;
 		w -= n, h -= m ;
 		if (h == 0) return;
@@ -793,7 +793,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 	hinc = w > 0 ? 1:-1 ;
 	vinc = h > 0 ? dest->pitch:-(int)dest->pitch ;
 	if (dest->depth == 16) vinc /= 2;
-		
+
 	/* Aquí va una implementación deprisa y corriendo de Bresenham */
 
 	w = ABS(w) ;
@@ -859,9 +859,9 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 /*
  *  FUNCTION : gr_bezier
  *
- *  Draw a bezier curve 
+ *  Draw a bezier curve
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dest			Destination bitmap or NULL for screen
  *		clip			Clipping region or NULL for the whole screen
  *		params			Pointer to an integer array with the parameters:
@@ -872,7 +872,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
  *			x4, y4		Curve points
  *			level		Curve smoothness (1 to 15, 15 is more)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -887,9 +887,9 @@ void gr_bezier (GRAPH * dest, REGION * clip, int * params)
 	const int y3 = params[5];
 	const int x4 = params[6];
 	const int y4 = params[7];
-	
+
 	int level = params[8];
-	
+
 	float x = (float)x1, y = (float)y1;
 	float xp = x, yp = y;
 	float delta;
@@ -898,38 +898,38 @@ void gr_bezier (GRAPH * dest, REGION * clip, int * params)
 	float a, b, c;
 	int i;
 	int n = 1;
-	
+
 	/* Compute number of iterations */
-	
+
 	if(level < 1)
 		level=1;
 	if(level >= 15)
-		level=15; 
+		level=15;
 	while (level-- > 0)
 		n*= 2;
 	delta = 1.0f / (float)n;
-	
+
 	/* Compute finite differences */
 	/* a, b, c are the coefficient of the polynom in t defining the parametric curve */
 	/* The computation is done independently for x and y */
-	
+
 	a = (float)(-x1 + 3*x2 - 3*x3 + x4);
 	b = (float)(3*x1 - 6*x2 + 3*x3);
 	c = (float)(-3*x1 + 3*x2);
-	
+
 	d3x = 6 * a * delta*delta*delta;
 	d2x = d3x + 2 * b * delta*delta;
 	dx = a * delta*delta*delta + b * delta*delta + c * delta;
-	
+
 	a = (float)(-y1 + 3*y2 - 3*y3 + y4);
 	b = (float)(3*y1 - 6*y2 + 3*y3);
 	c = (float)(-3*y1 + 3*y2);
-	
+
 	d3y = 6 * a * delta*delta*delta;
 	d2y = d3y + 2 * b * delta*delta;
 	dy = a * delta*delta*delta + b * delta*delta + c * delta;
-	
-	for (i = 0; i < n; i++) 
+
+	for (i = 0; i < n; i++)
 	{
 		x += dx; dx += d2x; d2x += d3x;
 		y += dy; dy += d2y; d2y += d3y;
@@ -947,11 +947,11 @@ void gr_bezier (GRAPH * dest, REGION * clip, int * params)
  *
  *  Internal function used to return information about a primitive object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dr			Drawing object
  *		bbox		Pointer to a REGION to be filled with the bounding box
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if the primitive changed since last frame
  *
  */
@@ -996,10 +996,10 @@ int info_object (DRAWING_OBJECT * dr, REGION * clip)
  *
  *  Internal function used to draw a primitive object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dr			Drawing object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -1043,11 +1043,11 @@ static void draw_object (DRAWING_OBJECT * dr, REGION * clip)
  *
  *  Create a new on-screen drawing object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		drawing			Object type and coordinates
  *		z				Z Coordinate
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      An integer identifier, representing the new object, or -1 if error
  *
  */
@@ -1081,11 +1081,11 @@ int gr_drawing_new (DRAWING_OBJECT drawing, int z)
  *
  *  Destroy a new on-screen drawing object
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id				Object id returned by gr_drawing_new
  *						or 0 to destroy every object
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -1122,11 +1122,11 @@ void gr_drawing_destroy (int id)
  *  Move an on-screen drawing object to a new coordinates,
  *  relative to the first point in the primitive
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id				Object id returned by gr_drawing_new
  *		x, y			New coordinates
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -1165,10 +1165,10 @@ void gr_drawing_move (int id, int x, int y)
  *
  *  Sets the drawing alpha value for primitives
  *
- *  PARAMS : 
+ *  PARAMS :
  *		alpha			New alpha (0-255)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -1195,10 +1195,10 @@ void gr_setalpha (int value)
  *
  *  Sets the drawing color
  *
- *  PARAMS : 
+ *  PARAMS :
  *		alpha			New color (16 bits if enable_16bits == 1)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */

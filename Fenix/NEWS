@@ -1,3 +1,19 @@
+0.89c
+- Algunos chequeos extra en funciones con sonido, para evitar caidas ante paso de valores invalidos.
+- Se corrige problema con carga de musicas formatos mod.
+- Se agrega funcion GETENV()
+- EXIT() sale inmediatamente.
+- Se corrige funcion graphic_set, en el centrado de coordenadas (punto de control 0).
+- Se corrige problema con blend (subtractive), se restaban al revez.
+- Se incluyen constantes, para usar como flags en map_xput y afines:
+    B_HMIRROR           1
+    B_VMIRROR           2
+    B_TRANSLUCENT       4
+    B_ALPHA             8
+    B_ABLEND            16
+    B_SBLEND            32
+    B_NOCOLORKEY        128
+
 0.89b
 - Correccion en prototipado de procesos/funciones
 - Correcciones varias en mecanismo de scroll
