@@ -4563,7 +4563,8 @@ fxi_cd(INSTANCE * my, int * params) {
     char *d = dir_current() ;
     int r = string_new(d) ;
     string_use(r) ;
-    free(d) ;
+    if (d)
+        free(d) ;
     return r ;
 
 }

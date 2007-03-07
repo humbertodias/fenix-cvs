@@ -1,3 +1,10 @@
+0.89d
+- Correccion formula de blend subtractivo
+- Correccion en funciones MKDIR, CD
+- Correccion en alt+w en modo debug cuando la pantalla se inicia en fullscreen
+  por medio de la variable full_screen
+
+
 0.89c
 - Algunos chequeos extra en funciones con sonido, para evitar caidas ante paso de valores invalidos.
 - Se corrige problema con carga de musicas formatos mod.

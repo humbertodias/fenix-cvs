@@ -51,30 +51,29 @@ char * base_dir ;
  *  Convert a path to the valid OS format
  *
  *  PARAMS :
- *		char * path:	path to convert
+ *      char * path:    path to convert
  *
  *  RETURN VALUE :
- *      char *:			converted path
+ *      char *:         converted path
  *
  */
 
 char * dir_path_convert(const char * dir) {
 
-	char *c,*p ;
+    char *c,*p ;
 
-	p = strdup(dir) ;
-	c = p ;
-	// Convert characters
-	while (*p) {
+    p = strdup(dir) ;
+    c = p ;
+    // Convert characters
+    while (*p) {
 #ifdef WIN32
-		if (*p=='/') *p='\\' ;
+        if (*p=='/') *p='\\' ;
 #else
-		if (*p=='\\') *p='/' ;
+        if (*p=='\\') *p='/' ;
 #endif
-		p++ ;
-		}
-	return c;
-
+        p++ ;
+    }
+    return c;
 }
 
 
@@ -90,24 +89,12 @@ char * dir_path_convert(const char * dir) {
  *
  */
 
-#ifdef WIN32
-
 char * dir_current(void) {
 
   char dir[1024] ; /* buffer to the directory */
-  char * c ;
-  c = getcwd(dir,1024) ;
-  return strdup(c) ;
-
+  char * c = getcwd(dir,sizeof(dir)) ;
+  return c ? strdup(c) : NULL ;
 }
-
-#else
-
-char * dir_current(void) {
-  return strdup(".");
-}
-
-#endif
 
 /*
  *  FUNCTION : dir_change
@@ -115,24 +102,20 @@ char * dir_current(void) {
  *  Retrieve current directory
  *
  *  PARAMS :
- *		char * dir:		the new current directory
+ *      char * dir:     the new current directory
  *
  *  RETURN VALUE :
- *		0			- FAILURE
- *		NON_ZERO	- SUCCESS
+ *      0           - FAILURE
+ *      NON_ZERO    - SUCCESS
  *
  */
 
 int dir_change(const char * dir) {
 
-	int r ;
-	char *c ;
-
-	c = dir_path_convert(dir) ;
-	r = chdir(c) ;
-	free(c) ;
-	return r ;
-
+    char *c = dir_path_convert(dir) ;
+    int r = chdir(c) ;
+    free(c) ;
+    return r ;
 }
 
 
@@ -142,24 +125,26 @@ int dir_change(const char * dir) {
  *  Retrieve current directory
  *
  *  PARAMS :
- *		char * dir:		the directory to create
+ *      char * dir:     the directory to create
  *
  *  RETURN VALUE :
- *		0			- FAILURE
- *		NON_ZERO	- SUCCESS
+ *      0           - FAILURE
+ *      NON_ZERO    - SUCCESS
  *
  */
 
 int dir_create(const char * dir) {
 
-	char *c ;
-	int r ;
+    char *c = dir_path_convert(dir) ;
+    int r ;
 
-	c = dir_path_convert(dir) ;
-	r = mkdir(c) ;
-	free(c) ;
-	return r ;
-
+#ifdef WIN32
+    r = mkdir(c) ;
+#else
+    r = mkdir(c,0777) ;
+#endif
+    free(c) ;
+    return r ;
 }
 
 /*
@@ -168,24 +153,20 @@ int dir_create(const char * dir) {
  *  Retrieve current directory
  *
  *  PARAMS :
- *		char * dir:		the directory to delete
+ *      char * dir:     the directory to delete
  *
  *  RETURN VALUE :
- *		0			- FAILURE
- *		NON_ZERO	- SUCCESS
+ *      0           - FAILURE
+ *      NON_ZERO    - SUCCESS
  *
  */
 
 int dir_delete(const char * dir) {
 
-	char *c ;
-	int r ;
-
-	c = dir_path_convert(dir) ;
-	r = rmdir(c) ;
-	free(c) ;
-	return r ;
-
+    char *c = dir_path_convert(dir) ;
+    int r = rmdir(c) ;
+    free(c) ;
+    return r ;
 }
 
 /*
@@ -194,26 +175,18 @@ int dir_delete(const char * dir) {
  *  Remove a given file
  *
  *  PARAMS :
- *		char * filename: the file to delete
+ *      char * filename: the file to delete
  *
  *  RETURN VALUE :
- *		0			- FAILURE
- *		NON_ZERO	- SUCCESS
+ *      0           - FAILURE
+ *      NON_ZERO    - SUCCESS
  *
  */
 
 int dir_deletefile(const char * filename) {
 
-	char *c ;
-	int r ;
-
-	c = dir_path_convert(filename) ;
-	r = unlink(c) ;
-
-	free(c) ;
-
-	if (r==-1) return 0 ;
-	else return 1 ;
-
-
+    char *c = dir_path_convert(filename) ;
+    int r = unlink(c) ;
+    free(c) ;
+    return (r==-1) ? 0 : 1 ;
 }

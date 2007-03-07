@@ -678,12 +678,14 @@ static void do_events ()
                     if (!full_screen && e.key.keysym.sym == SDLK_f)
                     {
                         GLODWORD(GRAPH_MODE) ^= 0x200;
+                        GLODWORD(FULL_SCREEN) = 1;
                         gr_init (scr_width, scr_height);
                         break;
                     }
                     if (full_screen && e.key.keysym.sym == SDLK_w)
                     {
                         GLODWORD(GRAPH_MODE) ^= 0x200;
+                        GLODWORD(FULL_SCREEN) = 0;
                         gr_init (scr_width, scr_height);
                         break;
                     }

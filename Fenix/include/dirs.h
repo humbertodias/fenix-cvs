@@ -39,6 +39,7 @@
 #include <direct.h>
 #else
 #include <unistd.h>
+#include <sys/stat.h>
 #endif
 
 #include <errno.h>
@@ -47,7 +48,7 @@ extern char *	base_dir ;
 
 #ifdef WIN32
 extern int		base_drive ;
-#endif 
+#endif
 
 extern char *   dir_path_convert(const char *path) ;
 

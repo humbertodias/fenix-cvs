@@ -192,11 +192,11 @@ Uint16 additive_blend(Uint16 A, Uint16 B){
         b+=b2;
         if(b>255)b=255;
     }else{
-        r-=r2;
+        r+=(r2-256);
         if(r<0)r=0;
-        g-=g2;
+        g+=(g2-256);
         if(g<0)g=0;
-        b-=b2;
+        b+=(b2-256);
         if(b<0)b=0;
     }
     if(enable_16bits)
