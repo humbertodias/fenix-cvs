@@ -3,7 +3,8 @@
 - Correccion en funciones MKDIR, CD
 - Correccion en alt+w en modo debug cuando la pantalla se inicia en fullscreen
   por medio de la variable full_screen
-
+- Correccion en el rotado y escalado de mapas
+- Ahora alt+x en debug, sale inmediatamente
 
 0.89c
 - Algunos chequeos extra en funciones con sonido, para evitar caidas ante paso de valores invalidos.

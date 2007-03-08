@@ -197,6 +197,8 @@ void instance_go_all ()
             gr_wait_frame() ;
             gr_draw_frame() ;
 
+            if (must_exit) break ;
+
         } else {
             if ( force_debug ) {
                 force_debug = 0;

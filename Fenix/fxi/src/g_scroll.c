@@ -83,8 +83,8 @@ static int scroll_fills_region (REGION r)
 	int n ;
 	REGION r2 ;
 	SCROLL_EXTRA_DATA * data ;
-        GRAPH * graph ;
-        int flags ;
+    GRAPH * graph ;
+    int flags ;
 
 	if (r.x > r.x2 || r.y > r.y2) return 1 ;
 

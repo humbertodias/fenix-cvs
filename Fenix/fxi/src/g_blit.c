@@ -41,7 +41,15 @@
 
 #include "fxi.h"
 
-/* Define some constants and strcuts used by the blitter */
+/* Matemáticas de punto fijo, basadas en Allegro */
+
+#include "fmath.h"
+#include <math.h>
+
+fixed cos_table[90001] ;
+int cos_table_initialized = 0 ;
+
+/* Define some constants and structs used by the blitter */
 
 #ifndef M_PI
 #define M_PI           3.14159265358979323846  /* pi */
@@ -212,9 +220,10 @@ static int compare_vertex_y (const VERTEX * a, const VERTEX * b)
 {
     if (a->y == b->y)
         return a->x - b->x;
-    else
-        return a->y - b->y;
+
+    return a->y - b->y;
 }
+
 
 /*
  *  FUNCTION : gr_draw_span_XXX
@@ -755,8 +764,8 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
     float top_y, bot_y;
     float lef_x, rig_x;
     float scalexf, scaleyf;
-    float cos_angle = (float) cos(angle * M_PI / -180000.0f);
-    float sin_angle = (float) sin(angle * M_PI / -180000.0f);
+    float cos_angle = (float) cos(angle * M_PI / -180000.0);
+    float sin_angle = (float) sin(angle * M_PI / -180000.0);
 
     /* Adjust size to prevent integer conversion errors */
 
@@ -764,13 +773,14 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
         scalex = 0;
     if (scalex > 100 && scalex < 250)
         scalex  = ((scalex - 4) & ~3) + 6;
+
     if (scaley < 0)
         scaley = 0;
     if (scaley > 100 && scaley < 250)
         scaley  = ((scaley - 4) & ~3) + 6;
 
-    scalexf = scalex / 100.0f;
-    scaleyf = scaley / 100.0f;
+    scalexf = scalex / 100.0 ;
+    scaleyf = scaley / 100.0 ;
 
     /* Calculate the graphic center */
 
@@ -786,8 +796,8 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
     }
     else
     {
-        center_x = dest->width / 2.0f;
-        center_y = dest->height / 2.0f;
+        center_x = dest->width / 2.0;
+        center_y = dest->height / 2.0;
     }
 
     /* Calculate the non-rotated non-translated coordinates */
@@ -800,15 +810,17 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
     /* Rotate and scale the coordinates */
 
     /* Top-left, top-right, bottom-left, bottom-right */
-    corners[0].x = screen_x  + (cos_angle * lef_x - sin_angle * top_y) + 0.5;
-    corners[0].y = screen_y  + (sin_angle * lef_x + cos_angle * top_y) + 0.5;
-    corners[1].x = screen_x  + (cos_angle * rig_x - sin_angle * top_y) + 0.5;
-    corners[1].y = screen_y  + (sin_angle * rig_x + cos_angle * top_y) + 0.5;
 
-    corners[2].x = screen_x  + (cos_angle * lef_x - sin_angle * bot_y) + 0.5;
-    corners[2].y = screen_y  + (sin_angle * lef_x + cos_angle * bot_y) + 0.5;
-    corners[3].x = screen_x  + (cos_angle * rig_x - sin_angle * bot_y) + 0.5;
-    corners[3].y = screen_y  + (sin_angle * rig_x + cos_angle * bot_y) + 0.5;
+    corners[0].x = screen_x  + (cos_angle * lef_x - sin_angle * top_y) + 0.5 ;
+    corners[0].y = screen_y  + (sin_angle * lef_x + cos_angle * top_y) + 0.5 ;
+    corners[1].x = screen_x  + (cos_angle * rig_x - sin_angle * top_y) + 0.5 ;
+    corners[1].y = screen_y  + (sin_angle * rig_x + cos_angle * top_y) + 0.5 ;
+
+    corners[2].x = screen_x  + (cos_angle * lef_x - sin_angle * bot_y) + 0.5 ;
+    corners[2].y = screen_y  + (sin_angle * lef_x + cos_angle * bot_y) + 0.5 ;
+    corners[3].x = screen_x  + (cos_angle * rig_x - sin_angle * bot_y) + 0.5 ;
+    corners[3].y = screen_y  + (sin_angle * rig_x + cos_angle * bot_y) + 0.5 ;
+
 }
 
 /*
@@ -843,10 +855,10 @@ void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
 
     /* Calculate the bounding box */
 
-    min.x = min.y = INT_MAX;
-    max.x = max.y = INT_MIN;
+    min.x = max.x = corners[0].x;
+    min.y = max.y = corners[0].y;
 
-    for (i = 0 ; i < 4 ; i++)
+    for (i = 1 ; i < 4 ; i++)
     {
         if (min.x > corners[i].x) min.x = (int)corners[i].x;
         if (max.x < corners[i].x) max.x = (int)corners[i].x;
@@ -941,7 +953,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     /* The texture coordinates of each corner point are displaced
        to the center of the texel to sidestep precision errors */
 
-    half_texel_size = 50.0f / scalex;
+    half_texel_size = 50.0 / scalex;
 
     /* Fill the vertex array with the four obtained points */
 
@@ -1044,7 +1056,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             if(flags & B_ABLEND){
                 bt=0;
                 draw_span = draw_span_8to16_tablend;
-            }else if(flags & B_SBLEND){
+           }else if(flags & B_SBLEND){
                 bt=1;
                 draw_span = draw_span_8to16_tablend;
             }else
@@ -1091,7 +1103,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     else if (dest->depth == 16 && gr->depth == 1)
         draw_span = draw_span_1to16;
     else
-        gr_error ("Profundidad de color no soportada \n(gr_rotated_blit)") ;
+        gr_error ("Profundidad de color no soportada\n(gr_rotated_blit)") ;
 
     #ifdef MMX_FUNCTIONS
     if (MMX_available) {
@@ -1103,21 +1115,76 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     }
     #endif
 
-    /* Create the first two left and right line segments */
+    /* Fix por problemas de visualizacion */
 
+    if ((vertex[0].y>>1) == (vertex[1].y>>1)) {
+        if ( (vertex[0].x > vertex[1].x && vertex[2].x < vertex[3].x) ||
+             (vertex[0].x < vertex[1].x && vertex[2].x > vertex[3].x) ) {
+            VERTEX  aux = vertex[0];
+            vertex[0]=vertex[1];
+            vertex[1]=aux;
+        }
+    }
+
+    if ((vertex[2].y>>1) == (vertex[3].y>>1)) {
+        if ( (vertex[0].x > vertex[1].x && vertex[2].x < vertex[3].x) ||
+             (vertex[0].x < vertex[1].x && vertex[2].x > vertex[3].x) ) {
+            VERTEX  aux = vertex[2];
+            vertex[2]=vertex[3];
+            vertex[3]=aux;
+        }
+    }
+
+    /* Create the first two left and right line segments */
+/*
+    printf("blit-rotate\n");
+    printf("-----------\n");
+    printf("min.x:%-10d min.y:%-10d max.x:%-10d max.x:%-10d\n", min.x, min.y, max.x, max.y );
+    printf("angle:%d scalex:%-10d scaley:%-10d\n", angle, scalex, scaley );
+    printf("v0x:%-4d v0y:%-4d v0s:%-10.10f v0t:%-10.10f\n", vertex[0].x, vertex[0].y, vertex[0].s, vertex[0].t );
+    printf("v1x:%-4d v1y:%-4d v1s:%-10.10f v1t:%-10.10f\n", vertex[1].x, vertex[1].y, vertex[1].s, vertex[1].t );
+    printf("v2x:%-4d v2y:%-4d v2s:%-10.10f v2t:%-10.10f\n", vertex[2].x, vertex[2].y, vertex[2].s, vertex[2].t );
+    printf("v3x:%-4d v3y:%-4d v3s:%-10.10f v3t:%-10.10f\n", vertex[3].x, vertex[3].y, vertex[3].s, vertex[3].t );
+*/
     left_start = &vertex[0];
-    left_end   = (vertex[1].x < vertex[2].x ? &vertex[1] : &vertex[2]);
-    left_steps = left_end->y - left_start->y;
-    left_texture_increment.x  = (left_end->s - left_start->s)  / (float)(left_steps);
-    left_texture_increment.y  = (left_end->t - left_start->t)  / (float)(left_steps);
+    left_end   = (vertex[1].x < vertex[2].x)? &vertex[1] : &vertex[2];
 
     right_start = &vertex[0];
-    right_end   = (vertex[1].x < vertex[2].x ? &vertex[2] : &vertex[1]);
-    if (right_end->y == vertex[0].y)
+    right_end   = (vertex[1].x < vertex[2].x) ? &vertex[2] : &vertex[1];
+    if ((right_start->y>>1) == (right_end->y>>1))
     {
         right_start = right_end;
         right_end   = &vertex[3];
     }
+/*
+    printf("lsx:%-4d lsy:%-4d lex:%-4d ley:%-4d\n", left_start->x, left_start->y, left_end->x, left_end->y );
+    printf("rsx:%-4d rsy:%-4d lsx:%-4d lsy:%-4d\n", right_start->x, right_start->y, right_end->x, right_end->y );
+*/
+/*
+    if (left_start->y == right_start->y) {
+        if ((left_start->x > right_start->x && left_end->x < right_end->x)||
+            (left_start->x < right_start->x && left_end->x > right_end->x)) {
+            left_start  = right_start;
+            right_start = &vertex[0];
+        }
+    }
+
+    if (left_end->y == right_end->y) {
+        if ((left_start->y > right_start->y && left_end->y < right_end->y)||
+            (left_start->y < right_start->y && left_end->y > right_end->y)) {
+            VERTEX * aux = left_end;
+            left_end  = right_end;
+            right_end = aux;
+        }
+    }
+
+    printf("lsx:%-4d lsy:%-4d lex:%-4d ley:%-4d\n", left_start->x, left_start->y, left_end->x, left_end->y );
+    printf("rsx:%-4d rsy:%-4d lsx:%-4d lsy:%-4d\n", right_start->x, right_start->y, right_end->x, right_end->y );
+*/
+    left_steps = left_end->y - left_start->y;
+    left_texture_increment.x  = (left_end->s - left_start->s)  / (float)(left_steps);
+    left_texture_increment.y  = (left_end->t - left_start->t)  / (float)(left_steps);
+
     right_steps = right_end->y - right_start->y;
     right_texture_increment.x = (right_end->s - right_start->s) / (float)(right_steps);
     right_texture_increment.y = (right_end->t - right_start->t) / (float)(right_steps);
@@ -1176,6 +1243,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
                 t2 -= (x2-max.x) * ((t2-t) / (x2-x+1));
                 x2  = max.x;
             }
+
             /* Draw the resulting line */
             if (x2 >= x)
                 draw_span (dest, gr, x, i, x2-x+1,
@@ -1199,6 +1267,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         }
 
         /* Same for the right vector */
+
         if (right_pos == right_steps)
         {
             right_start = right_end;
@@ -1437,7 +1506,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
     else if (dest->depth == 16 && gr->depth == 1)
         draw_hspan = draw_hspan_1to16;
     else
-        gr_error ("Profundidad de color no soportada \n(gr_rotated_blit)") ;
+        gr_error ("Profundidad de color no soportada\n(gr_blit)") ;
 
     /* Calculate the graphic center */
 
@@ -1453,8 +1522,8 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
     }
     else
     {
-        center.x = gr->width / 2;
-        center.y = gr->height / 2;
+        center.x = gr->width / 2.0;
+        center.y = gr->height / 2.0;
     }
 
     /* Calculate the initial texture and screen coordinates */
@@ -1522,16 +1591,6 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 }
 
 /* Rutinas matemáticas de punto fijo, basadas en Allegro */
-
-#include "fmath.h"
-#include <math.h>
-
-#ifndef M_PI
-# define M_PI           3.14159265358979323846  /* pi */
-#endif
-
-fixed cos_table[90001] ;
-int cos_table_initialized = 0 ;
 
 void init_cos_tables()
 {
