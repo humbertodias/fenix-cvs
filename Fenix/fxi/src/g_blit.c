@@ -1245,7 +1245,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             }
 
             /* Draw the resulting line */
-            if (x2 >= x)
+            if (x2 > x)
                 draw_span (dest, gr, x, i, x2-x+1,
                            (int)(s * 65536), (int)(t * 65536),
                            (int)((s2-s)/(x2-x) * 65536),
@@ -1282,6 +1282,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     }
 
     dest->modified++ ;
+
 }
 
 /*
