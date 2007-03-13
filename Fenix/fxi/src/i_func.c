@@ -2128,6 +2128,8 @@ static int fxi_get_glyph (INSTANCE * my, int * params)
         gr_init (320, 200) ;
     if (!font)
         return 0;
+    if(!font->glyph[c].bitmap)
+        return 0;
     map = bitmap_clone (font->glyph[c].bitmap);
     if (!map)
         return 0;

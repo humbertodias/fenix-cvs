@@ -201,10 +201,18 @@
 
 #define MN_LETNP                (0x45| MN_0_PARAMS)
 
+/* Operadores Bitwise */
+
+#define MN_BNOT                 (0x46| MN_0_PARAMS)
+#define MN_BAND                 (0x47| MN_0_PARAMS)
+#define MN_BOR                  (0x48| MN_0_PARAMS)
+#define MN_BXOR                 (0x49| MN_0_PARAMS)
+
 /* Funciones de conversión */
 
 #define MN_INT2FLOAT            (0x50| MN_1_PARAMS)
 #define MN_FLOAT2INT            (0x51| MN_1_PARAMS)
+
 #define MN_A2STR                (0x60| MN_1_PARAMS)
 #define MN_STR2A                (0x61| MN_1_PARAMS)
 #define MN_STRACAT              (0x62| MN_1_PARAMS)

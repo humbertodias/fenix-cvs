@@ -45,8 +45,6 @@
 
 int sound_active=0;     //variable para comprobar si el sonido está activado.
 
-static SDL_CD* cdrom ;
-
 /* ------------------------------------- */
 /* Interfaz SDL_RWops Fenix              */
 /* ------------------------------------- */
@@ -132,43 +130,43 @@ void sound_init ()
 			gr_con_printf ("[SOUND] Sonido no disponible: %s", SDL_GetError()) ;
 			return;
 		}
-	}
 
-	/* Initialize variables: but limit quality to some fixed options */
+    	/* Initialize variables: but limit quality to some fixed options */
 
-	audio_rate = GLODWORD(SOUND_FREQ);
+    	audio_rate = GLODWORD(SOUND_FREQ);
 
-	if (audio_rate > 22050)
-		audio_rate = 44100;
-	else if (audio_rate > 11025)
-		audio_rate = 22050;
-	else
-		audio_rate = 11025;
+    	if (audio_rate > 22050)
+    		audio_rate = 44100;
+    	else if (audio_rate > 11025)
+    		audio_rate = 22050;
+    	else
+    		audio_rate = 11025;
 
-	audio_format = AUDIO_S16;
-	audio_channels = GLODWORD(SOUND_MODE)+1;
-	audio_buffers = 1024*audio_rate/22050;
+    	audio_format = AUDIO_S16;
+    	audio_channels = GLODWORD(SOUND_MODE)+1;
+    	audio_buffers = 1024*audio_rate/22050;
 
-	/* Open the audio device */
-	if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers) < 0) {
-		gr_con_printf ("[SOUND] No se pudo inicializar el audio: %s\n",SDL_GetError()) ;
-		sound_active=0;
-		return;
-	} else {
-		GLODWORD(SOUND_CHANNELS)<=32?Mix_AllocateChannels(GLODWORD(SOUND_CHANNELS)):Mix_AllocateChannels(32) ;
-		Mix_QuerySpec(&audio_rate, &audio_format, &audio_channels);
-		audio_mix_channels = Mix_AllocateChannels(-1) ;
-		GLODWORD(SOUND_CHANNELS) = audio_mix_channels ;
-		gr_con_printf ("Opened audio at %d Hz %d bit %s, %d bytes audio buffer\n", audio_rate,
-			(audio_format&0xFF),
-			(audio_channels > 1) ? "stereo" : "mono",
-			audio_buffers );
-		gr_con_printf ("Allocated %i audio mixing channels\n", audio_mix_channels) ;
-		// Set mixing channels
+    	/* Open the audio device */
+    	if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers) < 0) {
+    		gr_con_printf ("[SOUND] No se pudo inicializar el audio: %s\n",SDL_GetError()) ;
+    		sound_active=0;
+    		return;
+    	} else {
+    		GLODWORD(SOUND_CHANNELS)<=32?Mix_AllocateChannels(GLODWORD(SOUND_CHANNELS)):Mix_AllocateChannels(32) ;
+    		Mix_QuerySpec(&audio_rate, &audio_format, &audio_channels);
+    		audio_mix_channels = Mix_AllocateChannels(-1) ;
+    		GLODWORD(SOUND_CHANNELS) = audio_mix_channels ;
+    		gr_con_printf ("Opened audio at %d Hz %d bit %s, %d bytes audio buffer\n", audio_rate,
+    			(audio_format&0xFF),
+    			(audio_channels > 1) ? "stereo" : "mono",
+    			audio_buffers );
+    		gr_con_printf ("Allocated %i audio mixing channels\n", audio_mix_channels) ;
+    		// Set mixing channels
 
-		sound_active=1;
-		ini_musiccd();
-		return;
+    		sound_active=1;
+/*    		ini_musiccd(); */
+    		return;
+    	}
 	}
 }
 
@@ -193,8 +191,6 @@ void sound_close()
 	if (audio_initialized == 0)
 		sound_init();
     if (sound_active==0) return;
-
-	SDL_CDClose(cdrom);
 
 	//falta por comprobar que todo esté descargado
 
@@ -990,54 +986,3 @@ int reverse_stereo(int canal, int flip)
 
 	return (-1) ;
 }
-
-
-/* ------------ */
-/* Sonido de CD */
-/* ------------ */
-
-
-void ini_musiccd()
-{
-	if (audio_initialized == 0)
-		sound_init();
-	if (sound_active==0) return;
-
-	if (cd_playing()) cd_stop();
-	cdrom = SDL_CDOpen (0) ;
-	if (!cdrom) {
-		gr_con_printf ("[SOUND] No se pudo inicializar el CDROM: %s\n",SDL_GetError()) ;
-	}
-}
-
-
-void cd_play (int track, int continuous)
-{
-	if (audio_initialized == 0)
-		sound_init();
-	if (cdrom && CD_INDRIVE(SDL_CDStatus(cdrom)))
-		SDL_CDPlayTracks (cdrom, track, 0, continuous ? 0:1, 0) ;
-}
-
-void cd_stop ()
-{
-	if (audio_initialized == 0)
-		sound_init();
-	if (cdrom) SDL_CDStop (cdrom) ;
-}
-
-int cd_playing ()
-{
-	if (audio_initialized == 0)
-		sound_init();
-	if (!cdrom) return 0 ;
-	switch (SDL_CDStatus (cdrom))
-	{
-		case CD_PLAYING:
-		case CD_PAUSED:
-			return 1;
-		default:
-			return 0;
-	}
-}
-

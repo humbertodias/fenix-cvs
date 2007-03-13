@@ -1185,7 +1185,7 @@ expresion_result compile_value ()
 
         /* OFFSET */
 
-        if (token.code == identifier_offset) /* "OFFSET" or "&" */
+        if (token.code == identifier_offset||token.code == identifier_band) /* "OFFSET" or "&" */
         {
             res = compile_factor() ; /* Para permitir &a.b */
             if (!res.lvalue)
@@ -1438,9 +1438,29 @@ expresion_result compile_factor ()
             typedef_base(part.type) == TYPE_FLOAT)
         {
             res.constant = part.constant ;
-            res.value    = ~part.value ;
+            res.value    = !part.value ;
             res.fvalue   = (float)!part.fvalue ;
             res.type     = part.type ;
+            return res ;
+        }
+        compile_error (MSG_NUMBER_REQUIRED) ;
+        return res ;
+    }
+    else if (token.type == IDENTIFIER && token.code == identifier_bnot) /* "BNOT" or "~" */
+    {
+        part = compile_factor() ;
+        if (part.lvalue) codeblock_add (code, mntype(part.type, 0) | MN_PTR, 0) ;
+        if (typedef_is_pointer(part.type))
+        {
+            codeblock_add (code, mntype(part.type, 0) | MN_POINTER2BOL, 0) ;
+            part.type = typedef_new(TYPE_DWORD) ;
+        }
+        codeblock_add (code, mntype(part.type, 0) | MN_BNOT, 0) ;
+        if (typedef_is_integer(part.type))
+        {
+            res.constant = part.constant ;
+            res.value    = ~part.value ;
+            res.type     = typedef_new(TYPE_INT) ;
             return res ;
         }
         compile_error (MSG_NUMBER_REQUIRED) ;
@@ -1952,7 +1972,7 @@ expresion_result compile_compseq ()
     expresion_result left = compile_comparison (), right, res ;
 
     token_next() ;
-    if (token.type == IDENTIFIER && (token.code == identifier_offset || token.code == identifier_and)) /* "OFFSET" or "&" or "AND" or "&&" */
+    if (token.type == IDENTIFIER && token.code == identifier_and) /* "AND" or "&&" */
     {
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
@@ -1963,7 +1983,7 @@ expresion_result compile_compseq ()
         res.asignation = 0 ;
         res.call       = 0 ;
         res.constant   = (right.constant && left.constant) ;
-        res.value      = (left.value & right.value) ;
+        res.value      = (left.value && right.value) ;
         res.type       = typedef_new(TYPE_INT) ;
         return res ;
     }
@@ -1978,16 +1998,61 @@ expresion_result compile_compseq ()
         res.asignation = 0 ;
         res.call       = 0 ;
         res.constant   = (right.constant && left.constant) ;
-        res.value      = (left.value | right.value) ;
+        res.value      = (left.value || right.value) ;
         res.type       = typedef_new(TYPE_INT) ;
         return res ;
     }
-    if (token.type == IDENTIFIER && token.code == identifier_xor) /* "XOR" or "^" */
+    if (token.type == IDENTIFIER && token.code == identifier_xor) /* "XOR" or "^^" */
     {
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
         codeblock_add (code, MN_XOR, 0) ;
+        check_integer_types (&left, &right) ;
+        res.lvalue     = 0 ;
+        res.asignation = 0 ;
+        res.call       = 0 ;
+        res.constant   = (right.constant && left.constant) ;
+        res.value      = ((left.value!=0) ^ (right.value!=0)) ;
+        res.type       = typedef_new(TYPE_INT) ;
+        return res ;
+    }
+    if (token.type == IDENTIFIER && token.code == identifier_band) /* "BAND" or "&" */
+    {
+        if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        right = compile_compseq() ;
+        if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        check_integer_types (&left, &right) ;
+        codeblock_add (code, MN_BAND, 0) ;
+        res.lvalue     = 0 ;
+        res.asignation = 0 ;
+        res.call       = 0 ;
+        res.constant   = (right.constant && left.constant) ;
+        res.value      = (left.value & right.value) ;
+        res.type       = typedef_new(TYPE_INT) ;
+        return res ;
+    }
+    if (token.type == IDENTIFIER && token.code == identifier_bor) /* "BOR" or "|" */
+    {
+        if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        right = compile_compseq() ;
+        if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        codeblock_add (code, MN_BOR, 0) ;
+        check_integer_types (&left, &right) ;
+        res.lvalue     = 0 ;
+        res.asignation = 0 ;
+        res.call       = 0 ;
+        res.constant   = (right.constant && left.constant) ;
+        res.value      = (left.value | right.value) ;
+        res.type       = typedef_new(TYPE_INT) ;
+        return res ;
+    }
+    if (token.type == IDENTIFIER && token.code == identifier_bxor) /* "BXOR" or "^" */
+    {
+        if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        right = compile_compseq() ;
+        if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        codeblock_add (code, MN_BXOR, 0) ;
         check_integer_types (&left, &right) ;
         res.lvalue     = 0 ;
         res.asignation = 0 ;

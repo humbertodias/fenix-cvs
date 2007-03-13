@@ -87,6 +87,11 @@ mnemonics[] =
 	{ "OR", MN_OR },
 	{ "XOR", MN_XOR },
 
+	{ "BNOT", MN_BNOT },
+	{ "BAND", MN_BAND },
+	{ "BOR", MN_BOR },
+	{ "BXOR", MN_BXOR },
+
 	{ "EQ", MN_EQ },
 	{ "NE", MN_NE },
 	{ "GT", MN_GT },

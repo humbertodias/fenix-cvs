@@ -47,7 +47,7 @@ extern int				syscolor8 ;			 /* Color for drawing primitives	 */
 extern Uint16           fntcolor16 ;
 extern int				fntcolor8 ;			 /* Color for drawing bitmap text	 */
 
-extern int              drawing_stipple;
+extern Uint32           drawing_stipple;
 
 extern REGION           regions[32] ;
 extern SDL_Surface		* screen ;

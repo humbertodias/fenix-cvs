@@ -718,7 +718,7 @@ void token_next ()
 		else if (strchr("!&^%*+-/", *source_ptr))
 		{
 			if (source_ptr[1] == '=')	  len = 2 ;
-			else if (strchr("+-&", *source_ptr) &&
+			else if (strchr("+-&^", *source_ptr) &&
 			    source_ptr[1] == *source_ptr) len = 2 ;
 			else                              len = 1 ;
 		}
@@ -768,9 +768,11 @@ void token_next ()
 				if (*source_ptr >= 'A' && *source_ptr <= 'F' && base > 10)
 					num = num * base + (*source_ptr++ - 'A' + 10) ;
 			}
-
 			token.type = NUMBER ;
-			token.code = (int)num ;
+			if (base==16)
+			    token.code = (unsigned int)num ;
+			else
+			    token.code = (int)num ;
 			token.value = (float)num ;
 
 			/* We have the integer part now - convert to int/float */

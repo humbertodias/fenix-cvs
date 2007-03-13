@@ -1,3 +1,33 @@
+0.90
+- Soporte de BLEND en graficos rotados
+- Fix de primitivo (0.84b) bug en rotado y escalado que hacia caer el proceso
+  en ciertos casos
+- Fix de bug en compilador donde si se usa 0ffffffffh,
+  el compilador lo interpretaba como 08000000h.
+- Algunos chequeos extra en funciones de font.
+- Soporte de blend, alpha, stipple, etc. en funcion draw_circle
+- Distincion entre operadores logicos y bitwise, ahora los operadores son:
+
+    * Logicos:
+        and     &&
+        or      ||
+        xor     ^^
+        not     !
+
+    * Bitwise
+        band    &
+        bor     |
+        bxor    ^
+        bnot    ~
+
+- Ahora las condiciones true son valores distinto de 0, y false igual a 0 (como Dios manda)
+- Bug fix en capa de reproduccion de cd, que tras inicializacion
+  de la libereria de sonido (ejecucion de cualquier funcion de sonido, no cd)
+  el sistema de cd dejaba de funcionar...
+- Signals instantaneos sobre el padre, si son efectuados desde un hijo
+- Bug fix en declare de variables para referenciar publicas
+- Correccion en primitivas draw_circle y draw_fcircle donde sobredibujaban algunas lineas y puntos.
+
 0.89d
 - Correccion formula de blend subtractivo
 - Correccion en funciones MKDIR, CD

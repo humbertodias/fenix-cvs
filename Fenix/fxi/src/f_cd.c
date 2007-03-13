@@ -34,7 +34,7 @@
 #include "fxi.h"
 
 static SDL_CD * sdl_cd = NULL;
-static int      sdl_cdnum = 0;
+static int      sdl_cdnum = -1;
 
 /**
  *	int CD_DRIVES()
@@ -53,18 +53,18 @@ int fxi_cd_drives (INSTANCE * my, int * params)
 
 int fxi_cd_status (INSTANCE * my, int * params)
 {
-	if (sdl_cd != NULL && sdl_cdnum == params[0])
-		return SDL_CDStatus(sdl_cd);
+	if (sdl_cd == NULL || sdl_cdnum != params[0])
+	{
+		if (sdl_cd)
+			SDL_CDClose(sdl_cd);
+		sdl_cd = SDL_CDOpen(params[0]);
+		if (sdl_cd == NULL)
+			return 0;
+		sdl_cdnum = params[0];
+	}
 
-	if (sdl_cd)
-		SDL_CDClose(sdl_cd);
-
-	sdl_cd = SDL_CDOpen(params[0]);
-	if (sdl_cd == NULL)
-		return 0;
-
-	sdl_cdnum = params[0];
 	return SDL_CDStatus(sdl_cd);
+
 }
 
 /**

@@ -397,8 +397,8 @@ constants_def[] =
     { "SCALE_NORMAL2X",     SCALE_NOFILTER   },
     { "SCALE_NOFILTER",     SCALE_NOFILTER   },
 
-    { "TRUE",               1 },
     { "FALSE",              0 },
+    { "TRUE",              !0 },
 
     { "S_KILL",             0 },
     { "S_WAKEUP",           1 },

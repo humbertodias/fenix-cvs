@@ -468,7 +468,7 @@ void draw_span_16to16_tablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixe
 {
     Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
     int cs = s, ct = t, i;
-
+printf("16to16_tablend\n");
     for (i = 0 ; i < pixels ; i++)
     {
         Uint16 * tex = (Uint16 *)orig->data + orig->pitch*(ct >> 16)/2 + (cs >> 16);
@@ -1024,6 +1024,16 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     if ((flags & B_TRANSLUCENT) && !trans_table_updated)
         gr_make_trans_table() ;
 
+    #ifdef MMX_FUNCTIONS
+    if (MMX_available) {
+        ablend = MMX_additive_blend;
+    }else{
+    #endif
+    ablend = additive_blend;
+    #ifdef MMX_FUNCTIONS
+    }
+    #endif
+
     /* Choose a line drawing function */
 
     if (dest->depth == 8 && gr->depth == 8)
@@ -1062,8 +1072,6 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             }else
                 draw_span = draw_span_8to16_translucent;
         }
-        else if (flags & B_NOCOLORKEY)
-            draw_span = draw_span_8to16_nocolorkey;
         else if (flags & B_ABLEND){
             bt=0;
             draw_span = draw_span_8to16_ablend;
@@ -1071,6 +1079,8 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             bt=1;
             draw_span = draw_span_8to16_ablend;
         }
+        else if (flags & B_NOCOLORKEY)
+            draw_span = draw_span_8to16_nocolorkey;
         else
             draw_span = draw_span_8to16;
     }
@@ -1086,8 +1096,6 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             }else
                 draw_span = draw_span_16to16_translucent;
         }
-        else if (flags & B_NOCOLORKEY)
-            draw_span = draw_span_16to16_nocolorkey;
         else if (flags & B_ABLEND){
             bt=0;
             draw_span = draw_span_16to16_ablend;
@@ -1095,6 +1103,8 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
             bt=1;
             draw_span = draw_span_16to16_ablend;
         }
+        else if (flags & B_NOCOLORKEY)
+            draw_span = draw_span_16to16_nocolorkey;
         else
             draw_span = draw_span_16to16;
     }
@@ -1104,16 +1114,6 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         draw_span = draw_span_1to16;
     else
         gr_error ("Profundidad de color no soportada\n(gr_rotated_blit)") ;
-
-    #ifdef MMX_FUNCTIONS
-    if (MMX_available) {
-        ablend=MMX_additive_blend;
-    } else {
-    #endif
-    ablend = additive_blend ;
-    #ifdef MMX_FUNCTIONS
-    }
-    #endif
 
     /* Fix por problemas de visualizacion */
 

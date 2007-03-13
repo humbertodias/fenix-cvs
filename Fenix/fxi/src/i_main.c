@@ -768,7 +768,7 @@ int instance_go (INSTANCE * r)
                 break ;
             case MN_WORD | MN_NOT:
             case MN_WORD | MN_NOT | MN_UNSIGNED:
-                stack_ptr[-1] = ~(stack_ptr[-1]) ;
+                stack_ptr[-1] = !(stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
 
@@ -848,7 +848,7 @@ int instance_go (INSTANCE * r)
                 break ;
             case MN_BYTE | MN_NOT:
             case MN_BYTE | MN_NOT | MN_UNSIGNED:
-                stack_ptr[-1] = ~(stack_ptr[-1]) ;
+                stack_ptr[-1] = !(stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
 
@@ -913,7 +913,7 @@ int instance_go (INSTANCE * r)
                 break ;
             case MN_NOT:
             case MN_NOT | MN_UNSIGNED:
-                stack_ptr[-1] = ~(stack_ptr[-1]) ;
+                stack_ptr[-1] = !(stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
             case MN_ADD:
@@ -980,18 +980,41 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
-            case MN_AND:
+            case MN_BAND:
                 stack_ptr[-2] &= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
-            case MN_OR:
+            case MN_BOR:
                 stack_ptr[-2] |= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
-            case MN_XOR:
+            case MN_BXOR:
                 stack_ptr[-2] ^= stack_ptr[-1] ;
+                stack_ptr-- ;
+                ptr++ ;
+                break ;
+
+            case MN_BNOT:
+                stack_ptr[-1] = ~(stack_ptr[-1]) ;
+                ptr++ ;
+                break ;
+
+            /* Operaciones logicas */
+
+            case MN_AND:
+                stack_ptr[-2] = stack_ptr[-2] && stack_ptr[-1] ;
+                stack_ptr-- ;
+                ptr++ ;
+                break ;
+            case MN_OR:
+                stack_ptr[-2] = stack_ptr[-2] || stack_ptr[-1] ;
+                stack_ptr-- ;
+                ptr++ ;
+                break ;
+            case MN_XOR:
+                stack_ptr[-2] = (stack_ptr[-2]!=0) ^ (stack_ptr[-1]!=0) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
@@ -1647,7 +1670,7 @@ int instance_go (INSTANCE * r)
 
             case MN_JTRUE:
                 stack_ptr-- ;
-                if ((*stack_ptr & 1) == 1)
+                if (*stack_ptr)
                 {
                     ptr = base_code + ptr[1] ;
                     continue ;
@@ -1657,7 +1680,7 @@ int instance_go (INSTANCE * r)
 
             case MN_JFALSE:
                 stack_ptr-- ;
-                if ((*stack_ptr & 1) == 0)
+                if (!*stack_ptr)
                 {
                     ptr = base_code + ptr[1] ;
                     continue ;
@@ -1810,6 +1833,14 @@ int instance_go (INSTANCE * r)
             default:
                 gr_error ("Error: Mnemonico 0x%02X no implementado\n", *ptr) ;
 
+        }
+
+        /* Si mi status es cambiado, salgo inmediatamente */
+        if (LOCDWORD(r,STATUS) != STATUS_RUNNING) {
+            r->codeptr = ptr;
+            stack_gptr = stack_ptr ;
+            return_value = LOCDWORD(r, PROCESS_ID);
+            goto break_all ;
         }
 
 #ifdef EXIT_ON_EMPTY_STACK

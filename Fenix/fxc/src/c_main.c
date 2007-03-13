@@ -103,6 +103,11 @@ int identifier_or  ;
 int identifier_xor ;
 int identifier_not ;
 
+int identifier_band ;
+int identifier_bor  ;
+int identifier_bxor ;
+int identifier_bnot ;
+
 int identifier_plus ;
 int identifier_minus ;
 int identifier_plusplus ;
@@ -210,17 +215,25 @@ void compile_init ()
     identifier_xor          = identifier_add("XOR");
     identifier_not          = identifier_add("NOT");
 
+    identifier_band         = identifier_add("BAND");
+    identifier_bor          = identifier_add("BOR");
+    identifier_bxor         = identifier_add("BXOR");
+    identifier_bnot         = identifier_add("BNOT");
+
     identifier_sizeof       = identifier_add("SIZEOF");
     identifier_offset       = identifier_add("OFFSET");
     identifier_pointer      = identifier_add("POINTER");
     identifier_type         = identifier_add("TYPE");
 
-    identifier_add_as   ("&", identifier_offset) ;
     identifier_add_as   ("!", identifier_not) ;
     identifier_add_as   ("&&", identifier_and) ;
     identifier_add_as   ("||", identifier_or) ;
-    identifier_add_as   ("|", identifier_or) ;
-    identifier_add_as   ("^", identifier_xor) ;
+    identifier_add_as   ("^^", identifier_xor) ;
+
+    identifier_add_as   ("~", identifier_bnot) ;
+    identifier_add_as   ("&", identifier_band) ;
+    identifier_add_as   ("|", identifier_bor) ;
+    identifier_add_as   ("^", identifier_bxor) ;
 
     identifier_plus         = identifier_add("+") ;
     identifier_minus        = identifier_add("-") ;
@@ -514,7 +527,7 @@ void compile_process ()
     proc = procdef_search (code) ;
     if (!proc) {
         proc = procdef_new (procdef_getid(), code) ;
-    } else if (proc->defined || is_declare) {
+    } else if (proc->defined) {
         compile_error (MSG_PROC_ALREADY_DEFINED);
     }
 

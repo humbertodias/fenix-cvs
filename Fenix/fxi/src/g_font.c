@@ -785,7 +785,6 @@ int gr_load_bdf (const char * filename)
 		else if (strncmp (line, "BITMAP", 6) == 0)
 		{
 			/* Read bitmap data */
-
 			if (encoding >= 0 && encoding < 256 && height > 0)
 			{
 				font->glyph[encoding].xadvance = xadvance;
@@ -797,8 +796,7 @@ int gr_load_bdf (const char * filename)
 					minyoffset = -yoffset-height;
 
 				error = 1;
-				font->glyph[encoding].bitmap =
-					bitmap_new (encoding, width, height, 1, 1);
+				font->glyph[encoding].bitmap = bitmap_new (encoding, width, height, 1, 1);
 				if (font->glyph[encoding].bitmap == 0)
 					break;
 				bitmap_add_cpoint (font->glyph[encoding].bitmap, 0, 0) ;

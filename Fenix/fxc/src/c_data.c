@@ -510,9 +510,24 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         } else if (token.code == identifier_string) {
             basetype = TYPE_STRING ;
             token_next() ;
-        } else if ((proc = procdef_search (token.code))) { /* Variables tipo proceso, Splinter */
-            basetype = TYPE_INT ;
-            token_next() ;
+        } else {
+            if ((proc = procdef_search (token.code))) {  /* Variables tipo proceso, Splinter */
+                basetype = TYPE_INT ;
+                token_next();
+            } else {
+                if (token.type == IDENTIFIER && token.code >= reserved_words &&
+                    segment_by_name(token.code) == 0)
+                {
+                    int code = token.code;
+                    token_next();
+                    if (token.type == IDENTIFIER && token.code >= reserved_words) {
+                        proc = procdef_new(procdef_getid(),code);
+                        basetype = TYPE_INT ;
+                    } else {
+                        token_back();
+                    }
+                }
+            }
         }
 
         if (signed_prefix || unsigned_prefix) {
