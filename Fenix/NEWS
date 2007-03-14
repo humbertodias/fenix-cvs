@@ -27,6 +27,12 @@
 - Signals instantaneos sobre el padre, si son efectuados desde un hijo
 - Bug fix en declare de variables para referenciar publicas
 - Correccion en primitivas draw_circle y draw_fcircle donde sobredibujaban algunas lineas y puntos.
+- Fix funcion glob, para corregir error de duplicacion de primera entrada e informacion del path del archivo
+- Correccion en asignacion de valores en la declaracion de variables sin tipo (INT)
+- Correcciones minimas en compilador
+- Correccion de bug en funciones que contienen frame y el valor de retorno es descartado
+- Correccion en set_glyph, donde no setea valores default de avance si el bitmap adicionado
+  no tenia puntos de control
 
 0.89d
 - Correccion formula de blend subtractivo

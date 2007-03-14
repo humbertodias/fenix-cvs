@@ -2164,6 +2164,12 @@ static int fxi_set_glyph (INSTANCE * my, int * params)
             font->glyph[c].yoffset = map->cpoints[1].y;
             font->glyph[c].xadvance = map->cpoints[2].x;
             font->glyph[c].yadvance = map->cpoints[2].y;
+        } else {
+            font->glyph[c].xoffset = 0;
+            font->glyph[c].yoffset = 0;
+            font->glyph[c].xadvance = map->width + map->width / 5 ;
+            font->glyph[c].yadvance = map->height + map->height / 5 ;
+		    bitmap_add_cpoint (font->glyph[c].bitmap, 0, 0) ;
         }
     }
     return 0;
@@ -4632,7 +4638,8 @@ static int fxi_glob (INSTANCE * my, int * params)
     WIN32_FIND_DATA data;
     SYSTEMTIME time;
     int result;
-    char filename[MAX_PATH];
+    char realpath[MAX_PATH];
+//    char filename[MAX_PATH];
     char fullname[MAX_PATH];
     char buffer[128];
     char * ptr;
@@ -4646,7 +4653,7 @@ static int fxi_glob (INSTANCE * my, int * params)
         return 0;
     }
 
-    if ( handle && last_call == params[0])
+    if ( handle && (last_call == params[0] || strcmp(string_get(last_call), path) == 0))
     {
         /* Continue last search */
         if (!FindNextFile (handle, &data))
@@ -4676,9 +4683,9 @@ static int fxi_glob (INSTANCE * my, int * params)
     }
 
     /* Fill the FILEINFO struct */
-    strcpy (filename, path);
-    ptr = filename + strlen(filename);
-    while (ptr >= filename)
+    strcpy (fullname, path);
+    ptr = fullname + strlen(fullname);
+    while (ptr >= fullname)
     {
         if (*ptr == '\\' || *ptr == '/')
         {
@@ -4688,13 +4695,16 @@ static int fxi_glob (INSTANCE * my, int * params)
         ptr--;
     }
 
-    strcat (filename, data.cFileName);
-    GetFullPathName (filename, MAX_PATH, fullname, NULL/*&ptr*/);
+    strcat (fullname, data.cFileName);
+    GetFullPathName (fullname, MAX_PATH, realpath, &ptr);
+    if (ptr)
+        * ptr = '\0';
+
 
     /* Store the file path */
     if (GLODWORD(FILE_PATH))
         string_discard (GLODWORD(FILE_PATH));
-    GLODWORD(FILE_PATH) = string_new (fullname);
+    GLODWORD(FILE_PATH) = string_new (realpath);
     string_use (GLODWORD(FILE_PATH));
 
     /* Store the file name */
@@ -4744,6 +4754,7 @@ static int fxi_glob (INSTANCE * my, int * params)
     struct tm s_tm;
     int result;
     char buffer[128];
+    char realpath[MAX_PATH];
 
     /* Clean the path creating a case-insensitive match pattern */
     path_final = malloc(strlen(path)*4);
@@ -4772,27 +4783,27 @@ static int fxi_glob (INSTANCE * my, int * params)
         ptr++;
     }
     *fptr = 0;
-    // Convert *.* to *
-    if (fptr > path_final+2 && fptr[-1] == '*' && fptr[-2] == '.' && fptr[-3] == '*')
-        fptr[-2] = 0;
 
     if (lastPath != params[0] && strcasecmp(path_final, string_get(lastPath)) != 0)
     {
         /* Using a different path */
-        if (lastPath != 0)
-        {
+        if (lastPath) {
             string_discard(lastPath);
             globfree (&globd);
         }
 
+        // Convert *.* to *
+        if (fptr > path_final+2 && fptr[-1] == '*' && fptr[-2] == '.' && fptr[-3] == '*')
+            fptr[-2] = 0;
+
         lastPath = params[0];
         string_use(params[0]);
 #if defined(TARGET_MAC)
-    glob (path_final, GLOB_ERR | GLOB_NOSORT, NULL, &globd);
+        glob (path_final, GLOB_ERR | GLOB_NOSORT, NULL, &globd);
 #elif defined(TARGET_BEOS)
-    glob (path_final, GLOB_ERR | GLOB_NOSORT, NULL, &globd);
+        glob (path_final, GLOB_ERR | GLOB_NOSORT, NULL, &globd);
 #else
-    glob (path_final, GLOB_ERR | GLOB_PERIOD | GLOB_NOSORT, NULL, &globd);
+        glob (path_final, GLOB_ERR | GLOB_PERIOD | GLOB_NOSORT, NULL, &globd);
 #endif
         currentFile = 0;
     }
@@ -4812,22 +4823,27 @@ static int fxi_glob (INSTANCE * my, int * params)
     /* Store the file name and path */
     if (GLODWORD(FILE_NAME))
         string_discard (GLODWORD(FILE_NAME));
+
     if (GLODWORD(FILE_PATH))
         string_discard (GLODWORD(FILE_PATH));
+
     ptr = strrchr (globd.gl_pathv[currentFile], '/');
     if (!ptr)
     {
         result = string_new (ptr = globd.gl_pathv[currentFile]);
         GLODWORD(FILE_NAME) = result;
-        GLODWORD(FILE_PATH) = 0;
         string_use(result);
+
+        GLODWORD(FILE_PATH) = string_new(getcwd(realpath,sizeof(realpath)));
+        string_use(GLODWORD(FILE_PATH));
     }
     else
     {
         GLODWORD(FILE_NAME) = result = string_new(ptr+1);
         string_use(GLODWORD(FILE_NAME));
+
         fptr = globd.gl_pathv[currentFile];
-        GLODWORD(FILE_PATH) = string_newa(fptr, ptr-fptr);
+        GLODWORD(FILE_PATH) = string_newa(fptr, (ptr-fptr)+1);
         string_use(GLODWORD(FILE_PATH));
         ptr++;
     }

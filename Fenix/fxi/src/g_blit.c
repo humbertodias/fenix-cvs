@@ -468,7 +468,7 @@ void draw_span_16to16_tablend(GRAPH * dest, GRAPH * orig, int x, int y, int pixe
 {
     Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
     int cs = s, ct = t, i;
-printf("16to16_tablend\n");
+
     for (i = 0 ; i < pixels ; i++)
     {
         Uint16 * tex = (Uint16 *)orig->data + orig->pitch*(ct >> 16)/2 + (cs >> 16);
@@ -1136,16 +1136,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     }
 
     /* Create the first two left and right line segments */
-/*
-    printf("blit-rotate\n");
-    printf("-----------\n");
-    printf("min.x:%-10d min.y:%-10d max.x:%-10d max.x:%-10d\n", min.x, min.y, max.x, max.y );
-    printf("angle:%d scalex:%-10d scaley:%-10d\n", angle, scalex, scaley );
-    printf("v0x:%-4d v0y:%-4d v0s:%-10.10f v0t:%-10.10f\n", vertex[0].x, vertex[0].y, vertex[0].s, vertex[0].t );
-    printf("v1x:%-4d v1y:%-4d v1s:%-10.10f v1t:%-10.10f\n", vertex[1].x, vertex[1].y, vertex[1].s, vertex[1].t );
-    printf("v2x:%-4d v2y:%-4d v2s:%-10.10f v2t:%-10.10f\n", vertex[2].x, vertex[2].y, vertex[2].s, vertex[2].t );
-    printf("v3x:%-4d v3y:%-4d v3s:%-10.10f v3t:%-10.10f\n", vertex[3].x, vertex[3].y, vertex[3].s, vertex[3].t );
-*/
+
     left_start = &vertex[0];
     left_end   = (vertex[1].x < vertex[2].x)? &vertex[1] : &vertex[2];
 
@@ -1156,31 +1147,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         right_start = right_end;
         right_end   = &vertex[3];
     }
-/*
-    printf("lsx:%-4d lsy:%-4d lex:%-4d ley:%-4d\n", left_start->x, left_start->y, left_end->x, left_end->y );
-    printf("rsx:%-4d rsy:%-4d lsx:%-4d lsy:%-4d\n", right_start->x, right_start->y, right_end->x, right_end->y );
-*/
-/*
-    if (left_start->y == right_start->y) {
-        if ((left_start->x > right_start->x && left_end->x < right_end->x)||
-            (left_start->x < right_start->x && left_end->x > right_end->x)) {
-            left_start  = right_start;
-            right_start = &vertex[0];
-        }
-    }
 
-    if (left_end->y == right_end->y) {
-        if ((left_start->y > right_start->y && left_end->y < right_end->y)||
-            (left_start->y < right_start->y && left_end->y > right_end->y)) {
-            VERTEX * aux = left_end;
-            left_end  = right_end;
-            right_end = aux;
-        }
-    }
-
-    printf("lsx:%-4d lsy:%-4d lex:%-4d ley:%-4d\n", left_start->x, left_start->y, left_end->x, left_end->y );
-    printf("rsx:%-4d rsy:%-4d lsx:%-4d lsy:%-4d\n", right_start->x, right_start->y, right_end->x, right_end->y );
-*/
     left_steps = left_end->y - left_start->y;
     left_texture_increment.x  = (left_end->s - left_start->s)  / (float)(left_steps);
     left_texture_increment.y  = (left_end->t - left_start->t)  / (float)(left_steps);

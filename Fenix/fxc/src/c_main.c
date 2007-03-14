@@ -94,6 +94,7 @@ int identifier_continue ;
 int identifier_return ;
 int identifier_process ;
 int identifier_function ;
+int identifier_bandoffset ;
 int identifier_offset ;
 int identifier_sizeof ;
 int identifier_pointer ;
@@ -225,13 +226,15 @@ void compile_init ()
     identifier_pointer      = identifier_add("POINTER");
     identifier_type         = identifier_add("TYPE");
 
+    identifier_bandoffset   = identifier_add("&");
+
     identifier_add_as   ("!", identifier_not) ;
     identifier_add_as   ("&&", identifier_and) ;
     identifier_add_as   ("||", identifier_or) ;
     identifier_add_as   ("^^", identifier_xor) ;
 
     identifier_add_as   ("~", identifier_bnot) ;
-    identifier_add_as   ("&", identifier_band) ;
+//    identifier_add_as   ("&", identifier_band) ;
     identifier_add_as   ("|", identifier_bor) ;
     identifier_add_as   ("^", identifier_bxor) ;
 

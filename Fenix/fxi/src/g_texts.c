@@ -639,8 +639,8 @@ void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const u
 		if (ch)
 		{
 			gr_blit (dest, clip, x + f->glyph[current_char].xoffset,
-				              y + f->glyph[current_char].yoffset,
-							  flags, ch) ;
+				                 y + f->glyph[current_char].yoffset,
+                                 flags, ch) ;
 		}
 		x += f->glyph[current_char].xadvance ;
 		text++ ;
@@ -670,8 +670,7 @@ GRAPH * gr_text_bitmap (int fontid, const char * text, int alignment)
 
 	if (palette_changed) gr_refresh_palette() ;
 
-	gr = bitmap_new_syslib (gr_text_width (fontid, text),
-		gr_text_height (fontid, text), enable_16bits ? 16:8, 1) ;
+	gr = bitmap_new_syslib (gr_text_width (fontid, text), gr_text_height (fontid, text), enable_16bits ? 16:8, 1) ;
 	assert (gr) ;
 	gr_clear (gr) ;
 	gr_text_put (gr, 0, fontid, 0, -gr_text_margintop(fontid, text), text) ;

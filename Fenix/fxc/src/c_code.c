@@ -1185,7 +1185,7 @@ expresion_result compile_value ()
 
         /* OFFSET */
 
-        if (token.code == identifier_offset||token.code == identifier_band) /* "OFFSET" or "&" */
+        if (token.code == identifier_offset || token.code == identifier_bandoffset) /* "OFFSET" or "&" */
         {
             res = compile_factor() ; /* Para permitir &a.b */
             if (!res.lvalue)
@@ -2017,7 +2017,7 @@ expresion_result compile_compseq ()
         res.type       = typedef_new(TYPE_INT) ;
         return res ;
     }
-    if (token.type == IDENTIFIER && token.code == identifier_band) /* "BAND" or "&" */
+    if (token.type == IDENTIFIER && (token.code == identifier_band || token.code == identifier_bandoffset)) /* "BAND" or "&" */
     {
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;

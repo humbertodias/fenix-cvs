@@ -333,7 +333,7 @@ int instance_go (INSTANCE * r)
         /* Restore a saved stack, if present */
         if ((*r->stack) & STACK_SIZE_MASK)
             memcpy (stack_ptr, r->stack+1, *r->stack * 4);
-        stack_ptr += *r->stack;
+        stack_ptr += ((*r->stack) & STACK_SIZE_MASK);
         free (r->stack);
         r->stack = NULL;
     }
@@ -428,10 +428,11 @@ int instance_go (INSTANCE * r)
                     gprof_end (getid(r->proc->id));
 
                     /* Ejecuto la funcion/processo... */
-                    if (*ptr == MN_CALL)
+                    if (*ptr == MN_CALL) {
                         *stack_ptr++ = instance_go (i);
-                    else
+                    } else {
                         instance_go (i);
+                    }
 
                     gprof_begin (getid(r->proc->id));
                     ptr += 2 ;
@@ -455,8 +456,9 @@ int instance_go (INSTANCE * r)
                         r->codeptr = ptr ;
                         stack_gptr = stack_begin;
                         /* Si no fue un call no retorno valor */
-                        if (ptr[-2] != MN_CALL)
+                        if (ptr[-2] != MN_CALL) {
                             r->stack[0] |= STACK_NO_RETURN_VALUE;
+                        }
                         return 0;
                     }
                 }
@@ -1806,7 +1808,6 @@ int instance_go (INSTANCE * r)
             case MN_DEBUG:
                 if (dcb.data.NID) {
                     gr_con_printf ("\n----- DEBUG from %s(%d) -----\n", name, LOCDWORD(r,PROCESS_ID) ) ;
-//                    instance_dump_all() ;
                     show_console = 1;
                     force_debug = 1;
                     r->codeptr = ptr+1 ;
@@ -1814,7 +1815,6 @@ int instance_go (INSTANCE * r)
                    return_value = LOCDWORD(r, PROCESS_ID);
                     goto break_all ;
                 }
-//                ptr++ ;
                 break ;
 
             case MN_SENTENCE:
@@ -1862,8 +1862,9 @@ break_all:
         if (r->called_by && LOCDWORD(r, STATUS) == STATUS_KILLED && instance_exists(r->called_by))
         {
             /* We're returning and the parent is waiting: wake it up */
-            if (! ((*r->called_by->stack) & STACK_NO_RETURN_VALUE) )
+            if (!((*r->called_by->stack) & STACK_NO_RETURN_VALUE)) {
                 r->called_by->stack[(*r->called_by->stack) & STACK_SIZE_MASK] = return_value;
+            }
             LOCDWORD(r->called_by,STATUS) = STATUS_RUNNING;
         }
 

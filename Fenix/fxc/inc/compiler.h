@@ -101,6 +101,7 @@ extern int
     identifier_to,          identifier_if,          identifier_else,
     identifier_break,       identifier_continue,    identifier_return,
     identifier_frame,       identifier_clone,       identifier_sizeof,
+    identifier_bandoffset,
     identifier_offset,      identifier_pointer,     identifier_type,
     identifier_and,         identifier_or ,         identifier_xor,         identifier_not,
     identifier_band,        identifier_bor,         identifier_bxor,        identifier_bnot,
