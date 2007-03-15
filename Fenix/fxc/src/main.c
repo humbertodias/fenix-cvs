@@ -28,6 +28,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <time.h>
+
 #ifdef WIN32
 	// NEEDED FOR LOCALE DETECTION
 	#include <windows.h>
@@ -108,7 +110,7 @@ extern int full_screen, double_buffer ;
 
 int dcb_options = 0 ;
 
-main (int argc, char **argv)
+int main (int argc, char **argv)
 {
     char * filename = 0 ;
 	char dcbname[256] ;

@@ -122,7 +122,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 			case    TYPE_POINTER:
 				    for (; count ; count--) {
 					    result += 4;
-					    data = (Uint8*)data + 4;
+					    data++; // = (Uint8*)data + 4;
 				    }
 				    break;
 
@@ -130,7 +130,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 			case    TYPE_WORD:
 				    for (; count ; count--) {
 					    result += 2;
-					    data = (Uint8*)data + 2;
+					    data = (int *)((Uint8*)data + 2);
 				    }
 				    break;
 
@@ -143,7 +143,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 			case    TYPE_STRING:
 				    for (; count ; count--) {
                         string_discard(*(Uint32 *)data);
-                        data   = (Uint8*)data + 4;
+                        data++; //   = (Uint8*)data + 4;
 				        result += 4;
                     }
 				    break;
@@ -156,7 +156,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 			case    TYPE_STRUCT:
 				    for (; count ; count--) {
 					    partial = freevars(data, dcb.varspace_vars[var->Members], dcb.varspace[var->Members].NVars);
-					    data = (Uint8*)data + partial;
+					    data = (int *)((Uint8*)data + partial);
 					    result += partial;
 				    }
 				    break;
@@ -176,7 +176,7 @@ static void freestrings( PROCDEF * proc, int * data )
     int i, s = 0, r;
 
     for ( i=0; s < proc->private_size; i++ ){
-        r = freetype((Uint8 *)data + s, &dcb.proc[proc->type].privar[i].Type);
+        r = freetype((int *)((Uint8 *)data + s), &dcb.proc[proc->type].privar[i].Type);
         s += r;
     }
 }
@@ -184,7 +184,6 @@ static void freestrings( PROCDEF * proc, int * data )
 void instance_go_all ()
 {
     INSTANCE * i;
-    int i_reserved = 0 ;
     int i_count = 0 ;
 
     must_exit = 0 ;
@@ -324,7 +323,7 @@ int instance_go (INSTANCE * r)
     /* Pointer to the current process's code (it may be a called one) */
     int * base_code = r->code;
 
-    int switchval = 0, switchval_string = 0, cased ;
+    int switchval = 0, switchval_string = 0, cased = 0 ;
 
     /* ------------------------------------------------------------------------------- */
 

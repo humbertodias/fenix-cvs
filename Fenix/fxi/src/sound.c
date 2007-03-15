@@ -68,7 +68,7 @@ static int SDLCALL fenix_read(SDL_RWops *context, void *ptr, int size, int maxnu
 
 static int SDLCALL fenix_write(SDL_RWops *context, const void *ptr, int size, int num)
 {
-    int ret = file_write(context->hidden.unknown.data1, ptr, size*num);
+    int ret = file_write(context->hidden.unknown.data1, (void *)ptr, size*num);
     if (ret>0)
         ret /= size;
 	return(ret);

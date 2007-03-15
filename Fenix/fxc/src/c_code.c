@@ -542,7 +542,7 @@ SYSPROC * compile_bestproc (SYSPROC ** procs)
     expresion_result res ;
     int count = 0 ;
     char validtypes[32] ;
-    char type ;
+    char type = -1 ;
     int min_params = 0 ;
     const char * proc_name = procs[0]->name ;
 
@@ -3149,7 +3149,6 @@ void compile_block (PROCDEF * p)
             if (token.code == identifier_from)  /* "FROM" */
             {
                 int inc = 1 ;
-                int fromline = line_count + (current_file << 24) ;
                 CODEBLOCK_POS var_pos;
                 CODEBLOCK_POS var_end;
 

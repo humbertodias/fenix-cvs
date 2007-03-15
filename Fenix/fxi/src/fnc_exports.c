@@ -541,7 +541,7 @@ static int symbol_hash (const char * name)
 	int result = 0;
 
 	while (*name)
-		result ^= scatter[*name++];
+		result ^= scatter[(int)*name++];
 
 	return result;
 }

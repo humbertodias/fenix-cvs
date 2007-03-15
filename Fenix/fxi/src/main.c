@@ -135,7 +135,7 @@ do_exit(int n)
  *
  */
 
-main (int argc, char **argv)
+int main (int argc, char **argv)
 {
 	char *				filename = 0 ;
 	char				dcbname[256] ;

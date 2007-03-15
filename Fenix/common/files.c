@@ -160,13 +160,13 @@ int file_puts (file * fp, const char * buffer)
 
 int file_gets (file * fp, char * buffer, int len)
 {
-	char * ptr, * result ;
+	char * ptr, * result = NULL ;
 
 	if (fp->type == F_XFILE)
 	{
 		XFILE * xf ;
-		int l = 0, result = 0 ;
-		char * ptr = buffer ;
+		int l = 0;
+		char * ptr = result = buffer ;
 
 		xf = &x_file[fp->n] ;
 
@@ -179,13 +179,16 @@ int file_gets (file * fp, char * buffer, int len)
 				break ;
 			}
 			fread (ptr, 1, 1, xf->fp) ;
-			result++ ;
+			l++ ;
 			fp->pos++ ;
 			if (*ptr++ == '\n')
 				break ;
 		}
 		*ptr = 0 ;
 		fp->pos = ftell(xf->fp) ;
+
+	    if (l == 0) return 0 ;
+
 	}
 	else if (fp->type == F_GZFILE)
 	{
@@ -196,7 +199,7 @@ int file_gets (file * fp, char * buffer, int len)
 		result = fgets(buffer, len, fp->fp);
 	}
 
-	if (result == 0) { buffer[0] = 0 ; return 0 ; }
+	if (result == NULL) { buffer[0] = 0 ; return 0 ; }
 
 	ptr = buffer ;
 	while (*ptr)

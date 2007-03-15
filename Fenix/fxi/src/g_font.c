@@ -498,7 +498,7 @@ int gr_font_save (int fontid, const char * filename)
 	int      n;
 	Uint32   y;
 	long     offset;
-	Uint8 *  block;
+	Uint8 *  block = NULL ;
 	Uint8 *  lineptr;
 
 	FONT *   font;
@@ -686,13 +686,13 @@ int gr_load_bdf (const char * filename)
 	int default_xadvance = 0;
 	int default_yadvance = 0;
 	int in_char = 0;
-	int encoding;
-	int width;
-	int height;
-	int xoffset;
-	int yoffset;
-	int xadvance;
-	int yadvance;
+	int encoding = -1;
+	int width = 0;
+	int height = 0;
+	int xoffset = 0;
+	int yoffset = 0;
+	int xadvance = 0;
+	int yadvance = 0;
 	int minyoffset = 0;
 
 	/* Arrays used to convert hex ASCII to binary */

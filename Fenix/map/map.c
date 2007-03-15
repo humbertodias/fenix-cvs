@@ -424,7 +424,7 @@ void save_png (const char * filename, MAP * map)
     rowpointers = malloc( sizeof(png_bytep) * map->header.height );
     if ( !rowpointers ) {
         fclose(file) ;
-        return 0 ;
+        return ;
     }
 
 	png_ptr  = png_create_write_struct (PNG_LIBPNG_VER_STRING, 0, 0, 0) ;

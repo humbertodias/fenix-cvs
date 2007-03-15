@@ -23,6 +23,7 @@
  *  Copyright © 2002 Fenix Team
  *
  *
+ */
 
 /*
  * FILE        : f_bgload.c

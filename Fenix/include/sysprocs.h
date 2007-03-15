@@ -217,9 +217,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0xEC, "SET_COLORS"            , "IIP"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_set_colors) },
     { 0xED, "GET_COLORS"            , "IIP"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_get_colors) },
 
-#ifndef TARGET_MAC
-    { 0xEF, "MEMORY_TOTAL"          , ""      , TYPE_FLOAT  , 0 , SYSMACRO(fxi_memory_total) },
-#endif
+    { 0xEF, "MEMORY_TOTAL"          , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_memory_total) },
 
     { 0xF0, "ALLOC"                 , "I"     , TYPE_POINTER, 1 , SYSMACRO(fxi_alloc) },
     { 0xF1, "FREE"                  , "P"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_free) },
@@ -229,9 +227,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0xF5, "MEMSETW"               , "PWI"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_memsetw) },
     { 0xF6, "MEMCOPY"               , "PPI"   , TYPE_DWORD  , 3 , SYSMACRO(fxi_memcopy) },
 
-#ifndef TARGET_MAC
-    { 0xF7, "MEMORY_FREE"           , ""      , TYPE_FLOAT  , 0 , SYSMACRO(fxi_memory_free) },
-#endif
+    { 0xF7, "MEMORY_FREE"           , ""      , TYPE_DWORD  , 0 , SYSMACRO(fxi_memory_free) },
 
     /* Funciones de primitivas */
     { 0xF8, "DRAWING_MAP"           , "II"    , TYPE_DWORD  , 2 , SYSMACRO(fxi_drawing_map) },

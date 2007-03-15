@@ -177,7 +177,7 @@ int dcb_save (const char * filename, int options, const char * stubname)
 	long offset ;
     long offset_dcbfiles ;
 	identifier * id ;
-	long stubsize;
+	long stubsize = 0;
 	void * stubdata;
 
 	int NPriVars = 0 ;

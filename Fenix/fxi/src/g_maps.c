@@ -390,7 +390,7 @@ static GRAPH * gr_read_map (file * fp)
 		{
 			file_readUint16 (fp, &w) ;
 			file_readUint16 (fp, &h) ;
-			if (w == -1 && h == -1)
+			if ((short int) w == -1 && (short int) h == -1)
 			{
 				w = CPOINT_UNDEFINED;
 				h = CPOINT_UNDEFINED;
@@ -496,7 +496,6 @@ GRAPH * bitmap_new_syslib (int w, int h, int depth, int frames)
 void bitmap_analize (GRAPH * bitmap)
 {
 	Uint32 x, y;
-	Uint32 pixels = bitmap->pitch * bitmap->height ;
 
 	if (bitmap->modified > 0)
 		bitmap->modified = 0 ;

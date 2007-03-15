@@ -277,7 +277,7 @@ static int          dll_object_count = 0;
 static OBJECT * object_list = 0;
 static int      object_list_allocated = 0;
 static int      object_count = 0;
-static int      object_id = 0;
+//static int      object_id = 0;
 
 int             object_list_dirty = 1;
 int             object_list_unsorted = 0;
@@ -1017,7 +1017,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 {
     INSTANCE * i = (INSTANCE *) proc_ptr ;
     GRAPH * map ;
-    Sint16 * blend_table;
+    Sint16 * blend_table = NULL;
     int flags ;
     int scalex, scaley ;
 
@@ -1070,7 +1070,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 {
     INSTANCE * i = (INSTANCE *) proc_ptr ;
     GRAPH * map ;
-    Sint16 * blend_table;
+    Sint16 * blend_table = NULL ;
     int x, y, r ;
     int flags;
     int scalex, scaley;
@@ -1472,8 +1472,10 @@ void gr_mark_instances (int onlychanged)
 {
     int i = 0, x, y;
     int w, h;
+/*
     GRAPH * map = 0;
     static REGION mouser = { 0, 0, 0, 0 } ;
+*/
     REGION region;
 
     w = scr_width / 16;
@@ -2345,7 +2347,6 @@ void gr_init(int width, int height)
     }
     if (report_graphics && (screen->flags & SDL_DOUBLEBUF))
         gr_con_printf ("[GRAPH] Doble buffer activo\n") ;
-    fflush(stdout) ;
 
     SDL_ShowCursor (0) ;
 

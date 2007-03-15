@@ -208,7 +208,6 @@ int fpl_save (const char * filename)
 
 int fpl_load (const char * filename)
 {
-	FPL_HEADER	file_header;
 	file *		fp;
 	int			return_value;
 

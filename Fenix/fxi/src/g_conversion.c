@@ -68,7 +68,7 @@ static int      alpha8_tables_ok = 0 ;
 static void init_alpha16_tables (int count)
 {
 	int      i, color, inc, next = 0, factor;
-	Uint16 * table16;
+	Uint16 * table16 = NULL;
 
 	if (alpha16_tables_ok == count)
 		return;
@@ -143,7 +143,7 @@ extern Uint8 nearest_table[64][64][64] ;
 static void init_alpha8_tables (int count)
 {
 	int     i, color, color2, inc, next = 0, factor;
-	Uint8 * table8;
+	Uint8 * table8 = NULL;
 
 	if (alpha8_tables_ok == count)
 		return;
@@ -298,7 +298,10 @@ void gr_convert16_565ToScreen (Uint16 * ptr, int len)
 	if (!conversion_tables_ok)
 		init_conversion_tables();
 
-	while (len--) *ptr++ = convert565ToScreen[*ptr] ;
+	while (len--) {
+	    *ptr = convert565ToScreen[*ptr] ;
+	    ptr++;
+	}
 }
 
 /*
@@ -322,7 +325,10 @@ void gr_convert16_ScreenTo565 (Uint16 * ptr, int len)
 	if (!conversion_tables_ok)
 		init_conversion_tables();
 
-	while (len--) *ptr++ = convertScreenTo565[*ptr] ;
+	while (len--){
+	    *ptr = convertScreenTo565[*ptr] ;
+	    ptr++;
+	}
 }
 
 /*

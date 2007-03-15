@@ -47,10 +47,10 @@ const char * fbm_error = "";
  *	of the graphic. If should be called just before writing to
  *	the file and once again thereafter to leave it as it was before
  *
- *  PARAMS : 
+ *  PARAMS :
  *		graph			Pointer to the graphic
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      None
  *
  */
@@ -85,13 +85,13 @@ static void arrange_keyframes (GRAPH * graph)
  *
  *  Load a FBM file from an already opened file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		fp				Pointer to the file object
  *		fgc_depth		Color depth if the graphic is part of a FGC file or 0 if it isn't
  *						Part of the header are supposed to not be there if this
  *						parameter is greater than 0 (see fbm.h for details)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the newly allocated GRAPH
  *		NULL if error (fbm_error will have a description in this case)
  *
@@ -105,7 +105,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 	FBM_KEYFRAME *		keyframes;
 	FBM_CONTROL_POINT	control_point;
 
-	GRAPH *				graph;
+	GRAPH *				graph = NULL;
 	int					error = 0;
 	int					size;
 	int					section;
@@ -227,7 +227,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 				break;
 
 			case 2:				// Read the keyframes
-	
+
 				size = sizeof(FBM_KEYFRAME) * (header.max_keyframe+1);
 				if (file_read(fp, keyframes, size) != size)
 				{
@@ -256,8 +256,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 						ARRANGE_DWORD(&control_point.x);
 						ARRANGE_DWORD(&control_point.y);
 
-						bitmap_set_cpoint (graph, control_point.index,
-							control_point.x, control_point.y);
+						bitmap_set_cpoint (graph, control_point.index, control_point.x, control_point.y);
 					}
 				}
 				break;
@@ -281,7 +280,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 								palette[n].b = color_palette[3*n + 2];
 							}
 
-						
+
 							// bug 62 : initialization of palette vars
 
 							palette_loaded = 1 ;
@@ -322,7 +321,6 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 
 	// Free the allocated memory and return
 
-
 	if (error)
 	{
 		if (graph != NULL)
@@ -344,10 +342,10 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
  *
  *  Loads an FBM file, given its name. It is a shortcut for fbm_load_from
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Pointer to the newly allocated GRAPH
  *		NULL if error (fbm_error will have a description in this case)
  *
@@ -375,12 +373,12 @@ GRAPH * fbm_load (const char * filename)
  *  Save all the data of a graphic to an already open FBM file
  *  This function is used by both fbm_save and fgc_save
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the graphic object
  *		fp				Pointer to the file object
  *		with_palette	1 to save the palette (FBM files), 0 inside FGC files
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if no error, 0 otherwise (fbm_error will have a description in this case)
  *
  */
@@ -401,7 +399,7 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 	header.max_keyframe = map->max_keyframe;
 	header.max_sequence = map->max_sequence;
 	header.width		= map->width;
-	
+
 	strncpy (header.name, map->name, sizeof(header.name));
 
 	// Calculate the biggest control point index
@@ -434,7 +432,7 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 	{
 		fbm_error = "Error escribiendo fichero FBM";
 		return 0;
-	} 
+	}
 
 	// Write the color palette
 
@@ -520,11 +518,11 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 			fbm_error = "No hay memoria libre suficiente";
 			return 0;
 		}
-		
+
 		memcpy (data_copy, map->data_start, size);
 		if (scr_initialized)
 			gr_convert16_ScreenTo565(data_copy, size/2);
-		
+
 		if (file_write(fp, data_copy, size) != size)
 		{
 			fbm_error = "Error escribiendo fichero FBM";
@@ -547,11 +545,11 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
  *
  *  Save a graphic to a new FBM file
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the graphic object
  *		filename		Name of the file to be created
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      1 if no error, 0 otherwise (fbm_error will have a description in this case)
  *
  */
@@ -601,12 +599,12 @@ int fbm_save (GRAPH * map, const char * filename)
  *  header nor color palette) for the purposes of saving the
  *  graphic to a FGC collection
  *
- *  PARAMS : 
+ *  PARAMS :
  *		map				Pointer to the graphic object
  *		with_header		1 to count the FBM header, 0 inside FGC files
  *		with_palette	1 to count the color palette, 0 inside FGC files
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Size of the resulting file
  *
  */
@@ -616,7 +614,7 @@ Uint32 fbm_size (GRAPH * graph, int with_header, int with_palette)
 	Uint32 result = 0;
 	Uint32 size;
 	Uint32 n;
-	
+
 	// Count the headers
 
 	if (with_header)

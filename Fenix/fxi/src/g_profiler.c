@@ -580,8 +580,7 @@ void gprof_dump (const char * filename)
 
 		/* Write the history information */
 
-		fprintf (f, "%6.02f :%6.02f :%6.02f :%6.02f :  ",
-			history[i].average, history[i].min, history[i].last);
+		fprintf (f, "%6.02f :%6.02f :%6.02f :%6.02f :  ", history[i].average, history[i].min,  history[i].max, history[i].last);
 
 		for (n = 0 ; n < samples[i].parent_count ; n++)
 			fputs ("  ", f);
@@ -651,7 +650,6 @@ void gprof_draw (GRAPH * dest)
 	int    x, y;
 	int    i, c;
 	int    n;
-	int    parents_of = -1;
 	char   buffer[100];
 	int    count;
 	int    count_worthless = 0;

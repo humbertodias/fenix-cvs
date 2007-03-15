@@ -310,8 +310,8 @@ void draw_text (TEXT * text, REGION * clip)
 	height = gr_text_height (text->fontid, str);
 
 	/* Update the font's maxheight (if needed) */
-
 	font = gr_font_get (text->fontid);
+
 	if (font == NULL)
 		return;
 

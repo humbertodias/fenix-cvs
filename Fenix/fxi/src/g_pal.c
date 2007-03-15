@@ -522,6 +522,7 @@ inline int find_nearest_color (const int first, const int last, SDL_Color key)
     //printf ("*** %02d %02d %02d NOT FOUND ****\n", key.r/8, key.g/8, key.b/8) ;
 
     bestdiff = 999 ;
+    best     = 0;
 
     for (n = first ; n <= last ; n++)
     {

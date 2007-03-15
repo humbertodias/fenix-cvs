@@ -57,7 +57,7 @@
 	#define __stdcall
     #endif
 
-    typedef void (__stdcall  * dlfunc) (void *(*)(char *), int (*)(char *, char *, int, void *));
+    typedef void (__stdcall  * dlfunc) (void *(*)(const char *), int (*)(char *, char *, int, void *));
 
     #ifdef WIN32
         #define dlopen(a,b)     LoadLibrary(a)

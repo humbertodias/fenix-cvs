@@ -2357,7 +2357,7 @@ static int fxi_load (INSTANCE * my, int * params)
 {
     file * fp ;
     const char * filename ;
-    int result ;
+    int result = 0 ;
 
     filename = string_get (params[0]) ;
     if (!filename) return 0 ;
@@ -3528,13 +3528,16 @@ static int fxi_memory_free (INSTANCE * my, int * params)
 {
 #if defined(WIN32)
     MEMORYSTATUS mem ;
-    float result ;
-
     GlobalMemoryStatus(&mem) ;
-    result = (float)mem.dwAvailPhys ;
+    return mem.dwAvailPhys ;
 
-    return *(int *)&result ;
-#elif defined(TARGET_Linux)
+#elif defined(TARGET_BEOS)
+    system_info info;
+    get_system_info(&info);
+    return B_PAGE_SIZE * (info.max_pages-info.used_pages);
+
+#elif !defined(TARGET_MAC)
+    /* Linux and other Unix (?) */
     struct sysinfo meminf;
     int fv;
 
@@ -3556,16 +3559,10 @@ static int fxi_memory_free (INSTANCE * my, int * params)
     }
 
     return -1;
-#elif defined(TARGET_BEOS)
-    float result;
-    system_info info;
 
-    get_system_info(&info);
-    result = B_PAGE_SIZE * (info.max_pages-info.used_pages);
-
-    return *(int*)&result;
 #else
     return 0; //TODO
+
 #endif
 }
 
@@ -3577,13 +3574,16 @@ static int fxi_memory_total (INSTANCE * my, int * params)
 {
 #if defined(WIN32)
     MEMORYSTATUS mem ;
-    float result ;
-
     GlobalMemoryStatus(&mem) ;
-    result = (float)mem.dwTotalPhys ;
+    return mem.dwTotalPhys ;
 
-    return *(int *)&result ;
-#elif defined(TARGET_Linux)
+#elif defined(TARGET_BEOS)
+    system_info info;
+    get_system_info(&info);
+    return  B_PAGE_SIZE * (info.max_pages);
+
+#elif !defined(TARGET_MAC)
+    /* Linux and other Unix (?) */
     struct sysinfo meminf;
     int fv;
 
@@ -3599,15 +3599,10 @@ static int fxi_memory_total (INSTANCE * my, int * params)
         return meminf.totalram;
 
     return -1;
-#elif defined(TARGET_BEOS)
-    float memory;
-    system_info info;
 
-    get_system_info(&info);
-    memory = B_PAGE_SIZE * (info.max_pages);
-    return *(int*)&memory;
 #else
     return 0; //TODO
+
 #endif
 }
 
@@ -4639,7 +4634,6 @@ static int fxi_glob (INSTANCE * my, int * params)
     SYSTEMTIME time;
     int result;
     char realpath[MAX_PATH];
-//    char filename[MAX_PATH];
     char fullname[MAX_PATH];
     char buffer[128];
     char * ptr;
@@ -4751,7 +4745,6 @@ static int fxi_glob (INSTANCE * my, int * params)
     static int currentFile = 0;
     static glob_t globd;
     struct stat s;
-    struct tm s_tm;
     int result;
     char buffer[128];
     char realpath[MAX_PATH];

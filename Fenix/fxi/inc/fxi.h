@@ -73,34 +73,37 @@
  */
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
-#define ARRANGE_DWORD(x)
-#define ARRANGE_WORD(x)
+    #define ARRANGE_DWORD(x)
+    #define ARRANGE_WORD(x)
+
+    #define ARRANGE_DWORDS(x,c)
+    #define ARRANGE_WORDS(x,c)
 #else
+    static __inline__ void DO_Swap16(Uint16 * D) {
+    	*D = ((*D<<8)|(*D>>8));
+    }
 
-static __inline__ void DO_Swap16(Uint16 * D) {
-	*D = ((*D<<8)|(*D>>8));
-}
+    static __inline__ void DO_Swap32(Uint32 * D) {
+    	*D = ((*D<<24)|((*D<<8)&0x00FF0000)|((*D>>8)&0x0000FF00)|(*D>>24));
+    }
 
-static __inline__ void DO_Swap32(Uint32 * D) {
-	*D = ((*D<<24)|((*D<<8)&0x00FF0000)|((*D>>8)&0x0000FF00)|(*D>>24));
-}
+    #define ARRANGE_DWORD(x)	DO_Swap32(x)
+    #define ARRANGE_WORD(x)		DO_Swap16(x)
 
-#define ARRANGE_DWORD(x)	DO_Swap32(x)
-#define ARRANGE_WORD(x)		DO_Swap16(x)
+    #define ARRANGE_DWORDS(x,c) {				\
+    	int __n;								\
+    	Uint32 * __p = (Uint32 *)(x);			\
+    	for (__n = 0 ; __n < (int)(c) ; __n++)	\
+    		ARRANGE_DWORD(&__p[__n]);			\
+    	}
+    #define ARRANGE_WORDS(x,c) {				\
+    	int __n;								\
+    	Uint16 * __p = (Uint16 *)(x);			\
+    	for (__n = 0 ; __n < (int)(c) ; __n++)	\
+    		ARRANGE_WORD(&__p[__n]);			\
+    	}
+
 #endif
-
-#define ARRANGE_DWORDS(x,c) {				\
-	int __n;								\
-	Uint32 * __p = (Uint32 *)(x);			\
-	for (__n = 0 ; __n < (int)(c) ; __n++)	\
-		ARRANGE_DWORD(&__p[__n]);			\
-	}
-#define ARRANGE_WORDS(x,c) {				\
-	int __n;								\
-	Uint16 * __p = (Uint16 *)(x);			\
-	for (__n = 0 ; __n < (int)(c) ; __n++)	\
-		ARRANGE_WORD(&__p[__n]);			\
-	}
 
 #ifndef WIN32
 #define _snprintf snprintf
@@ -160,3 +163,4 @@ extern int savetypes (file * file, void * data, DCB_TYPEDEF * var, int nvars);
 extern int loadtypes (file * file, void * data, DCB_TYPEDEF * var, int nvars);
 extern int copytypes (void * dst,  void * src,  DCB_TYPEDEF * var, int nvars);
 
+#include "fpl.h"

@@ -34,8 +34,6 @@
 
 #include "fxi.h"
 
-static int sort_offset;
-
 /*
  *	Comparison functions used by sort_variables
  */
@@ -109,7 +107,7 @@ static void dcb_typedef_reduce(DCB_TYPEDEF * type)
 	int i;
 
 	for (i = 0 ; i < MAX_TYPECHUNKS-1 ; i++)
-	{ 
+	{
 		type->BaseType[i] = type->BaseType[i+1];
 		type->Count[i]    = type->Count[i+1];
 	}
@@ -296,7 +294,7 @@ int fxi_sort (INSTANCE * my, int * params)
 			break;
 	}
 
-	// Do the sorting 
+	// Do the sorting
 
 	return sort_variables (data, 0, copy.BaseType[0], element_size, type->Count[0]);
 }
@@ -306,8 +304,8 @@ int fxi_sort (INSTANCE * my, int * params)
  *	Sorts an array of structs, using the given variable as a key
  **/
 
-int fxi_ksort (INSTANCE * my, int * params) 
-{ 
+int fxi_ksort (INSTANCE * my, int * params)
+{
 	// Get the description of the data to be sorted
 
 	void *			data = (void *)params[0];
@@ -365,10 +363,10 @@ int fxi_ksort (INSTANCE * my, int * params)
 
 	// Do the sorting
 
-	return sort_variables (data, (Uint8*)key_data - (Uint8*)data, 
+	return sort_variables (data, (Uint8*)key_data - (Uint8*)data,
 		copy.BaseType[0], element_size, type->Count[0]);
 }
- 
+
 /**
  *	SORT (variable, count)
  *	Sorts an array of structs or simple values. If a struct, uses the first
@@ -376,7 +374,7 @@ int fxi_ksort (INSTANCE * my, int * params)
  *  or a pointer to an array, unlike the simple SORT version.
  **/
 
-int fxi_sort_n (INSTANCE * my, int * params) 
+int fxi_sort_n (INSTANCE * my, int * params)
 {
 	// Get the description of the data to be sorted
 
@@ -422,7 +420,7 @@ int fxi_sort_n (INSTANCE * my, int * params)
 			break;
 	}
 
-	// Do the sorting 
+	// Do the sorting
 
 	return sort_variables (data, 0, copy.BaseType[0], element_size, params[3]);
 }
@@ -434,7 +432,7 @@ int fxi_sort_n (INSTANCE * my, int * params)
  *  single elements, unlike the previous version of KSORT above.
  **/
 
-int fxi_ksort_n (INSTANCE * my, int * params) 
+int fxi_ksort_n (INSTANCE * my, int * params)
 {
 	// Get the description of the data to be sorted
 
@@ -449,7 +447,7 @@ int fxi_ksort_n (INSTANCE * my, int * params)
 	int				key_vars = params[5];
 
 	// Is it valid?
-	
+
 	if (type->BaseType[0] == TYPE_POINTER)
 	{
 		dcb_typedef_reduce(&copy);
@@ -497,6 +495,5 @@ int fxi_ksort_n (INSTANCE * my, int * params)
 
 	// Do the sorting
 
-	return sort_variables (data, (Uint8*)key_data - (Uint8*)data, 
-		copy.BaseType[0], element_size, params[6]);
+	return sort_variables (data, (Uint8*)key_data - (Uint8*)data, copy.BaseType[0], element_size, params[6]);
 }

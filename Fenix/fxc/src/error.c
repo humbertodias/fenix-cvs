@@ -52,8 +52,8 @@ void err_buildErrorTable() {
 	char * token ;
 	int	   code ;
 	int	   size ;
-	char * msg ;
-	struct _errmsg * err ;
+	char * msg = NULL ;
+	struct _errmsg * err = NULL ;
 
 	/* open the desired localized error file, check for existence if not open EN default */
 	strcpy(fname,"msg/") ;

@@ -613,7 +613,7 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
     int lcx = -1, lcy = -1;
     int df = 1-r, de = 3, dse = -2*r + 5 ;
     REGION base_clip ;
-    int color;
+    int color = 0;
 
     if (!dest) dest = scrbitmap ;
     if (!clip)

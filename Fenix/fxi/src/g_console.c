@@ -49,6 +49,8 @@
 #define CONSOLE_COLUMNS 52
 #define COMMAND_HISTORY 64
 
+/* ---------------------------------------------------------------------- */
+
 /* Console contents */
 static int console_lines = CONSOLE_LINES ;
 static int console_columns = CONSOLE_COLUMNS ;
@@ -75,6 +77,36 @@ static DCB_TYPEDEF reduce_type (DCB_TYPEDEF orig) ;
 static void var2const() ;
 
 static char * show_expression = 0;
+static int  console_showcolor = 0xffffff;
+
+/* ---------------------------------------------------------------------- */
+
+/* Tipos de token */
+#define IDENTIFIER 1
+#define STRING     2
+#define NUMBER     3
+#define OPERATOR   4
+#define NOTOKEN    5
+
+struct
+{
+    int type ;
+    DCB_VAR var ;
+    double value ;
+    void * data ;
+    char name[256] ;
+} result, lvalue ;
+
+struct
+{
+        enum { T_ERROR, T_VARIABLE, T_NUMBER, T_CONSTANT, T_STRING } type ;
+        char name[128] ;
+        double  code ;
+} token ;
+
+static const char * token_ptr ;
+
+/* ---------------------------------------------------------------------- */
 
 void gr_con_printf (const char *fmt, ...)
 {
@@ -292,7 +324,7 @@ void gr_con_draw()
         }
         else
         {
-            gr_sys_color (0xFFFFFF, 0) ;
+            gr_sys_color (console_showcolor, 0) ;
             gr_sys_puts (scrbitmap,
                          (scrbitmap->width - strlen(result)*CHARWIDTH)/2,
                          con_y <= 0 ? 2:con_y+CHARHEIGHT, result, strlen(result));
@@ -356,6 +388,7 @@ void gr_con_scroll (int direction)
 #define N_CONSOLE_VARS (sizeof(console_vars)/sizeof(console_vars[0]))
 
 #define CON_DWORD               0x0001
+#define CON_DWORD_HEX           0x8001
 
 struct
 {
@@ -376,6 +409,8 @@ console_vars[] =
 
         { "CONSOLE_LINES",      &console_lines,         CON_DWORD },
         { "CONSOLE_COLUMNS",    &console_columns,       CON_DWORD },
+
+        { "SHOW_COLOR",         &console_showcolor,     CON_DWORD_HEX },
 
         { "FILES",              &opened_files,          CON_DWORD },
 
@@ -400,7 +435,10 @@ void gr_con_do (const char * command)
     action[ptr - command] = 0 ;
     while (*ptr == ' ') ptr++ ;
     aptr = action ;
-    while (*aptr) *aptr++ = TOUPPER(*aptr) ;
+    while (*aptr) {
+        *aptr = TOUPPER(*aptr);
+        aptr++;
+    }
 
     /* Comandos */
 
@@ -554,12 +592,13 @@ void gr_con_do (const char * command)
             switch (console_vars[var].type)
             {
                 case CON_DWORD:
-                    if (*ptr)
-                    {
-                        while (*ptr == '=' || *ptr == ' ') ptr++;
-                        *(int *)console_vars[var].value = atoi(ptr) ;
-                    }
                     gr_con_printf ("[FXI] %s = %d\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    break;
+
+                case CON_DWORD_HEX:
+                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    break;
+
             }
         }
         return ;
@@ -577,9 +616,22 @@ void gr_con_do (const char * command)
                     if (*ptr)
                     {
                         while (*ptr == '=' || *ptr == ' ') ptr++;
-                        *(int *)console_vars[var].value = atoi(ptr) ;
+                        eval_expression (ptr, 0);
+                        if (result.type != T_ERROR)
+                            *(int *)console_vars[var].value = (int) result.value ;
                     }
                     gr_con_printf ("[FXI] %s = %d", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    return ;
+
+                case CON_DWORD_HEX:
+                    if (*ptr)
+                    {
+                        while (*ptr == '=' || *ptr == ' ') ptr++;
+                        eval_expression (ptr, 0);
+                        if (result.type != T_ERROR)
+                            *(int *)console_vars[var].value = (int) result.value ;
+                    }
+                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
                     return ;
             }
         }
@@ -777,31 +829,6 @@ static void show_var (DCB_VAR var, char * name, void * data, char * title, int i
 
 /* Very simple tokenizer */
 
-/* Tipos de token */
-#define IDENTIFIER 1
-#define STRING     2
-#define NUMBER     3
-#define OPERATOR   4
-#define NOTOKEN    5
-
-struct
-{
-    int type ;
-    DCB_VAR var ;
-    double value ;
-    void * data ;
-    char name[256] ;
-} result, lvalue ;
-
-struct
-{
-        enum { T_ERROR, T_VARIABLE, T_NUMBER, T_CONSTANT, T_STRING } type ;
-        char name[128] ;
-        double  code ;
-} token ;
-
-static const char * token_ptr ;
-
 static void get_token()
 {
     char * ptr ;
@@ -815,7 +842,9 @@ static void get_token()
         return ;
     }
 
-    if (isdigit(*token_ptr)) /* Número */
+    /* Número */
+/*
+    if (isdigit(*token_ptr))
     {
         token.code = 0 ;
         token.type = NUMBER ;
@@ -838,6 +867,84 @@ static void get_token()
         _snprintf (token.name, sizeof(token.name), "%g", token.code) ;
         return ;
     }
+*/
+
+
+
+	/* Numbers */
+
+	if (ISNUM(*token_ptr))
+	{
+		const char * ptr ;
+		double num = 0, dec ;
+		int base = 10 ;
+
+		/* Hex/Bin/Octal numbers with the h/b/o sufix */
+
+		ptr = token_ptr ;
+		while (*ptr == '1' || *ptr == '0') ptr++ ;
+		if ((*ptr == 'b' || *ptr == 'B') && !ISALNUM(ptr[1]))
+			base = 2 ;
+		else
+		{
+			ptr = token_ptr ;
+			while (ISALNUM(*ptr)) ptr++ ;
+			if (*ptr == 'h' || *ptr == 'H')
+				base = 16 ;
+			if (*ptr == 'o' || *ptr == 'O')
+				base = 8 ;
+		}
+
+		/* Calculate the number value */
+
+		while (ISNUM(*token_ptr) || (base > 10 && ISALNUM(*token_ptr)))
+		{
+			if (ISNUM(*token_ptr))
+				num = num * base + (*token_ptr++ - '0') ;
+			if (*token_ptr >= 'a' && *token_ptr <= 'f' && base > 10)
+				num = num * base + (*token_ptr++ - 'a' + 10) ;
+			if (*token_ptr >= 'A' && *token_ptr <= 'F' && base > 10)
+				num = num * base + (*token_ptr++ - 'A' + 10) ;
+		}
+		token.type = NUMBER ;
+	    token.code = num ;
+
+		/* We have the integer part now - convert to int/float */
+
+		if ((*token_ptr) == '.' && base == 10)
+		{
+			token_ptr++ ;
+			if (!ISNUM(*token_ptr))
+				token_ptr-- ;
+			else
+			{
+				dec = 1.0 / (double)base ;
+				while (ISNUM(*token_ptr) || (base > 100 && ISALNUM(*token_ptr)))
+				{
+					if (ISNUM(*token_ptr))
+						num = num + dec * (*token_ptr++ - '0') ;
+					if (*token_ptr >= 'a' && *token_ptr <= 'f' && base > 10)
+						num = num + dec * (*token_ptr++ - 'a' + 10) ;
+					if (*token_ptr >= 'A' && *token_ptr <= 'F' && base > 10)
+						num = num + dec * (*token_ptr++ - 'A' + 10) ;
+					dec /= (double)base ;
+				}
+				token.code = num ;
+			}
+		}
+
+		/* Skip the base sufix */
+
+		if (base == 16 && *token_ptr == 'h')
+			token_ptr++;
+		if (base == 8  && *token_ptr == 'o')
+			token_ptr++;
+		if (base == 2  && *token_ptr == 'b')
+			token_ptr++;
+
+        _snprintf (token.name, sizeof(token.name), "%g", token.code) ;
+		return ;
+	}
 
     if (*token_ptr == '"'||*token_ptr == '\'') /* Cadena */
     {

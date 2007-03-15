@@ -917,7 +917,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
     VERTEX* right_end;
 
     /* Pointer to the line drawing function */
-    DRAW_SPAN *draw_span;
+    DRAW_SPAN *draw_span = NULL;
 
     if (!dest) dest = scrbitmap;
     if (!dest->data || !gr->data) return;
@@ -1279,7 +1279,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
     int     scr_inc;
     int     direction;
 
-    DRAW_HSPAN  * draw_hspan;
+    DRAW_HSPAN  * draw_hspan = NULL;
 
     if (!dest) dest = scrbitmap ;
     if (!dest->data || !gr->data) return;

@@ -30,9 +30,19 @@
 - Fix funcion glob, para corregir error de duplicacion de primera entrada e informacion del path del archivo
 - Correccion en asignacion de valores en la declaracion de variables sin tipo (INT)
 - Correcciones minimas en compilador
-- Correccion de bug en funciones que contienen frame y el valor de retorno es descartado
+- Correccion de bug en funciones que contienen frame y el valor de retorno es descartado.
+  Error "Stack Overflow!"
 - Correccion en set_glyph, donde no setea valores default de avance si el bitmap adicionado
   no tenia puntos de control
+- Fix en funciones de informacion de memoria disponible y total, se les cambio el prototipo, ahora devuelven INT
+- Correccion en funcion file_gets
+- Se quitaron muchos warnings de compilacion que en algunos casos podrian ser errores graves en momento de ejecucion
+- Se agrego variable SHOW_COLOR en consola de debug, el valor permitido es un color RGB
+- Se agrego expresiones mas complejas tanto en asignacion de valores a variables de consola,
+  como a expresiones en la misma.
+- Ahora es posible escribir en la consola valores (segun la terminacion del numero)
+  en hexadecimal(h), decimal, binario(b) u octal(o).
+- Correccion en ventana de informacion de profile, que faltaba 1 dato de los 4 que se esperaba.
 
 0.89d
 - Correccion formula de blend subtractivo

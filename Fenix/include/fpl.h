@@ -50,12 +50,18 @@
 	}
 	FPL_HEADER;
 
-#	define FPL_MAGIC	"FenixPalette\x1A\x0D\x0A"
+    #define FPL_MAGIC	"FenixPalette\x1A\x0D\x0A"
 
 // Palette information follows. Only 8 bpp color palettes supported.
 // There are 256 RGB triplets with a range of 0-255 for each color
 // [768 bytes of information]
 
+// Prototipos
+
+int fpl_load_from (file * fp);
+int fpl_save_to (file * fp);
+int fpl_save (const char * filename);
+int fpl_load (const char * filename);
 
 
 #endif
