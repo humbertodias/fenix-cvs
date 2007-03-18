@@ -183,6 +183,8 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	last_instance = r ;
 	if (!first_instance) first_instance = r ;
 
+	LOCDWORD(r, STATUS) = STATUS_RUNNING;
+
 	return r ;
 }
 
@@ -216,6 +218,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r->locdata = (int *) malloc (local_size + 4) ;
 	r->code    = proc->code ;
 	r->codeptr = proc->code ;
+	r->exitcode= proc->exitcode ;
 	r->proc    = proc ;
 
 	r->private_size = proc->private_size ;
@@ -293,6 +296,8 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r->next_dirty = dirty_list;
 	dirty_list    = r;
 	r->is_dirty = 1;
+
+	LOCDWORD(r, STATUS) = STATUS_RUNNING;
 
 	return r ;
 }
@@ -393,7 +398,7 @@ void instance_destroy (INSTANCE * r)
 	if (LOCDWORD(r, GRAPHID) != 0)
 		object_list_dirty = 1;
 
-	LOCDWORD(r,STATUS) = STATUS_RUNNING;
+	LOCDWORD(r, STATUS) = STATUS_RUNNING;
 
 	if (LOCDWORD(r, BOX_X0) != -2)
 		gr_mark_instance(r);

@@ -54,12 +54,9 @@
 
 #define MAKERGB_SATURATE(r,g,b)												\
 (																			\
-	((int)(r) > 255 ? screen->format->Rmask :								\
-	    (((int)(r) >> screen->format->Rloss) << screen->format->Rshift)) |	\
-	((int)(g) > 255 ? screen->format->Gmask :								\
-		(((int)(g) >> screen->format->Gloss) << screen->format->Gshift)) |	\
-	((int)(b) > 255 ? screen->format->Bmask :								\
-	    (((int)(b) >> screen->format->Bloss) << screen->format->Bshift))	\
+	((int)(r) > 255 ? screen->format->Rmask : (((int)(r) >> screen->format->Rloss) << screen->format->Rshift)) |	\
+	((int)(g) > 255 ? screen->format->Gmask : (((int)(g) >> screen->format->Gloss) << screen->format->Gshift)) |	\
+	((int)(b) > 255 ? screen->format->Bmask : (((int)(b) >> screen->format->Bloss) << screen->format->Bshift))      \
 )
 
 #define MAKERGB(r,g,b)													\

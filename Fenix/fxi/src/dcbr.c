@@ -222,6 +222,11 @@ int dcb_load_from (file * fp, int offset)
 			procs[n].code = (int *) malloc(dcb.proc[n].data.SCode) ;
 			file_seek (fp, offset + dcb.proc[n].data.OCode, SEEK_SET) ;
 			file_read (fp, procs[n].code, dcb.proc[n].data.SCode) ;
+
+	        if (dcb.proc[n].data.OExitCode)
+	            procs[n].exitcode = procs[n].code + dcb.proc[n].data.OExitCode ;
+	        else
+	            procs[n].exitcode = NULL ;
 		}
 
 		if (dcb.proc[n].data.NPriStrings)

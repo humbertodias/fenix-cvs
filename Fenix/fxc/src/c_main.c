@@ -83,6 +83,9 @@ int identifier_for ;
 int identifier_while ;
 int identifier_frame ;
 int identifier_clone ;
+
+int identifier_onexit ;
+
 int identifier_switch ;
 int identifier_case ;
 int identifier_default ;
@@ -210,6 +213,8 @@ void compile_init ()
     identifier_elseif       = identifier_add("ELSEIF") ;
     identifier_frame        = identifier_add("FRAME") ;
     identifier_clone        = identifier_add("CLONE") ;
+
+    identifier_onexit       = identifier_add("ONEXIT") ;
 
     identifier_and          = identifier_add("AND");
     identifier_or           = identifier_add("OR");

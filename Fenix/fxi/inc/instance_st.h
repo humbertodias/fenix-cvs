@@ -41,6 +41,7 @@ typedef struct _instance
 
 	int              * code ;
 	int              * codeptr ;
+	int              * exitcode ;
 
 	struct _procdef  * proc ;
 

@@ -98,6 +98,8 @@ PROCDEF * procdef_new (int typeid, int id)
     for (n = 0 ; n < MAX_PARAMS ; n++)
         proc->paramtype[n] = TYPE_UNDEFINED ;
 
+    proc->exitcode  = 0 ;
+
     codeblock_init (&proc->code) ;
     procdef_count++ ;
     return proc ;

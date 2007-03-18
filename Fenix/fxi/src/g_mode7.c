@@ -86,8 +86,7 @@ void gr_mode7_stop (int n)
     current_mode7[n].active = 0 ;
 }
 
-void gr_mode7_start (int n, int fileid, int inid, int outid,
-            int region, int horizon)
+void gr_mode7_start (int n, int fileid, int inid, int outid, int region, int horizon)
 {
     MODE7_INFO * dat ;
     if (n < 0 || n > 9) return ;

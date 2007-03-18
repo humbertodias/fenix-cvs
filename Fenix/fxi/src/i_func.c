@@ -1387,7 +1387,7 @@ static int fxi_drawing_map (INSTANCE * my, int * params)
     if (!scr_initialized) gr_init (320, 200) ;
     if (params[0] == 0 && params[1] == 0)
     {
-        drawing_graph = background_8bits_used ? background_8bits : background ;
+        drawing_graph = (enable_16bits && background_8bits_used) ? background_8bits : background ;
         background_is_black = 0 ;
     }
     else
@@ -1680,13 +1680,11 @@ static int fxi_xput (INSTANCE * my, int * params)
 
     if (params[4] == 0 && params[5] == 100)
     {
-        gr_blit (background, &regions[r],
-                params[2], params[3], params[6], map) ;
+        gr_blit (background, &regions[r], params[2], params[3], params[6], map) ;
         return 0 ;
     }
 
-    gr_rotated_blit (background, &regions[r], params[2], params[3],
-             params[6], params[4], params[5], params[5], map) ;
+    gr_rotated_blit (background, &regions[r], params[2], params[3], params[6], params[4], params[5], params[5], map) ;
     return 0 ;
 }
 
@@ -2124,17 +2122,13 @@ static int fxi_get_glyph (INSTANCE * my, int * params)
     if (font->charset == CHARSET_CP850)
         c = win_to_dos[c];
 
-    if (!scr_initialized)
-        gr_init (320, 200) ;
-    if (!font)
-        return 0;
-    if(!font->glyph[c].bitmap)
-        return 0;
+    if (!scr_initialized) gr_init (320, 200) ;
+    if (!font) return 0;
+    if(!font->glyph[c].bitmap) return 0;
+
     map = bitmap_clone (font->glyph[c].bitmap);
-    if (!map)
-        return 0;
-    if (!map->ncpoints)
-        bitmap_add_cpoint (map, map->width/2, map->height/2);
+    if (!map) return 0;
+    if (!map->ncpoints) bitmap_add_cpoint (map, map->width/2, map->height/2);
     bitmap_add_cpoint (map, font->glyph[c].xoffset, font->glyph[c].yoffset);
     bitmap_add_cpoint (map, font->glyph[c].xadvance, font->glyph[c].yadvance);
     return map->code;

@@ -37,6 +37,7 @@ typedef struct _procdef
 	int * pubdata ;
 
 	int * code ;
+	int * exitcode ;
 
 	int * strings ;
 	int * pubstrings ;

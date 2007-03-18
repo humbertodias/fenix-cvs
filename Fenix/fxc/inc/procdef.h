@@ -83,6 +83,8 @@ typedef struct _procdef
 
 	CODEBLOCK  code ;
 
+    int        exitcode;
+
 	SENTENCE   * sentences ;
 	int          sentence_count ;
 }

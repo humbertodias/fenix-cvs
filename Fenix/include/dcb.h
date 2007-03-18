@@ -61,7 +61,7 @@
 /* Estructura del fichero .dcb */
 
 /* Please update the version's high-number between Fenix versions */
-#define DCB_VERSION 0x0500
+#define DCB_VERSION 0x0600
 
 typedef struct
 {
@@ -149,6 +149,8 @@ typedef struct          /* Cabecera de cada proceso     */
 
     Uint32  OCode ;
     Uint32  OSentences ;
+
+    Uint32  OExitCode ;
 }
 __PACKED
 DCB_PROC_DATA ;
@@ -158,6 +160,7 @@ typedef struct          /* Cabecera de cada proceso     */
     DCB_PROC_DATA   data; /* Estructura que se carga desde el fichero */
 
     DCB_SENTENCE    * sentence ;
+
     DCB_VAR         * privar ;
     DCB_VAR         * pubvar ;
 }

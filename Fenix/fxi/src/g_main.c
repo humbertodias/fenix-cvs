@@ -2208,12 +2208,6 @@ void gr_init(int width, int height)
     if (globaldata)
     {
         /* Mode depth change! Background is no longer usable */
-        if (enable_16bits != ((GLODWORD(GRAPH_MODE) & 0x0010) ? 1 : 0))
-        {
-            if (background) bitmap_destroy (background);
-            if (background_8bits) bitmap_destroy (background_8bits);
-            background = background_8bits = 0;
-        }
         full_screen    = (GLODWORD(GRAPH_MODE) & 0x0200) ? 1 : 0 ;
         hardware_scr   = (GLODWORD(GRAPH_MODE) & 0x0800) ? 1 : 0 ;
         double_buffer  = (GLODWORD(GRAPH_MODE) & 0x0400) ? 1 : 0 ;
@@ -2225,6 +2219,11 @@ void gr_init(int width, int height)
 
         scale_mode     = GLODWORD(SCALE_MODE);
     }
+
+    if (background) bitmap_destroy (background);
+    if (background_8bits) bitmap_destroy (background_8bits);
+    background = background_8bits = 0;
+    background_8bits_used = 0;
 
     /* Inicializa el modo gráfico */
 
@@ -2292,8 +2291,7 @@ void gr_init(int width, int height)
 
     if (!screen)
     {
-        gr_con_printf ("Modo grafico %dx%d no disponible: %s\n",
-                scr_width, scr_height, SDL_GetError()) ;
+        gr_con_printf ("Modo grafico %dx%d no disponible: %s\n", scr_width, scr_height, SDL_GetError()) ;
 
         do_exit(1);
     }

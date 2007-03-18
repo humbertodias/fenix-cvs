@@ -2761,7 +2761,6 @@ void compile_block (PROCDEF * p)
     for (;;)
     {
         token_next() ;
-
         if (token.type == NOTOKEN)
             break ;
 
@@ -2861,6 +2860,16 @@ void compile_block (PROCDEF * p)
                 {
                     codeblock_add (code, MN_END, 0) ;
                 }
+                continue ;
+            }
+
+            /* ONEXIT */
+
+            if (token.code == identifier_onexit)    /* "ONEXIT" */
+            {
+                /* Finalizo el bloque actual y todo el codigo a continuacion es onexit */
+                codeblock_add (code, MN_END, 0) ;
+                p->exitcode = code->current;
                 continue ;
             }
 

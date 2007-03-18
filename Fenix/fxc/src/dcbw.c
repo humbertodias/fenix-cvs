@@ -282,6 +282,8 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
 		dcb.proc[n].data.SCode       = procs[n]->code.current * 4 ;
 
+		dcb.proc[n].data.OExitCode   = procs[n]->exitcode ;
+
 		SCode    += dcb.proc[n].data.SCode ;
 
 		NPriVars += dcb.proc[n].data.NPriVars ;
@@ -289,16 +291,6 @@ int dcb_save (const char * filename, int options, const char * stubname)
 
 		SPrivate += dcb.proc[n].data.SPrivate ;
 		SPublic  += dcb.proc[n].data.SPublic ;
-
-    /* Splinter, Correccion para guardar info necesaria */
-/*
-        if (!(options & DCB_DEBUG))
-	    {
-	        dcb.proc[n].data.NPriVars   = 0 ;
-	        dcb.proc[n].data.NPubVars   = 0 ;
-	        dcb.proc[n].data.NSentences = 0 ;
-	    }
-*/
 
 		dcb.proc[n].sentence = (DCB_SENTENCE *) malloc(sizeof(DCB_SENTENCE) * dcb.proc[n].data.NSentences) ;
 

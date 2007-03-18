@@ -208,6 +208,12 @@ void instance_go_all ()
 
             while ((i = instance_next_by_priority()))
             {
+                if (LOCDWORD(i,STATUS) == STATUS_KILLED && i->exitcode)
+                {
+                    instance_go (i);
+                    continue;
+                }
+
                 if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
                     continue;
 
@@ -350,7 +356,7 @@ int instance_go (INSTANCE * r)
 
     LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
 
-    for (;!must_exit;)
+    for (;!must_exit && LOCDWORD(r, STATUS)!=STATUS_KILLED;)
     {
 #ifdef DEBUG
         if (debug)
@@ -413,6 +419,10 @@ int instance_go (INSTANCE * r)
 
             case MN_CALL:
             case MN_PROC:
+/*
+                if (LOCDWORD(r, STATUS) == STATUS_DEAD)
+                    gr_error("Error: No se permiten llamadas desde un proceso muerto\n");
+*/
                 proc = procdef_get (ptr[1]) ;
                 if (!proc) gr_error ("Error: Procedimiento desconocido\n") ;
 
@@ -1764,7 +1774,8 @@ int instance_go (INSTANCE * r)
             case MN_END:
                 if (private_data == r->pridata) /* Esto es una nueva instancia */
                 {
-                    LOCDWORD (r,STATUS)= STATUS_KILLED ;
+                    if ( LOCDWORD (r,STATUS) != STATUS_DEAD )
+                        LOCDWORD (r,STATUS) = STATUS_KILLED ;
                     stack_gptr = stack_ptr ;
                     goto break_all ;
                 }
@@ -1775,7 +1786,8 @@ int instance_go (INSTANCE * r)
             case MN_RETURN:
                 if (private_data == r->pridata) /* Esto es una nueva instancia */
                 {
-                    LOCDWORD (r,STATUS) = STATUS_KILLED ;
+                    if ( LOCDWORD (r,STATUS) != STATUS_DEAD )
+                        LOCDWORD (r,STATUS) = STATUS_KILLED ;
                     stack_ptr-- ;
                     stack_gptr = stack_ptr ;
                     return_value = *stack_ptr ;
@@ -1835,7 +1847,7 @@ int instance_go (INSTANCE * r)
         }
 
         /* Si mi status es cambiado, salgo inmediatamente */
-        if (LOCDWORD(r,STATUS) != STATUS_RUNNING) {
+        if (LOCDWORD(r,STATUS) != STATUS_RUNNING && LOCDWORD(r,STATUS) != STATUS_DEAD) {
             r->codeptr = ptr;
             stack_gptr = stack_ptr ;
             return_value = LOCDWORD(r, PROCESS_ID);
@@ -1846,7 +1858,7 @@ int instance_go (INSTANCE * r)
         if (stack_ptr == stack)
         {
             r->codeptr = ptr ;
-            if (LOCDWORD (r, STATUS) != STATUS_RUNNING)
+            if (LOCDWORD(r,STATUS) != STATUS_RUNNING && LOCDWORD(r,STATUS) != STATUS_DEAD)
                 break ;
         }
 #endif
@@ -1858,6 +1870,7 @@ break_all:
 
     if (!force_debug) {
         /* Check for waiting parent */
+
         if (r->called_by && LOCDWORD(r, STATUS) == STATUS_KILLED && instance_exists(r->called_by))
         {
             /* We're returning and the parent is waiting: wake it up */
@@ -1869,9 +1882,17 @@ break_all:
 
         /* The process should be destroyed immediately,
          * it is a function-type one */
-        if (!*ptr || *ptr == MN_RETURN ||*ptr== MN_END) // Splinter
+        if (!*ptr || *ptr == MN_RETURN ||*ptr== MN_END || LOCDWORD(r, STATUS) == STATUS_KILLED) // Splinter
         {
-            instance_destroy (r);
+            /* Ejecuto ONEXIT */
+            if ( LOCDWORD(r,STATUS) != STATUS_DEAD && r->exitcode)  {
+                LOCDWORD(r,STATUS) = STATUS_DEAD;
+                r->codeptr = r->exitcode;
+                r->called_by = NULL;
+                instance_go(r);
+            } else
+                instance_destroy (r);
+
             if (was_visible)
                 object_list_dirty = 1;
         }
