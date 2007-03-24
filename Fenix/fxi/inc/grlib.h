@@ -351,6 +351,7 @@ extern void gr_con_show    (int doit) ;
 extern void gr_con_draw    () ;
 extern void gr_con_getkey  (int key, int sym) ;
 extern void gr_con_scroll  (int direction) ;
+extern void gr_con_lateral_scroll (int direction);
 extern void gr_con_do      (const char * command) ;
 
 /* Profiler */

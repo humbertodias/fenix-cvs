@@ -2782,8 +2782,9 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_continue)  /* "CONTINUE" */
             {
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 if (!code->loop_active)
                     compile_error (MSG_NO_LOOP) ;
                 codeblock_add (code, MN_REPEAT, code->loop_active) ;
@@ -2795,8 +2796,9 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_break) /* "BREAK" */
             {
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 if (!code->loop_active)
                     compile_error (MSG_NO_LOOP) ;
                 codeblock_add (code, MN_BREAK, code->loop_active) ;
@@ -2813,8 +2815,9 @@ void compile_block (PROCDEF * p)
                     if (!(proc->flags & PROC_FUNCTION))
                         compile_error(MSG_FRAME_REQUIRES_INT);
                 }
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 token_next() ;
                 if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
@@ -2836,7 +2839,9 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_debug) /* "DEBUG" */
             {
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 codeblock_add (code, MN_DEBUG, 0) ;
                 compile_sentence_end() ;
                 continue ;
@@ -2846,8 +2851,9 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_return)    /* "RETURN" */
             {
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 token_next() ;
                 if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                 {
@@ -2877,8 +2883,9 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_clone) /* "CLONE" */
             {
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 et1 = codeblock_label_add (code) ;
                 codeblock_add (code, MN_CLONE, et1) ;
                 compile_block(p) ;
@@ -2894,8 +2901,9 @@ void compile_block (PROCDEF * p)
                 /* Label at the end of a IF/ELSEIF/ELSEIF/ELSE chain */
                 int end_of_chain = -1;
 
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 for (;;)
                 {
                     token_next() ;
@@ -2977,8 +2985,9 @@ void compile_block (PROCDEF * p)
                     compile_error (MSG_EXPECTED, ";") ;
                 codeblock_loop_start (code, loop, code->current) ;
 
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, forline) ;
+                }
 
                 /* Condiciones */
                 token_next() ;
@@ -3000,8 +3009,9 @@ void compile_block (PROCDEF * p)
                 /* Incrementos */
                 codeblock_label_set (code, et1, code->current) ;
 
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, forline) ;
+                }
 
                 token_next() ;
                 if (token.type != IDENTIFIER || token.code != identifier_rightp)    /* ")" */
@@ -3039,8 +3049,9 @@ void compile_block (PROCDEF * p)
                 int switch_type = 0;
                 expresion_result switch_exp ;
 
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 token_next() ;
                 if (token.type != IDENTIFIER || token.code != identifier_leftp) /* "(" */
                     compile_error (MSG_EXPECTED, "(") ;
@@ -3071,8 +3082,9 @@ void compile_block (PROCDEF * p)
                 et1 = codeblock_label_add (code) ;
                 for (;;)
                 {
-                    if (dcb_options & DCB_DEBUG)
+                    if (dcb_options & DCB_DEBUG) {
                         codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    }
                     token_next() ;
                     if (token.type == IDENTIFIER && token.code == identifier_case)  /* "CASE" */
                     {
@@ -3116,8 +3128,9 @@ void compile_block (PROCDEF * p)
                     }
                     else if (token.type == IDENTIFIER && token.code == identifier_default) /* "DEFAULT" */
                     {
-                        if (dcb_options & DCB_DEBUG)
+                        if (dcb_options & DCB_DEBUG) {
                             codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                        }
                         token_next() ;
                         if (token.type != IDENTIFIER || token.code != identifier_colon) /* ":" */
                             compile_error (MSG_EXPECTED, ";") ;
@@ -3140,14 +3153,18 @@ void compile_block (PROCDEF * p)
             {
                 loop = codeblock_loop_add (code) ;
                 codeblock_loop_start (code, loop, code->current) ;
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
 
                 last_loop = code->loop_active ;
                 code->loop_active = loop ;
                 compile_block(p) ;
                 code->loop_active = last_loop ;
 
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 codeblock_add (code, MN_REPEAT, loop) ;
                 codeblock_loop_end (code, loop, code->current) ;
                 continue ;
@@ -3164,8 +3181,9 @@ void compile_block (PROCDEF * p)
                 // Compile the variable access
 
                 loop = codeblock_loop_add(code) ;
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 var_pos = codeblock_pos(code);
                 res = compile_value () ;
                 var_end = codeblock_pos(code);
@@ -3224,8 +3242,9 @@ void compile_block (PROCDEF * p)
                         codeblock_add (code, MN_LTE, 0) ;
                     token_back() ;
                 }
-                if (dcb_options & DCB_DEBUG)
+                if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 codeblock_add (code, MN_BRFALSE, loop) ;
 
                 // Compile the loop block contents
@@ -3259,13 +3278,17 @@ void compile_block (PROCDEF * p)
             {
                 loop = codeblock_loop_add (code) ;
                 codeblock_loop_start (code, loop, code->current) ;
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
 
                 last_loop = code->loop_active ;
                 code->loop_active = loop ;
                 compile_block(p) ;
                 code->loop_active = last_loop ;
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
 
                 if (token.type != IDENTIFIER || token.code != identifier_until) /* "UNTIL" */
                     compile_error (MSG_EXPECTED, "UNTIL") ;
@@ -3300,7 +3323,10 @@ void compile_block (PROCDEF * p)
                     token_back() ;
                     loop = codeblock_loop_add (code) ;
                     codeblock_loop_start (code, loop, code->current) ;
-                    if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    if (dcb_options & DCB_DEBUG) {
+                        codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    }
+
                     compile_expresion (0, 0, TYPE_DWORD) ;
                     token_next() ;
                     if (token.type != IDENTIFIER || (token.code != identifier_semicolon && token.code != identifier_colon ) ) /* ";" or ":" */
@@ -3310,13 +3336,17 @@ void compile_block (PROCDEF * p)
                 {
                     loop = codeblock_loop_add (code) ;
                     codeblock_loop_start (code, loop, code->current) ;
-                    if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    if (dcb_options & DCB_DEBUG) {
+                        codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                    }
                     compile_expresion (0, 0, TYPE_DWORD) ;
                     token_next() ;
                     if (token.type != IDENTIFIER || token.code != identifier_rightp) /* ")" */
                         compile_error (MSG_EXPECTED, ")") ;
                 }
-                if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                if (dcb_options & DCB_DEBUG) {
+                    codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+                }
                 codeblock_add (code, MN_BRFALSE, loop) ;
 
                 last_loop = code->loop_active ;
@@ -3335,7 +3365,9 @@ void compile_block (PROCDEF * p)
 
         token_back() ;
 
-        if (dcb_options & DCB_DEBUG) codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+        if (dcb_options & DCB_DEBUG) {
+            codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
+        }
 
         /* Asignation */
 

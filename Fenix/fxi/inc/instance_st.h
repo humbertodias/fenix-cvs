@@ -57,23 +57,31 @@ typedef struct _instance
 
 	/* Dirty instances list */
 
-	struct _instance * next_dirty;
-	int                is_dirty;
+	struct _instance * next_dirty ;
+	int                is_dirty ;
 
 	/* Hashed list */
 
-	struct _instance * next_by_priority;
-	struct _instance * prev_by_priority;
+	struct _instance * next_by_priority ;
+	struct _instance * prev_by_priority ;
 
 	/* Function support */
 
-	struct _instance * waiting_for ;
+/*	struct _instance * waiting_for ; */
 	struct _instance * called_by ;
 
 	/* The first integer at the stack is the stack size,
 	   with optional NO_RETURN_VALUE mask. The stack contents follows */
 
 	int              * stack ;
+
+	/* For debugging */
+
+	struct _procdef  * inproc ;
+	void             * inpridata ;
+
+	int               breakpoint;
+
 }
 INSTANCE ;
 

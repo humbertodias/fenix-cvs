@@ -28,21 +28,22 @@
 #define __PSLANG_H
 
 /* Constantes comunes */
-#define MOD_POS     1
-#define MOD_PAT     2
-#define MOD_VOLUME  3
-#define MOD_TIME    4
-#define MOD_NUMPOS  5
-#define MOD_NAME    10
-#define MOD_TYPE    11
+#define MOD_POS             1
+#define MOD_PAT             2
+#define MOD_VOLUME          3
+#define MOD_TIME            4
+#define MOD_NUMPOS          5
+#define MOD_NAME            10
+#define MOD_TYPE            11
 
 /* Algunas definiciones comunes */
-#define STATUS_DEAD	    0
-#define STATUS_KILLED   1
-#define STATUS_RUNNING  2
-#define STATUS_SLEEPING 3
-#define STATUS_FROZEN   4
-#define STATUS_WAITING  7
+#define STATUS_DEAD	        0
+#define STATUS_KILLED       1
+#define STATUS_RUNNING      2
+#define STATUS_SLEEPING     3
+#define STATUS_FROZEN       4
+#define STATUS_WAITING      7
+#define STATUS_WAITING_DEAD 8
 
 #define SCALE_NONE          0x0000
 #define SCALE_SCALE2X       0x0001
@@ -51,13 +52,13 @@
 #define SCALE_NOFILTER      0x0004
 
 /* Flags para gr_blit */
-#define B_HMIRROR       0x0001
-#define B_VMIRROR       0x0002
-#define B_TRANSLUCENT   0x0004
-#define B_ALPHA         0x0008
-#define B_ABLEND		0x0010
-#define B_SBLEND		0x0020
-#define B_NOCOLORKEY    0x0080
+#define B_HMIRROR           0x0001
+#define B_VMIRROR           0x0002
+#define B_TRANSLUCENT       0x0004
+#define B_ALPHA             0x0008
+#define B_ABLEND		    0x0010
+#define B_SBLEND		    0x0020
+#define B_NOCOLORKEY        0x0080
 
 /* --------------------- */
 /* Flags para mnemónicos */
@@ -65,8 +66,8 @@
 
 /* Número de parámetros */
 
-#define MN_0_PARAMS (0x00)
-#define MN_1_PARAMS (0x80)
+#define MN_0_PARAMS     (0x00)
+#define MN_1_PARAMS     (0x80)
 
 #define MN_PARAMS(code) (((code) & 0x80) >> 7)
 

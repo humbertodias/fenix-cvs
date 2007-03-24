@@ -53,14 +53,17 @@
 
 #include "fxi.h"
 #include "dcb.h"
+#include "grlib.h"
 
-SDL_Surface * screen ;
+extern int force_debug;
 
-GRAPH * background ;
-GRAPH * scrbitmap = 0 ;
-GRAPH * scrbitmap_extra = 0 ;
-GRAPH * background_8bits ;
-GRAPH * icono = 0 ;
+SDL_Surface * screen = NULL ;
+
+GRAPH * background = NULL ;
+GRAPH * scrbitmap = NULL ;
+GRAPH * scrbitmap_extra = NULL ;
+GRAPH * background_8bits = NULL ;
+GRAPH * icono = NULL ;
 
 int     background_8bits_used ;
 int     enable_16bits = 0 ;
@@ -71,7 +74,7 @@ int     scale_mode  = SCALE_NONE;
 
 int     background_is_black = 1 ;
 
-char *  apptitle ;
+char *  apptitle = NULL ;
 
 int     scr_width = 320 ;
 int     scr_height = 200 ;
@@ -274,7 +277,7 @@ static DLL_OBJECT * first_dll_object = NULL;
 static int          last_dll_object_id = 0;
 static int          dll_object_count = 0;
 
-static OBJECT * object_list = 0;
+static OBJECT * object_list = NULL;
 static int      object_list_allocated = 0;
 static int      object_count = 0;
 //static int      object_id = 0;
@@ -677,21 +680,21 @@ static void do_events ()
                 {
                     if (!full_screen && e.key.keysym.sym == SDLK_f)
                     {
-                        GLODWORD(GRAPH_MODE) ^= 0x200;
+                        GLODWORD(GRAPH_MODE) ^= MODE_FULLSCREEN;
                         GLODWORD(FULL_SCREEN) = 1;
                         gr_init (scr_width, scr_height);
                         break;
                     }
                     if (full_screen && e.key.keysym.sym == SDLK_w)
                     {
-                        GLODWORD(GRAPH_MODE) ^= 0x200;
+                        GLODWORD(GRAPH_MODE) ^= MODE_FULLSCREEN;
                         GLODWORD(FULL_SCREEN) = 0;
                         gr_init (scr_width, scr_height);
                         break;
                     }
                     if (e.key.keysym.sym == SDLK_z)
                     {
-                        GLODWORD(GRAPH_MODE) ^= 2;
+                        GLODWORD(GRAPH_MODE) ^= MODE_16BITS;
                         gr_init (scr_width, scr_height);
                         break;
                     }
@@ -703,8 +706,10 @@ static void do_events ()
                     if (e.key.keysym.sym == SDLK_c)
                     {
                         show_console = !show_console ;
-                        if (show_console)
+                        if (show_console) {
                             show_profile = 0;
+                            force_debug = 1;
+                        }
                         background_dirty = 1;
                         break ;
                     }
@@ -753,6 +758,18 @@ static void do_events ()
 
                 if (show_console)
                 {
+                    if (e.key.keysym.mod & KMOD_RCTRL || e.key.keysym.mod & KMOD_LCTRL) {
+                        if (e.key.keysym.sym == SDLK_LEFT)
+                        {
+                            gr_con_lateral_scroll (1) ;
+                            break ;
+                        }
+                        if (e.key.keysym.sym == SDLK_RIGHT)
+                        {
+                            gr_con_lateral_scroll (-1) ;
+                            break ;
+                        }
+                    }
                     if (e.key.keysym.sym == SDLK_PAGEUP)
                     {
                         gr_con_scroll (-1) ;
@@ -2203,18 +2220,19 @@ void gr_init(int width, int height)
 {
     int n ;
     int sdl_flags = 0;
-    SDL_Surface *ico ;
+    SDL_Surface *ico = NULL;
 
     if (globaldata)
     {
         /* Mode depth change! Background is no longer usable */
-        full_screen    = (GLODWORD(GRAPH_MODE) & 0x0200) ? 1 : 0 ;
-        hardware_scr   = (GLODWORD(GRAPH_MODE) & 0x0800) ? 1 : 0 ;
-        double_buffer  = (GLODWORD(GRAPH_MODE) & 0x0400) ? 1 : 0 ;
-        enable_scale   = (GLODWORD(GRAPH_MODE) & 0x0100) ? 1 : 0 ;
-        enable_16bits  = (GLODWORD(GRAPH_MODE) & 0x0010) ? 1 : 0 ;
-        grab_input     = (GLODWORD(GRAPH_MODE) & 0x1000) ? 1 : 0 ;
-        frameless      = (GLODWORD(GRAPH_MODE) & 0x2000) ? 1 : 0 ;
+        enable_16bits  = (GLODWORD(GRAPH_MODE) & MODE_16BITS       ) ? 1 : 0 ;
+        enable_scale   = (GLODWORD(GRAPH_MODE) & MODE_2XSCALE      ) ? 1 : 0 ;
+        full_screen    = (GLODWORD(GRAPH_MODE) & MODE_FULLSCREEN   ) ? 1 : 0 ;
+        double_buffer  = (GLODWORD(GRAPH_MODE) & MODE_DOUBLEBUFFER ) ? 1 : 0 ;
+        hardware_scr   = (GLODWORD(GRAPH_MODE) & MODE_HARDWARE     ) ? 1 : 0 ;
+        grab_input     = (GLODWORD(GRAPH_MODE) & MODE_MODAL        ) ? 1 : 0 ;
+        frameless      = (GLODWORD(GRAPH_MODE) & MODE_FRAMELESS    ) ? 1 : 0 ;
+
         full_screen   |=  GLODWORD(FULL_SCREEN);
 
         scale_mode     = GLODWORD(SCALE_MODE);
@@ -2222,7 +2240,8 @@ void gr_init(int width, int height)
 
     if (background) bitmap_destroy (background);
     if (background_8bits) bitmap_destroy (background_8bits);
-    background = background_8bits = 0;
+    background = NULL;
+    background_8bits = NULL;
     background_8bits_used = 0;
 
     /* Inicializa el modo gráfico */
@@ -2234,7 +2253,7 @@ void gr_init(int width, int height)
         else
             bitmap_destroy (scrbitmap) ;
 
-        scrbitmap = 0 ;
+        scrbitmap = NULL ;
     }
 
     // Aqui las llamadas a SDL_WM funcs...
@@ -2276,6 +2295,9 @@ void gr_init(int width, int height)
     if (frameless)
         sdl_flags |= SDL_NOFRAME;
 
+    if (screen)
+        SDL_FreeSurface(screen) ;
+
     screen = SDL_SetVideoMode (width, height,((enable_16bits || (enable_scale || scale_mode != SCALE_NONE)) ? 16:8), sdl_flags);
 
     if (grab_input)
@@ -2292,7 +2314,6 @@ void gr_init(int width, int height)
     if (!screen)
     {
         gr_con_printf ("Modo grafico %dx%d no disponible: %s\n", scr_width, scr_height, SDL_GetError()) ;
-
         do_exit(1);
     }
 
@@ -2316,6 +2337,7 @@ void gr_init(int width, int height)
             scr_initialized = 1;
             bitmap_16bits_conversion();
         }
+
     }
 
     for (n = 0 ; n < 256 ; n++)
@@ -2391,12 +2413,14 @@ void gr_init(int width, int height)
     }
 
     gr_refresh_palette() ;
+    gr_make_trans_table();
 
     next_frame_ticks = SDL_GetTicks() + frame_ms ;
 
     scr_initialized = 2 ;
 
-    memset (zonearray, 255, 128/8);
+    memset (zonearray, 255, sizeof(zonearray));
+
 }
 
 #ifdef WIN32
@@ -2434,7 +2458,7 @@ void gr_error (const char *fmt, ...)
         if(full_screen == 0)
             be_alert(text) ;
         else {
-            GLODWORD(GRAPH_MODE) ^= 0x200;
+            GLODWORD(GRAPH_MODE) ^= MODE_FULLSCREEN;
             gr_init (scr_width, scr_height);
             be_alert(text) ;
         }

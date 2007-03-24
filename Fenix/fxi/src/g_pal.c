@@ -154,8 +154,7 @@ static void activate_vpalette()
     if (enable_16bits)
     {
         for (n = 0 ; n < 256 ; n++)
-            colorequiv[n] = SDL_MapRGB (screen->format,
-                palette[n].r, palette[n].g, palette[n].b) ;
+            colorequiv[n] = SDL_MapRGB (screen->format, palette[n].r, palette[n].g, palette[n].b) ;
     }
     else
     {
@@ -367,11 +366,11 @@ int gr_load_pal (const char * filename)
         if (strcmp (headerEx, FGC_MAGIC) == 0) {
             file_seek (fp, 0, SEEK_SET) ;
             if (file_read (fp, &fgcHeader, sizeof(FGC_HEADER)) != sizeof(FGC_HEADER))
-                {
+            {
                 fgc_error = "Fichero FGC corrupto o truncado";
                 file_close(fp);
                 return -1;
-                }
+            }
             ARRANGE_DWORD(&fgcHeader.version);
             ARRANGE_DWORD(&fgcHeader.depth);
             ARRANGE_DWORD(&fgcHeader.count);
@@ -391,12 +390,11 @@ int gr_load_pal (const char * filename)
                 }
 
                 for (i = 0 ; i < 256 ; i++) {
-
                     palette[i].r = color_palette[i][0];
                     palette[i].g = color_palette[i][1];
                     palette[i].b = color_palette[i][2];
 
-                    }
+                }
                 palette_loaded = 1 ;
                 palette_changed = 1 ;
                 r = 1 ;
@@ -404,7 +402,7 @@ int gr_load_pal (const char * filename)
                 fgc_error = "Fichero FGC no contiene información de paleta";
                 file_close(fp);
                 return -1;
-                }
+            }
         }
         else if (strcmp (header, FBM_MAGIC) == 0) {
             // Soporte para FBM
@@ -571,16 +569,14 @@ typedef struct __fillpoint {
         struct __fillpoint * prev ;
 } fillpoint ;
 
-static fillpoint * filling = 0 ;
+static fillpoint * filling = NULL ;
 
 inline fillpoint * add_filling(int r, int g, int b, int color, int dir)
 {
     fillpoint * n ;
 
     if (nearest_table[r*2][g*2][b*2] != 0)
-        return 0 ;
-
-    //printf ("%02d %02d %02d -> %d\n", r, g, b, color) ;
+        return NULL ;
 
     nearest_table[r*2+0][g*2+0][b*2+0] = color ;
     nearest_table[r*2+0][g*2+0][b*2+1] = color ;
@@ -598,20 +594,24 @@ inline fillpoint * add_filling(int r, int g, int b, int color, int dir)
     n->color = color ;
     n->dir = dir ;
     n->next = filling ;
+    n->prev = NULL ;
+
     if (filling)
         filling->prev = n ;
-    n->prev = 0 ;
+
     return filling = n ;
 }
 
 inline void del_filling(fillpoint * n)
 {
+    if (n->next)
+        n->next->prev = n->prev ;
+
     if (n->prev)
         n->prev->next = n->next ;
     else
         filling = n->next ;
-    if (n->next)
-        n->next->prev = n->prev ;
+
     free (n) ;
 }
 
@@ -619,8 +619,8 @@ void gr_fill_nearest_table()
 {
     int n ;
     SDL_Color c ;
-    register fillpoint * ptr ;
-    fillpoint * next ;
+    register fillpoint * ptr = NULL ;
+    fillpoint * next = NULL ;
 
     for (n = 1 ; n < 256 ; n++)
     {
@@ -653,6 +653,7 @@ void gr_fill_nearest_table()
             ptr = next ;
         }
     }
+
 }
 
 /* ----------------------------------------------------------------------
@@ -670,13 +671,15 @@ static int compare_colors (const void * p1, const void * p2)
 void gr_make_trans_table()
 {
     int ticks1, ticks2 ;
-    int a, b, c1, c2, n  ;
+    int a=0, b=0, c1=0, c2=0, n=0 ;
     SDL_Color base, dest ;
 
     if (trans_table_updated)
         return;
 
-    ticks1 = SDL_GetTicks() ;
+    if (report_graphics) {
+        ticks1 = SDL_GetTicks() ;
+    }
 
     memset (nearest_table, 0, sizeof(nearest_table)) ;
     for (n = 1 ; n < 256 ; n++)
@@ -713,9 +716,10 @@ void gr_make_trans_table()
 
     trans_table_updated = 1 ;
 
-    ticks2 = SDL_GetTicks() ;
-    if (report_graphics)
+    if (report_graphics) {
+        ticks2 = SDL_GetTicks() ;
         gr_con_printf ("[GRAPH] Palette analysis done in %d ms\n", ticks2-ticks1) ;
+    }
 }
 
 void gr_refresh_palette()
@@ -754,6 +758,7 @@ void gr_refresh_palette()
 void gr_set_rgb (int color, int r, int g, int b)
 {
     if (color < 0 || color > 255) return ;
+
     palette[color].r = r << 2 ;
     palette[color].g = g << 2 ;
     palette[color].b = b << 2 ;

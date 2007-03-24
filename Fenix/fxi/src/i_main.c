@@ -49,8 +49,12 @@ void mnemonic_dump (int i, int param);
 /* ---------------------------------------------------------------------- */
 
 int must_exit = 0 ;
-
 int force_debug = 0 ;
+int debug_next = 0 ;
+
+int trace_sentence  = -1;
+INSTANCE * trace_instance = NULL;
+INSTANCE * last_instance_run = NULL;
 
 int stack[16384] ;
 int * stack_gptr = stack ;
@@ -183,7 +187,7 @@ static void freestrings( PROCDEF * proc, int * data )
 
 void instance_go_all ()
 {
-    INSTANCE * i;
+    INSTANCE * i = NULL;
     int i_count = 0 ;
 
     must_exit = 0 ;
@@ -199,39 +203,50 @@ void instance_go_all ()
             if (must_exit) break ;
 
         } else {
-            if ( force_debug ) {
-                force_debug = 0;
-            } else {
+            if (!last_instance_run) {
                 /* Ejecuta uno a uno todos los procesos */
                 i_count = 0 ;
             }
 
-            while ((i = instance_next_by_priority()))
+            while (1)
             {
-                if (LOCDWORD(i,STATUS) == STATUS_KILLED && i->exitcode)
+                if (last_instance_run && instance_exists(last_instance_run)) {
+                    i = last_instance_run;
+                    last_instance_run = NULL;
+                }
+                else
+                    i = instance_next_by_priority();
+
+                if (!i) break;
+
+                if (i->exitcode && (LOCDWORD(i,STATUS) == STATUS_KILLED || LOCDWORD(i,STATUS) == STATUS_DEAD))
                 {
                     instance_go (i);
+
+                    if (force_debug || must_exit) break;
                     continue;
                 }
 
-                if (LOCDWORD(i,/*SAVED_*/STATUS) != STATUS_RUNNING)
-                    continue;
+                if (LOCDWORD(i,STATUS) != STATUS_RUNNING) continue;
 
-                if (LOCDWORD(i,FRAME_PERCENT) < 100)
-                {
+                if (LOCDWORD(i,FRAME_PERCENT) < 100) {
+
                     LOCDWORD(i,TYPE_SCAN) = 0;
                     LOCDWORD(i,ID_SCAN) = 0;
 
                     instance_go (i);
 
-                    if (force_debug || must_exit) {
-                        break;
-                    }
+                    if (force_debug || must_exit) break;
                     i_count++;
                 }
             }
 
             if (must_exit) break ;
+
+            if (force_debug) {
+                show_console = 1;
+                last_instance_run  = trace_instance;
+            }
 
             /* Si no se ejecutó nada: Dibujar, actualizar variables, etc. */
 
@@ -251,14 +266,14 @@ void instance_go_all ()
                     }
                     else
                     {
-                        if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
+                        if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
                         {
                             LOCDWORD(i,FRAME_PERCENT) -= 100 ;
                         }
 
                         LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
 
-                        if (LOCDWORD(i,/*SAVED_*/STATUS) == STATUS_RUNNING)
+                        if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
                         {
                             if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
                             {
@@ -277,6 +292,7 @@ void instance_go_all ()
                 /* Dibuja el frame */
 
                 gprof_frame();
+
                 gprof_begin ("Waiting for next frame");
                 gr_wait_frame() ;
                 gprof_end   ("Waiting for next frame");
@@ -301,37 +317,38 @@ void instance_go_all ()
 
 int instance_go (INSTANCE * r)
 {
+    if (!r)
+        return 0 ;
+
     register int * ptr = r->codeptr ;
     register int * stack_ptr = stack_gptr ;
              int * stack_begin = stack_ptr ;
-
     int n ;
     int return_value = LOCDWORD(r, PROCESS_ID) ;
     int was_visible;
     SYSPROC * p ;
     INSTANCE * i ;
-    PROCDEF * proc ;
+    PROCDEF * proc = r->proc, * aproc ;
     static char buffer[16], * str ;
-
-    /* Obtener el nombre del proceso, para cuestiones de debug */
-    char * name = NULL;
-
-    if (dcb.data.NID && dcb.proc[r->proc->type].data.ID) {
-        name = getid(dcb.proc[r->proc->type].data.ID) ;
-    } else {
-        name = r->proc->type == 0 ? "MAIN":"PROC";
-    }
 
     /* This variable contains a pointer to the private area at the stack.
        It is 0 if the current process uses the instance's private area instead */
     int * private_data = r->pridata;
 
-    /* Pointer to the current process's code (it may be a called one) */
+   /* Pointer to the current process's code (it may be a called one) */
     int * base_code = r->code;
 
     int switchval = 0, switchval_string = 0, cased = 0 ;
 
+    int child_is_alive = 0;
+
     /* ------------------------------------------------------------------------------- */
+    /* Restauro si salio por debug */
+    if (r->inpridata) {
+        private_data = r->inpridata;
+        base_code = r->inproc->code;
+        proc = r->inproc;
+    }
 
     if (r->stack)
     {
@@ -343,27 +360,57 @@ int instance_go (INSTANCE * r)
         r->stack = NULL;
     }
 
-    if (!r)
-        return 0 ;
-
     if (debug) {
-        printf ("***** INSTANCE %s(%d) ENTRY\n", name, LOCDWORD(r,PROCESS_ID)) ;
+        printf ("***** INSTANCE %s(%d) ENTRY\n", proc->name, LOCDWORD(r,PROCESS_ID)) ;
     }
 
-    gprof_begin (getid(r->proc->id));
+    gprof_begin (proc->name);
 
     was_visible = instance_visible(r);
 
     LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ);
 
-    for (;!must_exit && LOCDWORD(r, STATUS)!=STATUS_KILLED;)
+    if((proc->breakpoint || r->breakpoint) && trace_instance != r) {
+        debug_next = 1;
+    }
+
+    trace_sentence = -1;
+
+    while(!must_exit && LOCDWORD(r, STATUS)!=STATUS_KILLED)
     {
+/*
+        printf("%s(%d) %p: %02x %d(%04x) %d(%04x)\n",
+                        proc->name,
+                        LOCDWORD(r, PROCESS_ID),
+                        ptr,
+                        ptr[0]&0x7f,
+                        MN_PARAMS(*ptr)>0?ptr[1]:0,
+                        MN_PARAMS(*ptr)>0?ptr[1]:0,
+                        MN_PARAMS(*ptr)>1?ptr[2]:0,
+                        MN_PARAMS(*ptr)>1?ptr[2]:0
+                     );
+        fflush(stdout);
+*/
+        if (debug_next && trace_sentence != -1) {
+            force_debug = 1;
+            debug_next = 0;
+            r->codeptr = ptr ;
+            stack_gptr = stack_ptr ;
+            return_value = LOCDWORD(r, PROCESS_ID);
+
+            if (private_data != r->pridata) {
+                r->inpridata = private_data;
+                r->inproc = proc;
+            }
+            break;
+        }
+
 #ifdef DEBUG
         if (debug)
         {
             stack_gptr = stack_ptr ;
             stack_dump();
-            printf ("%45s [%4d] ", " ", (ptr - r->code)) ;
+            printf ("%45s [%4u] ", " ", (ptr - base_code)) ;
             mnemonic_dump (*ptr, ptr[1]) ;
             printf("\n");
             fflush(stdout) ;
@@ -414,27 +461,31 @@ int instance_go (INSTANCE * r)
             case MN_CLONE:
                 i = instance_duplicate (r) ;
                 i->codeptr = ptr+2 ;
-                ptr = r->code + ptr[1] ;
+                ptr = base_code + ptr[1] ;
                 continue ;
 
             case MN_CALL:
             case MN_PROC:
-/*
-                if (LOCDWORD(r, STATUS) == STATUS_DEAD)
-                    gr_error("Error: No se permiten llamadas desde un proceso muerto\n");
-*/
-                proc = procdef_get (ptr[1]) ;
-                if (!proc) gr_error ("Error: Procedimiento desconocido\n") ;
+                aproc = procdef_get (ptr[1]) ;
+                if (!aproc) gr_error ("Error: Procedimiento desconocido\n") ;
+                proc = aproc;
 
                 if (proc->flags & (PROC_USES_FRAME | PROC_USES_LOCALS | PROC_USES_PUBLICS))
                 {
                     /* Process uses FRAME or locals, must create an instance */
                     i = instance_new (proc, r) ;
+
                     for (n = 0 ; n < proc->params ; n++)
                         PRIDWORD(i,4*n) = stack_ptr[-proc->params+n] ;
+
                     stack_ptr -= proc->params ;
                     stack_gptr = stack_ptr ;
-                    gprof_end (getid(r->proc->id));
+
+                    gprof_end (proc->name);
+
+                    /* Por default, me pongo en espera... */
+                    LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_DEAD ? STATUS_WAITING_DEAD : STATUS_WAITING);
+                    i->called_by   = r;
 
                     /* Ejecuto la funcion/processo... */
                     if (*ptr == MN_CALL) {
@@ -443,43 +494,63 @@ int instance_go (INSTANCE * r)
                         instance_go (i);
                     }
 
-                    gprof_begin (getid(r->proc->id));
+                    child_is_alive = instance_exists(i);
+
+                    gprof_begin (proc->name);
+
                     ptr += 2 ;
 
                     /* If the process is a function in a frame, save the stack and leave */
-                    /* Si sigue corriendo la funcion/proceso que lance, es porque esta en un frame */
-                    if (last_instance == i &&
-                       (  (LOCDWORD(i,STATUS) == STATUS_RUNNING && (proc->flags & PROC_FUNCTION))
-                        || LOCDWORD(i,STATUS) == STATUS_WAITING ) )
+                    /* Si sigue corriendo la funcion/proceso que lance, es porque esta en un frame.
+                       Si esta ejecutando codigo, es porque su STATUS es RUNNING */
+                    if (child_is_alive && (LOCDWORD(r,STATUS) == STATUS_WAITING || LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD))
                     {
                         /* En este caso me pongo a dormir y retorno */
-                        LOCDWORD(r,STATUS) = STATUS_WAITING;
-                        r->waiting_for = i;
+                        LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD ? STATUS_WAITING_DEAD : STATUS_WAITING);
                         i->called_by   = r;
-                        /* Guardo todo el contenido del stack actual */
+
+                        /* Guardo todo el contenido del stack actual (mi stack) */
                         r->stack       = (int *) malloc(4*(stack_ptr - stack_begin + 2));
+                        /* Guardo size del stack */
                         r->stack[0]    = stack_ptr - stack_begin;
+
                         if (stack_ptr > stack_begin)
                             memcpy (r->stack+1, stack_begin, 4*(stack_ptr-stack_begin));
+
                         /* Guardo el puntero de instruccion */
+                        /* Esta instancia no va a ejecutar otro codigo hasta que retorne el hijo */
                         r->codeptr = ptr ;
+
+                        /* Apunto global stack a stack_begin (inicio de mi stack) */
                         stack_gptr = stack_begin;
-                        /* Si no fue un call no retorno valor */
+
+                        /* Si no fue un call, seteo un flag en la len para no retornar valor */
                         if (ptr[-2] != MN_CALL) {
                             r->stack[0] |= STACK_NO_RETURN_VALUE;
                         }
+
+                        if (debug_next && trace_sentence != -1) {
+                            force_debug = 1;
+                            debug_next = 0;
+                        }
                         return 0;
                     }
+
+                    if (LOCDWORD(r,STATUS) == STATUS_WAITING || LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD) {
+                        LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
+                        if (child_is_alive) {
+                            i->called_by = NULL;
+                        }
+                    }
+                    proc = r->proc;
                 }
                 else
                 {
-                    /* This process can be called locally: create a private
-                       memory area using the stack */
-
+                    /* This process can be called locally: create a private memory area using the stack */
                     /* Solo privadas, si usa otro tipo de variables es una instancia */
                     int * old_data      = private_data;
                     private_data = stack_ptr - proc->params;
-                    if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - 128) // 128 = reservado variables privadas
+                    if (stack_ptr > stack + sizeof(stack)/4 - proc->private_size/4 - 128) // 128 = reservado
                         gr_error ("Stack overflow!");
 
                     stack_ptr += ( proc->private_size/4 - proc->params ) ;
@@ -575,7 +646,7 @@ int instance_go (INSTANCE * r)
             case MN_REMOTE | MN_FLOAT:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = (int) &LOCDWORD(i, ptr[1]) ;
                 ptr += 2 ;
@@ -591,7 +662,7 @@ int instance_go (INSTANCE * r)
             case MN_REMOTE_PUBLIC | MN_FLOAT:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = (int) &PUBDWORD(i, ptr[1]) ;
                 ptr += 2 ;
@@ -632,7 +703,7 @@ int instance_go (INSTANCE * r)
             case MN_GET_REMOTE | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = LOCDWORD(i,ptr[1]) ;
                 ptr += 2 ;
@@ -643,7 +714,7 @@ int instance_go (INSTANCE * r)
             case MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = PUBDWORD(i,ptr[1]) ;
                 ptr += 2 ;
@@ -691,7 +762,7 @@ int instance_go (INSTANCE * r)
             case MN_GET_REMOTE | MN_STRING:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = LOCDWORD(i,ptr[1]) ;
                 string_use     ( stack_ptr[-1] ) ;
@@ -701,7 +772,7 @@ int instance_go (INSTANCE * r)
             case MN_GET_REMOTE_PUBLIC | MN_STRING:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = PUBDWORD(i,ptr[1]) ;
                 string_use     ( stack_ptr[-1] ) ;
@@ -726,57 +797,68 @@ int instance_go (INSTANCE * r)
                 *stack_ptr++ = *(Sint16 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_PRIV | MN_UNSIGNED:
                 *stack_ptr++ = *(Uint16 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_PUBLIC:
                 *stack_ptr++ = (Sint16) PUBWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_PUBLIC | MN_UNSIGNED:
                 *stack_ptr++ = PUBWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_LOCAL:
                 *stack_ptr++ = (Sint16) LOCWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_LOCAL | MN_UNSIGNED:
                 *stack_ptr++ = LOCWORD(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_GLOBAL:
                 *stack_ptr++ = GLOWORD(ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_GLOBAL | MN_UNSIGNED:
                 *stack_ptr++ = GLOWORD(ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_REMOTE:
             case MN_WORD | MN_GET_REMOTE | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = LOCWORD(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_GET_REMOTE_PUBLIC:
             case MN_WORD | MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = PUBWORD(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_WORD | MN_PTR:
             case MN_WORD | MN_PTR | MN_UNSIGNED:
                 stack_ptr[-1] = *(Sint16 *)stack_ptr[-1] ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_NOT:
             case MN_WORD | MN_NOT | MN_UNSIGNED:
                 stack_ptr[-1] = !(stack_ptr[-1]) ;
@@ -789,74 +871,88 @@ int instance_go (INSTANCE * r)
                 *stack_ptr++ = *(Sint8 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_PRIV | MN_UNSIGNED:
                 *stack_ptr++ = *(Uint8 *) ((Uint8 *)private_data+ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_PUBLIC:
                 *stack_ptr++ = (Sint8) PUBBYTE(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_PUBLIC | MN_UNSIGNED:
                 *stack_ptr++ = PUBBYTE(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_LOCAL:
                 *stack_ptr++ = (signed char) LOCBYTE(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_LOCAL | MN_UNSIGNED:
                 *stack_ptr++ = LOCBYTE(r, ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_GLOBAL:
                 *stack_ptr++ = (signed char) GLOBYTE(ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_GLOBAL | MN_UNSIGNED:
                 *stack_ptr++ = GLOBYTE(ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_REMOTE:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = (signed char) LOCBYTE(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_REMOTE | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = LOCBYTE(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_REMOTE_PUBLIC:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = (signed char) PUBBYTE(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_GET_REMOTE_PUBLIC | MN_UNSIGNED:
                 i = instance_get (stack_ptr[-1]) ;
                 if (i == 0)
-                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
+                    gr_error ("Error de ejecucion en proceso %s(%d):\nProcedimiento %d no activo\n", proc->name, LOCDWORD(r,PROCESS_ID), stack_ptr[-1]) ;
                 else
                     stack_ptr[-1] = PUBBYTE(i,ptr[1]) ;
                 ptr += 2 ;
                 break ;
+
             case MN_BYTE | MN_PTR:
                 stack_ptr[-1] = *((Sint8 *)stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_PTR | MN_UNSIGNED:
                 stack_ptr[-1] = *((Uint8 *)stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_NOT:
             case MN_BYTE | MN_NOT | MN_UNSIGNED:
                 stack_ptr[-1] = !(stack_ptr[-1]) ;
@@ -869,25 +965,30 @@ int instance_go (INSTANCE * r)
                 *(float *)&stack_ptr[-1] = -*((float *)&stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_NOT:
                 *(float *)&stack_ptr[-1] = (float) !*((float *)&stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_ADD:
                 *(float *)&stack_ptr[-2] += *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_SUB:
                 *(float *)&stack_ptr[-2] -= *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_MUL:
                 *(float *)&stack_ptr[-2] *= *((float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_DIV:
                 if (*((float *)&stack_ptr[-1]) == 0.0)
                     gr_error ("Error: Division por cero\n") ;
@@ -895,15 +996,18 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT2INT:
                 *(Sint32 *)&(stack_ptr[-ptr[1]-1]) = (Sint32) *(float *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr+=2 ;
                 break ;
+
             case MN_INT2FLOAT:
             case MN_INT2FLOAT | MN_UNSIGNED:
                 *(float *)&(stack_ptr[-ptr[1]-1]) = (float) *(Sint32 *)&(stack_ptr[-ptr[1]-1]) ;
                 ptr+=2 ;
                 break ;
+
             case MN_INT2WORD:
             case MN_INT2WORD | MN_UNSIGNED:
                 *(int *)&(stack_ptr[-ptr[1]-1]) = (Sint32)(Uint16) *(Sint32 *)&(stack_ptr[-ptr[1]-1]) ;
@@ -922,21 +1026,25 @@ int instance_go (INSTANCE * r)
                 stack_ptr[-1] = -stack_ptr[-1] ;
                 ptr++ ;
                 break ;
+
             case MN_NOT:
             case MN_NOT | MN_UNSIGNED:
                 stack_ptr[-1] = !(stack_ptr[-1]) ;
                 ptr++ ;
                 break ;
+
             case MN_ADD:
                 stack_ptr[-2] += stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_SUB:
                 stack_ptr[-2] -= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_MUL | MN_WORD:
             case MN_MUL | MN_BYTE:
             case MN_MUL:
@@ -944,6 +1052,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_MUL | MN_WORD | MN_UNSIGNED:
             case MN_MUL | MN_BYTE | MN_UNSIGNED:
             case MN_MUL | MN_UNSIGNED:
@@ -951,6 +1060,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_DIV | MN_WORD:
             case MN_DIV | MN_BYTE:
             case MN_DIV:
@@ -960,6 +1070,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_DIV | MN_WORD | MN_UNSIGNED:
             case MN_DIV | MN_BYTE | MN_UNSIGNED:
             case MN_DIV | MN_UNSIGNED:
@@ -969,6 +1080,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_MOD | MN_WORD:
             case MN_MOD | MN_BYTE:
             case MN_MOD:
@@ -986,21 +1098,25 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_ROL:
                 stack_ptr[-2] <<= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BAND:
                 stack_ptr[-2] &= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BOR:
                 stack_ptr[-2] |= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BXOR:
                 stack_ptr[-2] ^= stack_ptr[-1] ;
                 stack_ptr-- ;
@@ -1019,11 +1135,13 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_OR:
                 stack_ptr[-2] = stack_ptr[-2] || stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_XOR:
                 stack_ptr[-2] = (stack_ptr[-2]!=0) ^ (stack_ptr[-1]!=0) ;
                 stack_ptr-- ;
@@ -1037,46 +1155,55 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_NE:
                 stack_ptr[-2] = (stack_ptr[-2] != stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GTE:
                 stack_ptr[-2] = (stack_ptr[-2] >= stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GTE | MN_UNSIGNED:
                 stack_ptr[-2] = ((Uint32)stack_ptr[-2] >= (Uint32)stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LTE:
                 stack_ptr[-2] = (stack_ptr[-2] <= stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LTE | MN_UNSIGNED:
                 stack_ptr[-2] = ((Uint32)stack_ptr[-2] <= (Uint32)stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LT:
                 stack_ptr[-2] = (stack_ptr[-2] < stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LT | MN_UNSIGNED:
                 stack_ptr[-2] = ((Uint32)stack_ptr[-2] < (Uint32)stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GT:
                 stack_ptr[-2] = (stack_ptr[-2] > stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GT | MN_UNSIGNED:
                 stack_ptr[-2] = ((Uint32)stack_ptr[-2] > (Uint32)stack_ptr[-1]) ;
                 stack_ptr-- ;
@@ -1090,26 +1217,31 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_NE | MN_FLOAT:
                 stack_ptr[-2] = (*(float *)&stack_ptr[-2] != *(float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GTE | MN_FLOAT:
                 stack_ptr[-2] = (*(float *)&stack_ptr[-2] >= *(float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LTE | MN_FLOAT:
                 stack_ptr[-2] = (*(float *)&stack_ptr[-2] <= *(float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LT | MN_FLOAT:
                 stack_ptr[-2] = (*(float *)&stack_ptr[-2] < *(float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GT | MN_FLOAT:
                 stack_ptr[-2] = (*(float *)&stack_ptr[-2] > *(float *)&stack_ptr[-1]) ;
                 stack_ptr-- ;
@@ -1126,6 +1258,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_NE | MN_STRING :
                 n = string_comp (stack_ptr[-2], stack_ptr[-1]) != 0 ;
                 string_discard (stack_ptr[-2]);
@@ -1134,6 +1267,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GTE | MN_STRING :
                 n = string_comp (stack_ptr[-2], stack_ptr[-1]) >= 0 ;
                 string_discard (stack_ptr[-2]);
@@ -1142,6 +1276,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LTE | MN_STRING :
                 n = string_comp (stack_ptr[-2], stack_ptr[-1]) <= 0 ;
                 string_discard (stack_ptr[-2]);
@@ -1150,6 +1285,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_LT | MN_STRING :
                 n = string_comp (stack_ptr[-2], stack_ptr[-1]) <  0 ;
                 string_discard (stack_ptr[-2]);
@@ -1158,6 +1294,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_GT | MN_STRING :
                 n = string_comp (stack_ptr[-2], stack_ptr[-1]) >  0 ;
                 string_discard (stack_ptr[-2]);
@@ -1325,52 +1462,61 @@ int instance_go (INSTANCE * r)
                 stack_ptr-=2 ;
                 ptr++ ;
                 break ;
+
             case MN_LET:
             case MN_LET | MN_UNSIGNED:
                 (*(Sint32 *)(stack_ptr[-2])) = stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_INC:
             case MN_INC | MN_UNSIGNED:
                 (*(Sint32 *)(stack_ptr[-1])) += ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_DEC:
             case MN_DEC | MN_UNSIGNED:
                 (*(Sint32 *)(stack_ptr[-1])) -= ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_POSTDEC:
             case MN_POSTDEC | MN_UNSIGNED:
                 (*(Sint32 *)(stack_ptr[-1])) -= ptr[1] ;
                 stack_ptr[-1] = *(Sint32 *)(stack_ptr[-1]) + ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_POSTINC:
             case MN_POSTINC | MN_UNSIGNED:
                 *((Sint32 *)(stack_ptr[-1])) += ptr[1] ;
                 stack_ptr[-1] = *(Sint32 *)(stack_ptr[-1]) - ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_VARADD:
             case MN_VARADD | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) += stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARSUB:
             case MN_VARSUB | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) -= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARMUL:
             case MN_VARMUL | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) *= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARDIV:
             case MN_VARDIV | MN_UNSIGNED:
                 if (stack_ptr[-1] == 0)
@@ -1379,6 +1525,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARMOD:
             case MN_VARMOD | MN_UNSIGNED:
                 if (stack_ptr[-1] == 0)
@@ -1387,30 +1534,35 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VAROR:
             case MN_VAROR | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) |= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARXOR:
             case MN_VARXOR | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) ^= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARAND:
             case MN_VARAND | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) &= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARROR:
             case MN_VARROR | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) >>= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_VARROL:
             case MN_VARROL | MN_UNSIGNED:
                 *(Sint32 *)(stack_ptr[-2]) <<= stack_ptr[-1] ;
@@ -1426,52 +1578,61 @@ int instance_go (INSTANCE * r)
                 stack_ptr-=2 ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_LET:
             case MN_WORD | MN_LET | MN_UNSIGNED:
                 (*(Sint16 *)(stack_ptr[-2])) = stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_INC:
             case MN_WORD | MN_INC | MN_UNSIGNED:
                 (*(Sint16 *)(stack_ptr[-1])) += ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_WORD | MN_DEC:
             case MN_WORD | MN_DEC | MN_UNSIGNED:
                 (*(Sint16 *)(stack_ptr[-1])) -= ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_WORD | MN_POSTDEC:
             case MN_WORD | MN_POSTDEC | MN_UNSIGNED:
                 (*(Sint16 *)(stack_ptr[-1])) -= ptr[1] ;
                 stack_ptr[-1] = *(Sint16 *)(stack_ptr[-1]) + ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_WORD | MN_POSTINC:
             case MN_WORD | MN_POSTINC | MN_UNSIGNED:
                 *((Sint16 *)(stack_ptr[-1])) += ptr[1] ;
                 stack_ptr[-1] = *(Sint16 *)(stack_ptr[-1]) - ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_WORD | MN_VARADD:
             case MN_WORD | MN_VARADD | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) += stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARSUB:
             case MN_WORD | MN_VARSUB | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) -= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARMUL:
             case MN_WORD | MN_VARMUL | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) *= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARDIV:
             case MN_WORD | MN_VARDIV | MN_UNSIGNED:
                 if ((Sint16)stack_ptr[-1] == 0)
@@ -1480,6 +1641,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARMOD:
             case MN_WORD | MN_VARMOD | MN_UNSIGNED:
                 if ((Sint16)stack_ptr[-1] == 0)
@@ -1488,30 +1650,35 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VAROR:
             case MN_WORD | MN_VAROR | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) |= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARXOR:
             case MN_WORD | MN_VARXOR | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) ^= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARAND:
             case MN_WORD | MN_VARAND | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) &= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARROR:
             case MN_WORD | MN_VARROR | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) >>= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_WORD | MN_VARROL:
             case MN_WORD | MN_VARROL | MN_UNSIGNED:
                 *(Sint16 *)(stack_ptr[-2]) <<= stack_ptr[-1] ;
@@ -1527,52 +1694,61 @@ int instance_go (INSTANCE * r)
                 stack_ptr-=2 ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_LET:
             case MN_BYTE | MN_LET | MN_UNSIGNED:
                 (*(Uint8 *)(stack_ptr[-2])) = stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_INC:
             case MN_BYTE | MN_INC | MN_UNSIGNED:
                 (*(Uint8 *)(stack_ptr[-1])) += ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_BYTE | MN_DEC:
             case MN_BYTE | MN_DEC | MN_UNSIGNED:
                 (*(Uint8 *)(stack_ptr[-1])) -= ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_BYTE | MN_POSTDEC:
             case MN_BYTE | MN_POSTDEC | MN_UNSIGNED:
                 (*(Uint8 *)(stack_ptr[-1])) -= ptr[1] ;
                 stack_ptr[-1] = *(Uint8 *)(stack_ptr[-1]) + ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_BYTE | MN_POSTINC:
             case MN_BYTE | MN_POSTINC | MN_UNSIGNED:
                 *((Uint8 *)(stack_ptr[-1])) += ptr[1] ;
                 stack_ptr[-1] = *(Uint8 *)(stack_ptr[-1]) - ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_BYTE | MN_VARADD:
             case MN_BYTE | MN_VARADD | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) += stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARSUB:
             case MN_BYTE | MN_VARSUB | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) -= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARMUL:
             case MN_BYTE | MN_VARMUL | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) *= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARDIV:
             case MN_BYTE | MN_VARDIV | MN_UNSIGNED:
                 if ((Uint8)stack_ptr[-1] == 0)
@@ -1581,6 +1757,7 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARMOD:
             case MN_BYTE | MN_VARMOD | MN_UNSIGNED:
                 if ((Uint8)stack_ptr[-1] == 0)
@@ -1589,30 +1766,35 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VAROR:
             case MN_BYTE | MN_VAROR | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) |= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARXOR:
             case MN_BYTE | MN_VARXOR | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) ^= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARAND:
             case MN_BYTE | MN_VARAND | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) &= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARROR:
             case MN_BYTE | MN_VARROR | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) >>= stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_BYTE | MN_VARROL:
             case MN_BYTE | MN_VARROL | MN_UNSIGNED:
                 *(Uint8 *)(stack_ptr[-2]) <<= stack_ptr[-1] ;
@@ -1632,39 +1814,47 @@ int instance_go (INSTANCE * r)
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_INC:
                 (*(float *)(stack_ptr[-1])) += ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_FLOAT | MN_DEC:
                 (*(float *)(stack_ptr[-1])) -= ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_FLOAT | MN_POSTDEC:
                 (*(float *)(stack_ptr[-1])) -= ptr[1] ;
                 stack_ptr[-1] = *(Uint32 *)(stack_ptr[-1]) + ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_FLOAT | MN_POSTINC:
                 *((float *)(stack_ptr[-1])) += ptr[1] ;
                 stack_ptr[-1] = *(Uint32 *)(stack_ptr[-1]) - ptr[1] ;
                 ptr+=2 ;
                 break ;
+
             case MN_FLOAT | MN_VARADD:
                 *(float *)(stack_ptr[-2]) += *(float *)&stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_VARSUB:
                 *(float *)(stack_ptr[-2]) -= *(float *)&stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_VARMUL:
                 *(float *)(stack_ptr[-2]) *= *(float *)&stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
+
             case MN_FLOAT | MN_VARDIV:
                 if (*(float *)&stack_ptr[-1] == 0.0)
                     gr_error ("Error: Division por cero\n") ;
@@ -1756,12 +1946,14 @@ int instance_go (INSTANCE * r)
             /* Control de procesos */
 
             case MN_TYPE:
-                proc = procdef_get (ptr[1]) ;
-                if (!proc)
+                {
+                PROCDEF * proct = procdef_get (ptr[1]) ;
+                if (!proct)
                     gr_error ("Error: Procedimiento desconocido\n") ;
-                *stack_ptr++ = proc->type ;
+                *stack_ptr++ = proct->type ;
                 ptr += 2 ;
                 break ;
+                }
 
             case MN_FRAME:
                 LOCDWORD(r,FRAME_PERCENT) += stack_ptr[-1];
@@ -1769,6 +1961,21 @@ int instance_go (INSTANCE * r)
                 r->codeptr = ptr+1 ;
                 stack_gptr = stack_ptr ;
                 return_value = LOCDWORD(r, PROCESS_ID);
+
+                if (r->called_by &&
+                    instance_exists(r->called_by) &&
+                    (LOCDWORD(r->called_by, STATUS) == STATUS_WAITING || LOCDWORD(r->called_by, STATUS) == STATUS_WAITING_DEAD) &&
+                    !(r->proc->flags & PROC_FUNCTION)
+                   )
+                {
+                    /* We're returning and the parent is waiting: wake it up */
+                    if (r->called_by->stack && !(r->called_by->stack[0] & STACK_NO_RETURN_VALUE)) {
+                        r->called_by->stack[r->called_by->stack[0] & STACK_SIZE_MASK] = return_value;
+                    }
+
+                    LOCDWORD(r->called_by,STATUS) = (LOCDWORD(r->called_by,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
+                    r->called_by = NULL;
+                }
                 goto break_all ;
 
             case MN_END:
@@ -1795,7 +2002,8 @@ int instance_go (INSTANCE * r)
                 }
 
                 /* The process is inside a stack-call */
-                freestrings((PROCDEF *)stack_ptr[-4], private_data); // stack_ptr[-4] = Recupero el proc de la instancia actual
+                proc = (PROCDEF *)stack_ptr[-4]; // stack_ptr[-4] = Recupero el proc de la instancia actual
+                freestrings(proc, private_data);
 
                 return_value = stack_ptr[-1];
                 ptr = (int *)stack_ptr[-3];
@@ -1812,37 +2020,40 @@ int instance_go (INSTANCE * r)
                     stack_ptr = temp;
                 }
 
+                r->inpridata = NULL;
+                r->inproc = NULL;
+
                 break;
 
             /* Otros */
 
             case MN_DEBUG:
                 if (dcb.data.NID) {
-                    gr_con_printf ("\n----- DEBUG from %s(%d) -----\n", name, LOCDWORD(r,PROCESS_ID) ) ;
-                    show_console = 1;
-                    force_debug = 1;
-                    r->codeptr = ptr+1 ;
-                    stack_gptr = stack_ptr ;
-                   return_value = LOCDWORD(r, PROCESS_ID);
-                    goto break_all ;
+                    gr_con_printf ("\n----- DEBUG from %s(%d) -----\n", proc->name, LOCDWORD(r,PROCESS_ID) ) ;
+                    debug_next = 1;
                 }
+                ptr++;
                 break ;
 
             case MN_SENTENCE:
+                trace_sentence     = ptr[1];
+                trace_instance     = r;
+
                 if (debug)
                 {
-                    printf ("%d:", ptr[1]  & 0xFFFFFF);
-                    if (dcb.sourcecount[ptr[1] >> 24]) {
-                        printf (" %s", dcb.sourcelines [ptr[1] >> 24] [(ptr[1] & 0xFFFFFF)-1]) ;
+                    printf ("%d: ", trace_sentence & 0xFFFFFF);
+                    if (dcb.sourcecount[trace_sentence >> 24]) {
+                        printf (" %s", dcb.sourcelines[trace_sentence >> 24] [(trace_sentence & 0xFFFFFF)-1]) ;
                     }
                     printf ("\n");
                     fflush(stdout) ;
                 }
+
                 ptr += 2 ;
                 break ;
 
             default:
-                gr_error ("Error: Mnemonico 0x%02X no implementado\n", *ptr) ;
+                gr_error ("Error: Mnemonico 0x%02X no implementado en %s\n", *ptr, proc->name) ;
 
         }
 
@@ -1864,56 +2075,69 @@ int instance_go (INSTANCE * r)
 #endif
     }
 
+/* *** SALIDA GENERAL *** */
 break_all:
 
-    gprof_end (getid(r->proc->id));
+    gprof_end (proc->name);
 
-    if (!force_debug) {
-        /* Check for waiting parent */
-
-        if (r->called_by && LOCDWORD(r, STATUS) == STATUS_KILLED && instance_exists(r->called_by))
+    /* Check for waiting parent */
+    if (r->called_by && instance_exists(r->called_by) &&
+         ((LOCDWORD(r->called_by, STATUS) == STATUS_WAITING || LOCDWORD(r->called_by, STATUS) == STATUS_WAITING_DEAD) &&
+           (LOCDWORD(r, STATUS) == STATUS_KILLED || !*ptr || *ptr == MN_RETURN || *ptr == MN_END)
+         )
+       )
+    {
+        /* We're returning and the parent is waiting: wake it up */
+        if (r->called_by->stack &&
+            !((*r->called_by->stack) & STACK_NO_RETURN_VALUE)
+           )
         {
-            /* We're returning and the parent is waiting: wake it up */
-            if (!((*r->called_by->stack) & STACK_NO_RETURN_VALUE)) {
-                r->called_by->stack[(*r->called_by->stack) & STACK_SIZE_MASK] = return_value;
-            }
-            LOCDWORD(r->called_by,STATUS) = STATUS_RUNNING;
+            r->called_by->stack[(*r->called_by->stack) & STACK_SIZE_MASK] = return_value;
         }
 
-        /* The process should be destroyed immediately,
-         * it is a function-type one */
-        if (!*ptr || *ptr == MN_RETURN ||*ptr== MN_END || LOCDWORD(r, STATUS) == STATUS_KILLED) // Splinter
-        {
-            /* Ejecuto ONEXIT */
-            if ( LOCDWORD(r,STATUS) != STATUS_DEAD && r->exitcode)  {
-                LOCDWORD(r,STATUS) = STATUS_DEAD;
-                r->codeptr = r->exitcode;
+        LOCDWORD(r->called_by,STATUS) = (LOCDWORD(r->called_by,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
+    }
+
+    /* The process should be destroyed immediately,
+     * it is a function-type one */
+    if (!*ptr || *ptr == MN_RETURN || *ptr == MN_END || LOCDWORD(r, STATUS) == STATUS_KILLED) // Splinter
+    {
+        /* Ejecuto ONEXIT */
+        if (LOCDWORD(r,STATUS) != STATUS_DEAD && r->exitcode) {
+            LOCDWORD(r,STATUS) = STATUS_DEAD;
+            r->codeptr = r->exitcode;
+            if (r->called_by && instance_exists(r->called_by)) {
                 r->called_by = NULL;
-                instance_go(r);
-            } else
-                instance_destroy (r);
+            }
+            instance_go(r);
+        } else {
+            instance_destroy(r);
+        }
 
-            if (was_visible)
-                object_list_dirty = 1;
-        }
-        else if (LOCDWORD(r, STATUS) != STATUS_KILLED && r->first_run)
-        {
-            r->first_run = 0;
+        if (was_visible)
             object_list_dirty = 1;
-        }
-        else if (was_visible != instance_visible(r))
-        {
-            object_list_dirty = 1;
-        }
-        else if (LOCDWORD(r, COORDZ) != LOCDWORD(r, PREV_Z))
-        {
-    /*        LOCDWORD(r, PREV_Z) = LOCDWORD(r, COORDZ); */
-            object_list_unsorted = 1;
-        }
+    }
+    else if (LOCDWORD(r, STATUS) != STATUS_KILLED && r->first_run)
+    {
+        r->first_run = 0;
+        object_list_dirty = 1;
+    }
+    else if (was_visible != instance_visible(r))
+    {
+        object_list_dirty = 1;
+    }
+    else if (LOCDWORD(r, COORDZ) != LOCDWORD(r, PREV_Z))
+    {
+        object_list_unsorted = 1;
     }
 
     if (switchval_string != 0)
         string_discard(switchval_string);
+
+    if (debug_next && trace_sentence != -1) {
+        force_debug = 1;
+        debug_next = 0;
+    }
 
     return return_value;
 }

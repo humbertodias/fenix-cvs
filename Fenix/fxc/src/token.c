@@ -110,14 +110,18 @@ void preprocessor_jumpto(int id, int id2)
 			line_count++ ;
 			source_ptr++;
 			while (ISSPACE(*source_ptr)) {
-			    if (*source_ptr == '\n') line_count++ ;
+			    if (*source_ptr == '\n') {
+			        line_count++ ;
+			    }
 				source_ptr++;
 			}
 
 			if (*source_ptr == '#')
 			{
 				source_ptr++;
-			    if (*source_ptr == '\n') line_count++ ;
+			    if (*source_ptr == '\n') {
+			        line_count++ ;
+			    }
 
 				token_next();
 				if (token.type == IDENTIFIER)
@@ -431,7 +435,7 @@ void preprocessor ()
 		if (*ptr) {
 		    ptr++;
 		    line_count++;
-		}
+	    }
 
         actual_line_count=line_count;
 
@@ -588,8 +592,9 @@ void token_next ()
 				line_count++ ;
 				for (source_ptr++ ; ISSPACE(*source_ptr) ; source_ptr++)
 				{
-					if (*source_ptr == '\n')
+					if (*source_ptr == '\n') {
 						line_count++ ;
+			        }
 				}
 				if (*source_ptr != '#')
 					break;
@@ -628,7 +633,9 @@ void token_next ()
 		{
 			while (*source_ptr != '*' || source_ptr[1] != '/')
 			{
-				if (*source_ptr == '\n') line_count++ ;
+				if (*source_ptr == '\n') {
+				    line_count++ ;
+    			}
 				if (!*source_ptr)
 				{
 					token.type = NOTOKEN ;

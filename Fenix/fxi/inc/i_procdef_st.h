@@ -54,6 +54,9 @@ typedef struct _procdef
 	int id ;
 	int type ;
 	int flags ;
+	char * name ;
+
+    int breakpoint;
 }
 PROCDEF ;
 

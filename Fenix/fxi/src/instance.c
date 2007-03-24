@@ -117,12 +117,17 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	r = (INSTANCE *) malloc (sizeof(INSTANCE)) ;
 	assert (r != 0) ;
 
-	r->pridata = (int *) malloc (father->private_size + 4) ;
-	r->pubdata = (int *) malloc (father->public_size + 4) ;
-	r->locdata = (int *) malloc (local_size + 4) ;
-	r->code    = father->code ;
-	r->codeptr = father->codeptr ;
-	r->proc    = father->proc ;
+	r->pridata      = (int *) malloc (father->private_size + 4) ;
+	r->pubdata      = (int *) malloc (father->public_size + 4) ;
+	r->locdata      = (int *) malloc (local_size + 4) ;
+	r->code         = father->code ;
+	r->codeptr      = father->codeptr ;
+	r->proc         = father->proc ;
+
+	r->inpridata    = NULL ;
+	r->inproc       = NULL ;
+
+	r->breakpoint   = 0 ;
 
 	r->private_size = father->private_size ;
 	r->public_size  = father->public_size ;
@@ -213,26 +218,31 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r = (INSTANCE *) malloc (sizeof(INSTANCE)) ;
 	assert (r != 0) ;
 
-	r->pridata = (int *) malloc (proc->private_size + 4) ;
-	r->pubdata = (int *) malloc (proc->public_size + 4) ;
-	r->locdata = (int *) malloc (local_size + 4) ;
-	r->code    = proc->code ;
-	r->codeptr = proc->code ;
-	r->exitcode= proc->exitcode ;
-	r->proc    = proc ;
+	r->pridata      = (int *) malloc (proc->private_size + 4) ;
+	r->pubdata      = (int *) malloc (proc->public_size + 4) ;
+	r->locdata      = (int *) malloc (local_size + 4) ;
+	r->code         = proc->code ;
+	r->codeptr      = proc->code ;
+	r->exitcode     = proc->exitcode ;
+	r->proc         = proc ;
+
+	r->inpridata    = NULL ;
+	r->inproc       = NULL ;
+
+	r->breakpoint   = 0 ;
 
 	r->private_size = proc->private_size ;
 	r->first_run    = 1 ;
 
-      if ( proc->private_size > 0 ) {
+    if ( proc->private_size > 0 ) {
 	    memcpy (r->pridata, proc->pridata, proc->private_size) ;
-      }
-      if ( proc->public_size > 0 ) {
+    }
+    if ( proc->public_size > 0 ) {
  	    memcpy (r->pubdata, proc->pubdata, proc->public_size) ;
-      }
-      if ( local_size > 0 ) {
+    }
+    if ( local_size > 0 ) {
 	    memcpy (r->locdata, localdata, local_size) ;
-      }
+    }
 
 	/* Inicializa datos DIV */
 

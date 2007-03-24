@@ -41,6 +41,8 @@
 
 /* ---------------------------------------------------------------------- */
 
+#define MAXTEXT 5000
+
 #define CHARWIDTH 6
 #define CHARHEIGHT 8
 
@@ -49,7 +51,41 @@
 #define CONSOLE_COLUMNS 52
 #define COMMAND_HISTORY 64
 
+#define HELPTXT \
+            "¬02Process Info¬07\n"                                      \
+            "¬04INSTANCES      ¬07  List all running processes\n"           \
+            "¬04GLOBALS        ¬07  Show global vars with values\n"         \
+            "¬04LOCALS proc    ¬07  Show a process's local vars\n"          \
+            "¬04PRIVATES proc  ¬07  Show a process's private vars\n"        \
+            "¬04PUBLICS proc   ¬07  Show a process's public vars\n"         \
+            "\n" \
+            "¬02Debugging Commands¬07\n"                                  \
+            "¬04TRACE          ¬07  Execute one instruction and Debug\n"    \
+            "¬04BREAK          ¬07  List breakpoints\n"                     \
+            "¬04BREAK proc     ¬07  Add a breakpoint on process execution\n"\
+            "¬04DELETE proc    ¬07  Delete a breakpoint\n"                  \
+            "¬04CONTINUE       ¬07  Continue the execution\n"               \
+            "\n" \
+            "¬02Misc¬07\n"                                  \
+            "¬04SHOW expression¬07  Evaluate and show some expression\n"    \
+            "¬04STRINGS        ¬07  Show all strings in memory\n"           \
+            "¬04VARS           ¬07  Show internals vars\n"                  \
+            "¬04QUIT           ¬07  Kill the program and exit\n\n"          \
+            "You can evaluate free expressions in the console,\n"           \
+            "and you can see or change local, public and private vars\n"    \
+            "using the '.' operator (65535.X, MAIN.X, etc.)\n"
+
 /* ---------------------------------------------------------------------- */
+
+static void eval_immediate() ;
+static void eval_value() ;
+static void eval_factor() ;
+static void eval_subexpression() ;
+static char * eval_expression(const char * here, int interactive);
+
+static int type_size (DCB_TYPEDEF orig) ;
+static DCB_TYPEDEF reduce_type (DCB_TYPEDEF orig) ;
+static void var2const() ;
 
 /* Console contents */
 static int console_lines = CONSOLE_LINES ;
@@ -66,18 +102,15 @@ static int command_head = 0 ;
 static int command_tail = 0 ;
 static int command_count = 0 ;
 
-static void eval_immediate() ;
-static void eval_value() ;
-static void eval_factor() ;
-static void eval_subexpression() ;
-static char * eval_expression(const char * here, int interactive);
-
-static int type_size (DCB_TYPEDEF orig) ;
-static DCB_TYPEDEF reduce_type (DCB_TYPEDEF orig) ;
-static void var2const() ;
-
 static char * show_expression = 0;
 static int  console_showcolor = 0xffffff;
+
+/* Trace */
+extern int      force_debug;
+extern int      debug_next;
+
+extern int      trace_sentence;
+extern INSTANCE * trace_instance;
 
 /* ---------------------------------------------------------------------- */
 
@@ -99,24 +132,62 @@ struct
 
 struct
 {
-        enum { T_ERROR, T_VARIABLE, T_NUMBER, T_CONSTANT, T_STRING } type ;
-        char name[128] ;
-        double  code ;
+    enum { T_ERROR, T_VARIABLE, T_NUMBER, T_CONSTANT, T_STRING } type ;
+    char name[128] ;
+    double  code ;
 } token ;
 
 static const char * token_ptr ;
 
 /* ---------------------------------------------------------------------- */
 
+#define N_CONSOLE_VARS (sizeof(console_vars)/sizeof(console_vars[0]))
+
+#define CON_DWORD               0x0001
+#define CON_DWORD_HEX           0x8001
+
+struct
+{
+        char * name ;
+        void * value ;
+        int    type ;
+}
+console_vars[] =
+{
+        { "ENABLE_FILTERING",   &enable_filtering,      CON_DWORD },
+#ifdef MMX_FUNCTIONS
+        { "MMX",                &MMX_available,         CON_DWORD },
+#endif
+        { "REPORT_GRAPHICS",    &report_graphics,       CON_DWORD },
+        { "REPORT_STRING",      &report_string,         CON_DWORD },
+
+        { "DEBUG",              &debug,                 CON_DWORD },
+
+        { "CONSOLE_LINES",      &console_lines,         CON_DWORD },
+        { "CONSOLE_COLUMNS",    &console_columns,       CON_DWORD },
+
+        { "SHOW_COLOR",         &console_showcolor,     CON_DWORD_HEX },
+
+        { "FILES",              &opened_files,          CON_DWORD },
+
+} ;
+
+static char * describe_type (DCB_TYPEDEF type, int from) ;
+static char * show_value (DCB_TYPEDEF type, void * data) ;
+static void   show_struct (int num, char * title, int indent, void * data) ;
+static void   show_var (DCB_VAR var, char * name, void * data, char * title, int indent) ;
+
+/* ---------------------------------------------------------------------- */
+
 void gr_con_printf (const char *fmt, ...)
 {
-    char text[5000], * ptr, * iptr ;
+    char text[MAXTEXT], * ptr, * iptr ;
 
     va_list ap;
     va_start(ap, fmt);
-    _vsnprintf(text, 4000, fmt, ap);
+    _vsnprintf(text, sizeof(text), fmt, ap);
     va_end(ap);
-    text[3999] = 0;
+    text[sizeof(text)-1] = 0;
 
     if (*text == '[')
     {
@@ -214,6 +285,7 @@ const char * gr_con_getcommand (int offset)
 
 static int console_showing = 0 ;
 static int console_scroll_pos = 0 ;
+static int console_scroll_lateral_pos = 0 ;
 static char console_input[128] ;
 
 void gr_con_getkey(int key, int sym)
@@ -270,9 +342,11 @@ void gr_con_getkey(int key, int sym)
 void gr_con_show(int doit)
 {
     /* Sólo se puede mostrar la consola si hay información de debug */
-    if (dcb.data.NID > 0)
+    if (dcb.data.NID > 0) {
         console_showing = doit ;
+    }
 }
+
 
 void gr_con_draw()
 {
@@ -350,14 +424,45 @@ void gr_con_draw()
     for (count = 0 ; count < console_lines ; count++)
     {
         gr_sys_color (0xC0C0C0, 0x402040) ;
-        if (!console[line])
+        if (!console[line] || console_scroll_lateral_pos >= strlen(console[line]))
             gr_sys_puts (scrbitmap, x, y, "", console_columns) ;
-        else
-            gr_sys_puts (scrbitmap, x, y, console[line], console_columns) ;
+        else {
+            int pos = 0 ;
+            int off = 0;
+
+            do {
+                if (console[line][pos] == '¬') {
+                    off += 3;
+                }
+                pos++;
+            } while (pos-off<console_scroll_lateral_pos) ;
+
+            do {
+                if (console[line][pos] == '¬') {
+                    gr_sys_puts (scrbitmap, x, y, console[line]+pos, 3) ;
+                    break;
+                }
+            } while (pos--) ;
+
+            gr_sys_puts (scrbitmap, x, y, console[line]+console_scroll_lateral_pos+off, console_columns) ;
+        }
 
         y += CHARHEIGHT ;
         line++ ;
         if (line == CONSOLE_HISTORY) line = 0 ;
+    }
+
+    if (console_showing && trace_sentence != -1) {
+        if (trace_instance && dcb.sourcecount[trace_sentence >> 24]) {
+            gr_con_printf("[%s(%d):%d]\n%s",
+                    (trace_instance->inproc ? trace_instance->inproc : trace_instance->proc)->name,
+                    LOCDWORD(trace_instance, PROCESS_ID),
+                    trace_sentence & 0xFFFFFF,
+                    dcb.sourcelines [trace_sentence >> 24] [(trace_sentence & 0xFFFFFF)-1]) ;
+        }
+        force_debug = 0;
+        debug_next = 0;
+        trace_sentence = -1;
     }
 
     gr_sys_color (0xFFFFFF, 0x404040) ;
@@ -383,263 +488,20 @@ void gr_con_scroll (int direction)
     }
 }
 
-/* ---------------------------------------------------------------------- */
-
-#define N_CONSOLE_VARS (sizeof(console_vars)/sizeof(console_vars[0]))
-
-#define CON_DWORD               0x0001
-#define CON_DWORD_HEX           0x8001
-
-struct
+void gr_con_lateral_scroll (int direction)
 {
-        char * name ;
-        void * value ;
-        int    type ;
-}
-console_vars[] =
-{
-        { "ENABLE_FILTERING",   &enable_filtering,      CON_DWORD },
-#ifdef MMX_FUNCTIONS
-        { "MMX",                &MMX_available,         CON_DWORD },
-#endif
-        { "REPORT_GRAPHICS",    &report_graphics,       CON_DWORD },
-        { "REPORT_STRING",      &report_string,         CON_DWORD },
-
-        { "DEBUG",              &debug,                 CON_DWORD },
-
-        { "CONSOLE_LINES",      &console_lines,         CON_DWORD },
-        { "CONSOLE_COLUMNS",    &console_columns,       CON_DWORD },
-
-        { "SHOW_COLOR",         &console_showcolor,     CON_DWORD_HEX },
-
-        { "FILES",              &opened_files,          CON_DWORD },
-
-} ;
-
-static char * describe_type (DCB_TYPEDEF type, int from) ;
-static char * show_value (DCB_TYPEDEF type, void * data) ;
-static void   show_struct (int num, char * title, int indent, void * data) ;
-static void   show_var (DCB_VAR var, char * name, void * data, char * title, int indent) ;
-
-void gr_con_do (const char * command)
-{
-    const char * ptr ;
-    char * aptr ;
-    char action[256] ;
-    unsigned int var ;
-    int n;
-
-    ptr = command ;
-    while (*ptr && *ptr != ' ') ptr++ ;
-    strncpy (action, command, ptr - command) ;
-    action[ptr - command] = 0 ;
-    while (*ptr == ' ') ptr++ ;
-    aptr = action ;
-    while (*aptr) {
-        *aptr = TOUPPER(*aptr);
-        aptr++;
-    }
-
-    /* Comandos */
-
-    if (strcmp (action, "STRINGS") == 0)
+    if (direction > 0)
     {
-        string_dump() ;
-        return ;
+        console_scroll_lateral_pos-- ;
+        if (console_scroll_lateral_pos < 0)
+            console_scroll_lateral_pos = 0 ;
     }
-    if (strcmp (action, "INSTANCES") == 0)
+    else
     {
-        instance_dump_all() ;
-        return ;
+        console_scroll_lateral_pos++ ;
+        if (console_scroll_lateral_pos > MAXTEXT)
+            console_scroll_lateral_pos = MAXTEXT ;
     }
-    if (strcmp (action, "GLOBALS") == 0)
-    {
-        for (var = 0 ; var < dcb.data.NGloVars ; var++)
-        {
-            DCB_VAR * v = &dcb.glovar[var] ;
-            show_var (*v, 0, (Uint8*)globaldata + v->Offset, "[GLOBAL]", 0) ;
-        }
-        return ;
-    }
-    if (strncmp (action, "LOCAL", 5) == 0 ||
-        strncmp (action, "PRIVATE", 7) == 0 ||
-        strncmp (action, "PUBLIC", 6) == 0)
-    {
-        INSTANCE * i = 0;
-        int show_locals = action[0] == 'L';
-        int show_public = action[0] == 'P' && action[1] == 'U' ;
-
-        if (*ptr)
-        {
-            int procno;
-
-            if (*ptr >= '0' && *ptr <= '9')
-            {
-                procno = atoi(ptr);
-                for (i = first_instance ; i ; i = i->next)
-                    if (LOCDWORD(i, PROCESS_ID) == procno)
-                        break;
-                if (i == 0)
-                {
-                    gr_con_printf ("Instance %d does not exist", procno);
-                    return;
-                }
-            }
-            else
-            {
-                aptr = action;
-                while (ISWORDCHAR(*ptr)) {
-                    *aptr++ = TOUPPER(*ptr); ptr++;
-                }
-                *aptr = 0;
-
-                for (n = 0 ; n < (int)dcb.data.NID ; n++)
-                    if (strcmp(dcb.id[n].Name, action) == 0)
-                        break;
-                for (procno = 0 ; procno < (int)dcb.data.NProcs ; procno++)
-                    if (dcb.proc[procno].data.ID == dcb.id[n].Code)
-                        break;
-                if (procno == (int)dcb.data.NProcs)
-                {
-                    gr_con_printf ("Unknown process %s", action);
-                    return;
-                }
-                for (i = first_instance ; i ; i = i->next)
-                    if (i->proc->type == procno)
-                        break;
-                if (i == 0)
-                {
-                    gr_con_printf ("No instance of process %s created\n", action);
-                    return;
-                }
-            }
-        }
-
-        if (show_public) {
-            if (i == 0)
-            {
-                gr_con_printf ("Use: PUBLICS process");
-                return;
-            }
-            for (var = 0 ; var < dcb.proc[i->proc->type].data.NPubVars ; var++)
-            {
-                DCB_VAR * v = &dcb.proc[i->proc->type].pubvar[var] ;
-
-                /* Unnamed private vars are temporary params and loop
-                   counters, and are ignored by this command */
-                if ((int)v->ID >= 0) {
-                    show_var (*v, 0, (char*)i->pubdata + v->Offset, "[PUBLIC]", 0) ;
-                }
-            }
-        } else if (show_locals) {
-            for (var = 0 ; var < dcb.data.NLocVars ; var++)
-            {
-                DCB_VAR * v = &dcb.locvar[var] ;
-                show_var (*v, 0, i ? (char*)i->locdata + v->Offset : 0, "[LOCAL]", 0) ;
-            }
-        } else {
-            if (i == 0)
-            {
-                gr_con_printf ("Use: PRIVATES process");
-                return;
-            }
-            for (var = 0 ; var < dcb.proc[i->proc->type].data.NPriVars ; var++)
-            {
-                DCB_VAR * v = &dcb.proc[i->proc->type].privar[var] ;
-
-                /* Unnamed private vars are temporary params and loop
-                   counters, and are ignored by this command */
-                if ((int)v->ID >= 0) {
-                    show_var (*v, 0, (char*)i->pridata + v->Offset, "[PRIVATE]", 0) ;
-                }
-            }
-        }
-        return ;
-    }
-    if (strcmp (action, "SHOW") == 0)
-    {
-        if (show_expression) free(show_expression);
-        show_expression = *ptr ? strdup(ptr) : 0;
-        return;
-    }
-    if (strcmp (action, "QUIT") == 0)
-    {
-        do_exit(1) ;
-        return ;
-    }
-    if (strcmp (action, "HELP") == 0)
-    {
-        gr_con_printf (
-            "¬12STRINGS        ¬07  Show all strings in memory\n"
-            "¬12GLOBALS        ¬07  Show global vars with values\n"
-            "¬12LOCALS proc    ¬07  Show a process's local vars\n"
-            "¬12PRIVATES proc  ¬07  Show a process's private vars\n"
-            "¬12PUBLICS proc   ¬07  Show a process's public vars\n"
-            "¬12INSTANCES      ¬07  List all running processes\n"
-            "¬12SHOW expression¬07  Evaluate and show some expression\n"
-            "¬12VARS           ¬07  Show internals vars\n"
-            "¬12QUIT           ¬07  Kill the program and exit\n\n"
-            "You can evaluate free expressions in the console,\n"
-            "and you can see or change local, public and private vars\n"
-            "using the '.' operator (65535.X, MAIN.X, etc.)\n");
-        return;
-    }
-
-    if (strcmp (action, "VARS") == 0)
-    {
-        for (var = 0 ; var < N_CONSOLE_VARS ; var++)
-        {
-            switch (console_vars[var].type)
-            {
-                case CON_DWORD:
-                    gr_con_printf ("[FXI] %s = %d\n", console_vars[var].name, *(int *)console_vars[var].value) ;
-                    break;
-
-                case CON_DWORD_HEX:
-                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
-                    break;
-
-            }
-        }
-        return ;
-    }
-
-    /* Variables FXI */
-
-    for (var = 0 ; var < N_CONSOLE_VARS ; var++)
-    {
-        if (strcmp(console_vars[var].name, action) == 0)
-        {
-            switch (console_vars[var].type)
-            {
-                case CON_DWORD:
-                    if (*ptr)
-                    {
-                        while (*ptr == '=' || *ptr == ' ') ptr++;
-                        eval_expression (ptr, 0);
-                        if (result.type != T_ERROR)
-                            *(int *)console_vars[var].value = (int) result.value ;
-                    }
-                    gr_con_printf ("[FXI] %s = %d", console_vars[var].name, *(int *)console_vars[var].value) ;
-                    return ;
-
-                case CON_DWORD_HEX:
-                    if (*ptr)
-                    {
-                        while (*ptr == '=' || *ptr == ' ') ptr++;
-                        eval_expression (ptr, 0);
-                        if (result.type != T_ERROR)
-                            *(int *)console_vars[var].value = (int) result.value ;
-                    }
-                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
-                    return ;
-            }
-        }
-    }
-
-    /* Expresiones */
-
-    eval_expression (command, 1) ;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -842,35 +704,6 @@ static void get_token()
         return ;
     }
 
-    /* Número */
-/*
-    if (isdigit(*token_ptr))
-    {
-        token.code = 0 ;
-        token.type = NUMBER ;
-        while (isdigit(*token_ptr))
-        {
-            token.code = token.code*10 + (*token_ptr-'0') ;
-            token_ptr++ ;
-        }
-        if (*token_ptr == '.' && isdigit(token_ptr[1]))
-        {
-            double div = 10 ;
-            token_ptr++ ;
-            while (isdigit(*token_ptr))
-            {
-                token.code += (*token_ptr-'0') / div ;
-                div *= 10 ;
-                token_ptr++ ;
-            }
-        }
-        _snprintf (token.name, sizeof(token.name), "%g", token.code) ;
-        return ;
-    }
-*/
-
-
-
 	/* Numbers */
 
 	if (ISNUM(*token_ptr))
@@ -946,7 +779,7 @@ static void get_token()
 		return ;
 	}
 
-    if (*token_ptr == '"'||*token_ptr == '\'') /* Cadena */
+    if (*token_ptr == '"' || *token_ptr == '\'') /* Cadena */
     {
         char c = *token_ptr++ ;
         token.type = STRING ;
@@ -1519,3 +1352,318 @@ static char * eval_expression(const char * here, int interactive)
 
     return buffer;
 }
+
+/* ---------------------------------------------------------------------- */
+
+void gr_con_do (const char * command)
+{
+    const char * ptr ;
+    char * aptr ;
+    char action[256] ;
+    unsigned int var ;
+    int n ;
+    int procno ;
+    PROCDEF * p = NULL ;
+    INSTANCE * i = NULL ;
+
+    ptr = command ;
+    while (*ptr && *ptr != ' ') ptr++ ;
+    strncpy (action, command, ptr - command) ;
+    action[ptr - command] = 0 ;
+    while (*ptr == ' ') ptr++ ;
+    aptr = action ;
+    while (*aptr) {
+        *aptr = TOUPPER(*aptr);
+        aptr++;
+    }
+
+    /* Comandos */
+
+    if (strcmp (action, "HELP") == 0)
+    {
+        gr_con_printf ( HELPTXT );
+        return;
+    }
+
+    if (strcmp (action, "CONTINUE") == 0)
+    {
+        show_console = 0;
+        force_debug = 0;
+        return ;
+    }
+
+    if (strcmp (action, "TRACE") == 0)
+    {
+        show_console = 0;
+        debug_next = 1;
+        return ;
+    }
+
+    if (strncmp (action, "BREAK", 5) == 0)
+    {
+        if (*ptr) {
+            if (*ptr >= '0' && *ptr <= '9')
+            {
+                procno = atoi(ptr);
+                for (i = first_instance ; i ; i = i->next)
+                    if (LOCDWORD(i, PROCESS_ID) == procno)
+                        break;
+                if (!i) gr_con_printf ("Instance %d does not exist", procno);
+                i->breakpoint = 1;
+            }
+            else
+            {
+                aptr = action;
+                while (ISWORDCHAR(*ptr)) {
+                    *aptr++ = TOUPPER(*ptr); ptr++;
+                }
+                *aptr = 0;
+
+                if (*action) {
+                    p = procdef_get_by_name(action);
+                    if (p) p->breakpoint = 1;
+                }
+            }
+        } else {
+            int f=0;
+            for (n = 0 ; n < procdef_count; n++) {
+                if (procs[n].breakpoint) {
+                    if (!f) {
+                        gr_con_printf("¬02Process type breakpoints¬07\n");
+                        f = 1;
+                    }
+                    gr_con_printf("%s\n", procs[n].name);
+                }
+            }
+            if (f)
+                gr_con_printf("\n");
+
+            f = 0;
+            for (i = first_instance ; i ; i = i->next) {
+                if (i->breakpoint) {
+                    if (!f) {
+                            gr_con_printf("¬02Process breakpoints¬07\n");
+                        f = 1;
+                    }
+                    gr_con_printf("%d\n", LOCDWORD(i, PROCESS_ID));
+                }
+            }
+            if (f)
+                gr_con_printf("\n");
+        }
+        return ;
+    }
+
+    if (strncmp (action, "DELETE", 6) == 0)
+    {
+        if (*ptr) {
+            if (*ptr >= '0' && *ptr <= '9')
+            {
+                procno = atoi(ptr);
+                for (i = first_instance ; i ; i = i->next)
+                    if (LOCDWORD(i, PROCESS_ID) == procno)
+                        break;
+                if (!i) gr_con_printf ("Instance %d does not exist", procno);
+                i->breakpoint = 0;
+            }
+            else
+            {
+                aptr = action;
+                while (ISWORDCHAR(*ptr)) {
+                    *aptr++ = TOUPPER(*ptr); ptr++;
+                }
+                *aptr = 0;
+
+                p = procdef_get_by_name(action);
+                if (p) p->breakpoint = 0;
+            }
+        }
+        return ;
+    }
+
+    if (strcmp (action, "STRINGS") == 0)
+    {
+        string_dump() ;
+        return ;
+    }
+
+    if (strcmp (action, "INSTANCES") == 0)
+    {
+        instance_dump_all() ;
+        return ;
+    }
+
+    if (strcmp (action, "GLOBALS") == 0)
+    {
+        for (var = 0 ; var < dcb.data.NGloVars ; var++)
+        {
+            DCB_VAR * v = &dcb.glovar[var] ;
+            show_var (*v, 0, (Uint8*)globaldata + v->Offset, "[GLOBAL]", 0) ;
+        }
+        return ;
+    }
+
+    if (strncmp (action, "LOCAL", 5) == 0 ||
+        strncmp (action, "PRIVATE", 7) == 0 ||
+        strncmp (action, "PUBLIC", 6) == 0)
+    {
+        int show_locals = action[0] == 'L';
+        int show_public = action[0] == 'P' && action[1] == 'U' ;
+
+        if (*ptr)
+        {
+            if (*ptr >= '0' && *ptr <= '9')
+            {
+                procno = atoi(ptr);
+                for (i = first_instance ; i ; i = i->next)
+                    if (LOCDWORD(i, PROCESS_ID) == procno)
+                        break;
+                if (i == 0)
+                {
+                    gr_con_printf ("Instance %d does not exist", procno);
+                    return;
+                }
+            }
+            else
+            {
+                aptr = action;
+                while (ISWORDCHAR(*ptr)) {
+                    *aptr++ = TOUPPER(*ptr); ptr++;
+                }
+                *aptr = 0;
+
+                for (n = 0 ; n < (int)dcb.data.NID ; n++)
+                    if (strcmp(dcb.id[n].Name, action) == 0)
+                        break;
+                for (procno = 0 ; procno < (int)dcb.data.NProcs ; procno++)
+                    if (dcb.proc[procno].data.ID == dcb.id[n].Code)
+                        break;
+                if (procno == (int)dcb.data.NProcs)
+                {
+                    gr_con_printf ("Unknown process %s", action);
+                    return;
+                }
+                for (i = first_instance ; i ; i = i->next)
+                    if (i->proc->type == procno)
+                        break;
+                if (i == 0)
+                {
+                    gr_con_printf ("No instance of process %s created\n", action);
+                    return;
+                }
+            }
+        }
+
+        if (show_public) {
+            if (i == 0)
+            {
+                gr_con_printf ("Use: PUBLICS process");
+                return;
+            }
+            for (var = 0 ; var < dcb.proc[i->proc->type].data.NPubVars ; var++)
+            {
+                DCB_VAR * v = &dcb.proc[i->proc->type].pubvar[var] ;
+
+                /* Unnamed private vars are temporary params and loop
+                   counters, and are ignored by this command */
+                if ((int)v->ID >= 0) {
+                    show_var (*v, 0, (char*)i->pubdata + v->Offset, "[PUBLIC]", 0) ;
+                }
+            }
+        } else if (show_locals) {
+            for (var = 0 ; var < dcb.data.NLocVars ; var++)
+            {
+                DCB_VAR * v = &dcb.locvar[var] ;
+                show_var (*v, 0, i ? (char*)i->locdata + v->Offset : 0, "[LOCAL]", 0) ;
+            }
+        } else {
+            if (i == 0)
+            {
+                gr_con_printf ("Use: PRIVATES process");
+                return;
+            }
+            for (var = 0 ; var < dcb.proc[i->proc->type].data.NPriVars ; var++)
+            {
+                DCB_VAR * v = &dcb.proc[i->proc->type].privar[var] ;
+
+                /* Unnamed private vars are temporary params and loop
+                   counters, and are ignored by this command */
+                if ((int)v->ID >= 0) {
+                    show_var (*v, 0, (char*)i->pridata + v->Offset, "[PRIVATE]", 0) ;
+                }
+            }
+        }
+        return ;
+    }
+
+    if (strcmp (action, "SHOW") == 0)
+    {
+        if (show_expression) free(show_expression);
+        show_expression = *ptr ? strdup(ptr) : 0;
+        return;
+    }
+
+    if (strcmp (action, "VARS") == 0)
+    {
+        for (var = 0 ; var < N_CONSOLE_VARS ; var++)
+        {
+            switch (console_vars[var].type)
+            {
+                case CON_DWORD:
+                    gr_con_printf ("[FXI] %s = %d\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    break;
+
+                case CON_DWORD_HEX:
+                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    break;
+
+            }
+        }
+        return ;
+    }
+
+    if (strcmp (action, "QUIT") == 0)
+    {
+        do_exit(1) ;
+        return ;
+    }
+
+    /* Variables FXI */
+
+    for (var = 0 ; var < N_CONSOLE_VARS ; var++)
+    {
+        if (strcmp(console_vars[var].name, action) == 0)
+        {
+            switch (console_vars[var].type)
+            {
+                case CON_DWORD:
+                    if (*ptr)
+                    {
+                        while (*ptr == '=' || *ptr == ' ') ptr++;
+                        eval_expression (ptr, 0);
+                        if (result.type != T_ERROR)
+                            *(int *)console_vars[var].value = (int) result.value ;
+                    }
+                    gr_con_printf ("[FXI] %s = %d", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    return ;
+
+                case CON_DWORD_HEX:
+                    if (*ptr)
+                    {
+                        while (*ptr == '=' || *ptr == ' ') ptr++;
+                        eval_expression (ptr, 0);
+                        if (result.type != T_ERROR)
+                            *(int *)console_vars[var].value = (int) result.value ;
+                    }
+                    gr_con_printf ("[FXI] %s = %08Xh\n", console_vars[var].name, *(int *)console_vars[var].value) ;
+                    return ;
+            }
+        }
+    }
+
+    /* Expresiones */
+
+    eval_expression (command, 1) ;
+}
+
+/* ---------------------------------------------------------------------- */

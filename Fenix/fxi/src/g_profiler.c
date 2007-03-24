@@ -105,10 +105,8 @@ static int gprof_allocate (int count)
 
 	/* Alloc more dynamic memory */
 
-	samples = (PROFILE_SAMPLE  *) realloc (samples,
-				count * sizeof(PROFILE_SAMPLE));
-	history = (PROFILE_HISTORY *) realloc (history,
-				count * sizeof(PROFILE_HISTORY));
+	samples = (PROFILE_SAMPLE  *) realloc (samples, count * sizeof(PROFILE_SAMPLE));
+	history = (PROFILE_HISTORY *) realloc (history, count * sizeof(PROFILE_HISTORY));
 
 	if (samples == NULL || history == NULL)
 	{
@@ -211,6 +209,8 @@ static void gprof_store (int i, int total)
 	double value;
 	PROFILE_SAMPLE * sample = &samples[i];
 
+	if (!gprof_active) return;
+
 	assert (total > 0);
 
 	/* Get a % */
@@ -310,8 +310,10 @@ void gprof_begin (const char * name)
 		{
 			if (strcmp(samples[i].name, name) == 0)
 			{
-				if (samples[i].active)
-					gr_error ("gprof_begin: bloque %s ya activo", name);
+				if (samples[i].active) {
+//					gr_con_printf ("gprof_begin: bloque %s ya activo", name);
+					return;
+				}
 				samples[i].called++;
 				samples[i].active++;
 				samples[i].start = SDL_GetTicks();
@@ -389,7 +391,7 @@ void gprof_end (const char * name)
 		{
 			if (samples[i].active < 1)
 			{
-				gr_error ("gprof_end: bloque %s inactivo", name);
+//				gr_con_printf ("gprof_end: bloque %s inactivo", name);
 				return;
 			}
 			break;
@@ -397,7 +399,7 @@ void gprof_end (const char * name)
 	}
 	if (i == gprof_sample_count)
 	{
-		gr_error ("gprof_end: no se encontró el bloque %s", name);
+//		gr_con_printf ("gprof_end: no se encontró el bloque %s", name);
 		return;
 	}
 
@@ -441,6 +443,19 @@ void gprof_frame()
 	int  min_parent_count;
 	long now;
 	long elapsed;
+
+	if (gprof_activate != gprof_active)
+	{
+		if (gprof_activate != 0)
+		{
+			gprof_active = 1;
+			if (gprof_activate < 0)
+				gprof_activate++;
+		}
+		else gprof_active = 0;
+	}
+
+	if (!gprof_active) return;
 
 	/* Close any open samples, childs first */
 
@@ -495,7 +510,7 @@ void gprof_frame()
 		gprof_frame_count++;
 		return;
 	}
-
+/*
 	if (gprof_activate != gprof_active)
 	{
 		if (gprof_activate != 0)
@@ -508,7 +523,7 @@ void gprof_frame()
 	}
 
 	if (!gprof_active) return;
-
+*/
 	/* Update frame information */
 
 	now = SDL_GetTicks();
@@ -655,6 +670,8 @@ void gprof_draw (GRAPH * dest)
 	int    count_worthless = 0;
 	int    show_worthless = 0;
 	int  * list;
+
+	if (!gprof_active) return;
 
 	/* Count total history lines */
 	for (i = count = count_worthless = 0 ; i < gprof_sample_count ; i++)

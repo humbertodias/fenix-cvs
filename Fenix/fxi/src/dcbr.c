@@ -56,8 +56,8 @@ int    local_size ;
 int  * localstr   = 0 ;
 int    local_strings ;
 
-PROCDEF * procs ;
-PROCDEF * mainproc ;
+PROCDEF * procs = NULL ;
+PROCDEF * mainproc = NULL ;
 int procdef_count = 0 ;
 
 PROCDEF * procdef_get (int n)
@@ -65,7 +65,17 @@ PROCDEF * procdef_get (int n)
 	if (n >= 0 && n < procdef_count)
 		return &procs[n] ;
 
-	return 0 ;
+	return NULL ;
+}
+
+PROCDEF * procdef_get_by_name (char * name)
+{
+    int n;
+    for (n = 0 ; n < procdef_count; n++)
+        if (strcmp(procs[n].name, name) == 0)
+            return &procs[n];
+
+	return NULL ;
 }
 
 DCB_HEADER dcb ;
@@ -189,75 +199,6 @@ int dcb_load_from (file * fp, int offset)
 		file_read (fp, &dcb.proc[n], sizeof(DCB_PROC_DATA)) ;
 	}
 
-	/* Recupera los procesos */
-
-	for (n = 0 ; n < dcb.data.NProcs ; n++)
-	{
-		procs[n].params             = dcb.proc[n].data.NParams ;
-		procs[n].string_count       = dcb.proc[n].data.NPriStrings ;
-		procs[n].pubstring_count    = dcb.proc[n].data.NPubStrings ;
-		procs[n].private_size       = dcb.proc[n].data.SPrivate ;
-		procs[n].public_size        = dcb.proc[n].data.SPublic ;
-		procs[n].code_size          = dcb.proc[n].data.SCode ;
-		procs[n].id                 = dcb.proc[n].data.ID ;
-		procs[n].flags              = dcb.proc[n].data.Flags ;
-		procs[n].type               = n ;
-
-		if (dcb.proc[n].data.SPrivate)
-		{
-			procs[n].pridata = (int *)malloc(dcb.proc[n].data.SPrivate) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPrivate, SEEK_SET) ;
-			file_read (fp, procs[n].pridata, dcb.proc[n].data.SPrivate) ;
-		}
-
-		if (dcb.proc[n].data.SPublic)
-		{
-			procs[n].pubdata = (int *)malloc(dcb.proc[n].data.SPublic) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPublic, SEEK_SET) ;
-			file_read (fp, procs[n].pubdata, dcb.proc[n].data.SPublic) ;
-		}
-
-		if (dcb.proc[n].data.SCode)
-		{
-			procs[n].code = (int *) malloc(dcb.proc[n].data.SCode) ;
-			file_seek (fp, offset + dcb.proc[n].data.OCode, SEEK_SET) ;
-			file_read (fp, procs[n].code, dcb.proc[n].data.SCode) ;
-
-	        if (dcb.proc[n].data.OExitCode)
-	            procs[n].exitcode = procs[n].code + dcb.proc[n].data.OExitCode ;
-	        else
-	            procs[n].exitcode = NULL ;
-		}
-
-		if (dcb.proc[n].data.NPriStrings)
-		{
-			procs[n].strings = (int *)malloc(dcb.proc[n].data.NPriStrings * 4) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPriStrings, SEEK_SET) ;
-			file_read (fp, procs[n].strings, dcb.proc[n].data.NPriStrings * 4) ;
-		}
-
-		if (dcb.proc[n].data.NPubStrings)
-		{
-			procs[n].pubstrings = (int *)malloc(dcb.proc[n].data.NPubStrings * 4) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPubStrings, SEEK_SET) ;
-			file_read (fp, procs[n].pubstrings, dcb.proc[n].data.NPubStrings * 4) ;
-		}
-
-		if (dcb.proc[n].data.NPriVars)
-		{
-			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPriVars, SEEK_SET) ;
-			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
-		}
-
-		if (dcb.proc[n].data.NPubVars)
-		{
-			dcb.proc[n].pubvar = (DCB_VAR *)malloc(dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
-			file_seek (fp, offset + dcb.proc[n].data.OPubVars, SEEK_SET) ;
-			file_read (fp, dcb.proc[n].pubvar, dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
-		}
-	}
-
 	/* Recupera las cadenas */
 
 	dcb.data.OStrings += offset;
@@ -341,6 +282,77 @@ int dcb_load_from (file * fp, int offset)
 			file_read (fp, filename, 256) ; /* FIX PARA LOS INCLUDES */
 			if (!load_file (filename, n))
 				gr_con_printf ("[FXI] File %s not found", filename) ;
+		}
+	}
+
+	/* Recupera los procesos */
+
+	for (n = 0 ; n < dcb.data.NProcs ; n++)
+	{
+		procs[n].params             = dcb.proc[n].data.NParams ;
+		procs[n].string_count       = dcb.proc[n].data.NPriStrings ;
+		procs[n].pubstring_count    = dcb.proc[n].data.NPubStrings ;
+		procs[n].private_size       = dcb.proc[n].data.SPrivate ;
+		procs[n].public_size        = dcb.proc[n].data.SPublic ;
+		procs[n].code_size          = dcb.proc[n].data.SCode ;
+		procs[n].id                 = dcb.proc[n].data.ID ;
+		procs[n].flags              = dcb.proc[n].data.Flags ;
+		procs[n].type               = n ;
+		procs[n].name               = getid(procs[n].id) ;
+        procs[n].breakpoint         = NULL;
+
+		if (dcb.proc[n].data.SPrivate)
+		{
+			procs[n].pridata = (int *)malloc(dcb.proc[n].data.SPrivate) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPrivate, SEEK_SET) ;
+			file_read (fp, procs[n].pridata, dcb.proc[n].data.SPrivate) ;
+		}
+
+		if (dcb.proc[n].data.SPublic)
+		{
+			procs[n].pubdata = (int *)malloc(dcb.proc[n].data.SPublic) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPublic, SEEK_SET) ;
+			file_read (fp, procs[n].pubdata, dcb.proc[n].data.SPublic) ;
+		}
+
+		if (dcb.proc[n].data.SCode)
+		{
+			procs[n].code = (int *) malloc(dcb.proc[n].data.SCode) ;
+			file_seek (fp, offset + dcb.proc[n].data.OCode, SEEK_SET) ;
+			file_read (fp, procs[n].code, dcb.proc[n].data.SCode) ;
+
+	        if (dcb.proc[n].data.OExitCode)
+	            procs[n].exitcode = procs[n].code + dcb.proc[n].data.OExitCode ;
+	        else
+	            procs[n].exitcode = NULL ;
+		}
+
+		if (dcb.proc[n].data.NPriStrings)
+		{
+			procs[n].strings = (int *)malloc(dcb.proc[n].data.NPriStrings * 4) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPriStrings, SEEK_SET) ;
+			file_read (fp, procs[n].strings, dcb.proc[n].data.NPriStrings * 4) ;
+		}
+
+		if (dcb.proc[n].data.NPubStrings)
+		{
+			procs[n].pubstrings = (int *)malloc(dcb.proc[n].data.NPubStrings * 4) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPubStrings, SEEK_SET) ;
+			file_read (fp, procs[n].pubstrings, dcb.proc[n].data.NPubStrings * 4) ;
+		}
+
+		if (dcb.proc[n].data.NPriVars)
+		{
+			dcb.proc[n].privar = (DCB_VAR *)malloc(dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPriVars, SEEK_SET) ;
+			file_read (fp, dcb.proc[n].privar, dcb.proc[n].data.NPriVars * sizeof(DCB_VAR)) ;
+		}
+
+		if (dcb.proc[n].data.NPubVars)
+		{
+			dcb.proc[n].pubvar = (DCB_VAR *)malloc(dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
+			file_seek (fp, offset + dcb.proc[n].data.OPubVars, SEEK_SET) ;
+			file_read (fp, dcb.proc[n].pubvar, dcb.proc[n].data.NPubVars * sizeof(DCB_VAR)) ;
 		}
 	}
 

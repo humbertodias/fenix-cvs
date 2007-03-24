@@ -991,8 +991,10 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
     if (gr->modified)
         bitmap_analize (gr) ;
-    if (gr->info_flags & GI_NOCOLORKEY)
+
+    if (gr->info_flags & GI_NOCOLORKEY) {
         flags |= B_NOCOLORKEY ;
+    }
 
     /* Setup the 16 bits translucency tables if necessay */
 
@@ -1020,10 +1022,10 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         ghost1 = ghost2 = colorghost ;
         ghost8 = (Uint8 *)trans_table ;
     }
-
+/*
     if ((flags & B_TRANSLUCENT) && !trans_table_updated)
         gr_make_trans_table() ;
-
+*/
     #ifdef MMX_FUNCTIONS
     if (MMX_available) {
         ablend = MMX_additive_blend;
@@ -1338,9 +1340,10 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
         ghost1 = ghost2 = colorghost ;
         ghost8 = (Uint8 *)trans_table ;
     }
+/*
     if ((flags & B_TRANSLUCENT) && !trans_table_updated)
         gr_make_trans_table() ;
-
+*/
     #ifdef MMX_FUNCTIONS
     if (MMX_available) {
         ablend = MMX_additive_blend;

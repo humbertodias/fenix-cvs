@@ -264,6 +264,16 @@ DRAWING_OBJECT;
 #define B_ALPHA_MASK    0xFF00
 #define B_ALPHA_SHIFT   8
 
+/* Graph Mode */
+#define MODE_WINDOW         0x0000
+#define MODE_16BITS         0x0010
+#define MODE_2XSCALE        0x0100
+#define MODE_FULLSCREEN     0x0200
+#define MODE_DOUBLEBUFFER   0x0400
+#define MODE_HARDWARE       0x0800
+#define MODE_MODAL          0x1000
+#define MODE_FRAMELESS      0x2000
+
 /* CABECERAS DE FICHEROS */
 #define MAP_MAGIC "map\x1A\x0D\x0A"
 #define M16_MAGIC "m16\x1A\x0D\x0A"

@@ -329,10 +329,9 @@ static int fxi_running (INSTANCE * my, int * params)
     if (params[0] == 0)
         return 0;
 
-    if (params[0] >= FIRST_INSTANCE_ID)
-    {
+    if (params[0] >= FIRST_INSTANCE_ID) {
         i = instance_get (params[0]) ;
-        if (i && LOCDWORD(i,/*SAVED_*/STATUS) >= STATUS_RUNNING)
+        if (i && LOCDWORD(i, STATUS) >= STATUS_RUNNING)
             return 1;
         return 0;
     }
@@ -340,7 +339,7 @@ static int fxi_running (INSTANCE * my, int * params)
     for (i = first_instance ; i ; i = i->next)
     {
         if (LOCDWORD(i,PROCESS_TYPE) == params[0] &&
-            LOCDWORD(i,/*SAVED_*/STATUS) >= STATUS_RUNNING)
+            LOCDWORD(i, STATUS) >= STATUS_RUNNING)
             return 1;
     }
     return 0;
@@ -372,40 +371,45 @@ static int fxi_signal (INSTANCE * my, int * params)
 
     if (i)
     {
-        object_list_dirty = 1;
-        if (instance_visible(i))
-            gr_mark_instance(i);
-
-        switch (params[1] >= 100 ? params[1]-100:params[1])
+        if (LOCDWORD(i,STATUS) != STATUS_WAITING  &&
+            LOCDWORD(i,STATUS) != STATUS_DEAD     &&
+            LOCDWORD(i,STATUS) != STATUS_WAITING_DEAD)
         {
-            case 0:     /* S_KILL */
-                status = STATUS_KILLED ;
-                LOCDWORD(i,STATUS) = status ;
-                break ;
+            object_list_dirty = 1;
+            if (instance_visible(i))
+                gr_mark_instance(i);
 
-            case 1:     /* S_WAKEUP */
-                status = STATUS_RUNNING ;
-                LOCDWORD(i,STATUS) = status ;
-                break ;
+            switch (params[1] >= 100 ? params[1]-100 : params[1])
+            {
+                case 0:     /* S_KILL */
+                    status = STATUS_KILLED ;
+                    LOCDWORD(i,STATUS) = status ;
+                    break ;
 
-            case 2:     /* S_SLEEP */
-                status = STATUS_SLEEPING ;
-                LOCDWORD(i,STATUS) = status ;
-                break ;
+                case 1:     /* S_WAKEUP */
+                    status = STATUS_RUNNING ;
+                    LOCDWORD(i,STATUS) = status ;
+                    break ;
 
-            case 3:     /* S_FREEZE */
-                status = STATUS_FROZEN ;
-                LOCDWORD(i,STATUS) = status ;
-                break ;
+                case 2:     /* S_SLEEP */
+                    status = STATUS_SLEEPING ;
+                    LOCDWORD(i,STATUS) = status ;
+                    break ;
 
-            default:
-                gr_error ("Tipo de señal desconocida") ;
-        }
+                case 3:     /* S_FREEZE */
+                    status = STATUS_FROZEN ;
+                    LOCDWORD(i,STATUS) = status ;
+                    break ;
 
-        if (instance_visible(i))
-        {
-            instance_update_bbox(i);
-            gr_mark_instance(i);
+                default:
+                    gr_error ("Tipo de señal desconocida") ;
+            }
+
+            if (instance_visible(i))
+            {
+                instance_update_bbox(i);
+                gr_mark_instance(i);
+            }
         }
 
         if (params[1] >= 100)
@@ -429,7 +433,10 @@ static int fxi_let_me_alone (INSTANCE * my, int * params)
 
     while (i)
     {
-        if (i != my)
+        if (i != my &&
+            LOCDWORD(i, STATUS) != STATUS_DEAD &&
+            LOCDWORD(i, STATUS) != STATUS_WAITING_DEAD
+           )
             LOCDWORD(i, STATUS) = STATUS_KILLED ;
         i = i->next ;
     }
@@ -476,24 +483,12 @@ static int fxi_get_dist (INSTANCE * a, int * params)
         subcall[1] = LOCDWORD(a, COORDY) ;
 
         RESOLXY(a, subcall[0], subcall[1]);
-/*
-        if (LOCDWORD(a, RESOLUTION))
-        {
-            subcall[0] /= LOCDWORD(a,RESOLUTION) ;
-            subcall[1] /= LOCDWORD(a,RESOLUTION) ;
-        }
-*/
+
         subcall[2] = LOCDWORD(b, COORDX) ;
         subcall[3] = LOCDWORD(b, COORDY) ;
 
         RESOLXY(b, subcall[2], subcall[3]);
-/*
-        if (LOCDWORD(b, RESOLUTION))
-        {
-            subcall[2] /= LOCDWORD(b,RESOLUTION) ;
-            subcall[3] /= LOCDWORD(b,RESOLUTION) ;
-        }
-*/
+
         if (LOCDWORD(a, RESOLUTION)>0)
             return fxi_fget_dist(a, subcall) * LOCDWORD(a, RESOLUTION) ;
         else if (LOCDWORD(a, RESOLUTION)<0)
@@ -517,7 +512,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
         }
         while (ptr)
         {
-            if (LOCDWORD(ptr,/*SAVED_*/STATUS) >= STATUS_RUNNING)
+            if (LOCDWORD(ptr, STATUS) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;
@@ -540,7 +535,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0])
         {
-            if (LOCDWORD(ptr,/*SAVED_*/STATUS) >= STATUS_RUNNING)
+            if (LOCDWORD(ptr, STATUS) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,TYPE_SCAN) = LOCDWORD(ptr,PROCESS_ID);
                 return LOCDWORD(ptr,PROCESS_ID) ;
@@ -677,13 +672,7 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
     y = LOCDWORD(my,COORDY) ;
 
     RESOLXY(my, x, y);
-/*
-    if (LOCDWORD(my,RESOLUTION))
-    {
-        x /= LOCDWORD(my,RESOLUTION) ;
-        y /= LOCDWORD(my,RESOLUTION) ;
-    }
-*/
+
     rx = x+px ;
     ry = y+py ;
 
@@ -737,13 +726,6 @@ static void get_pos (INSTANCE * proc, int *x, int *y)
     *y = LOCDWORD(proc,COORDY) ;
 
     RESOLXY(proc, *x, *y);
-/*
-    if (LOCDWORD(proc,RESOLUTION))
-    {
-        *x /= LOCDWORD(proc,RESOLUTION) ;
-        *y /= LOCDWORD(proc,RESOLUTION) ;
-    }
-*/
 }
 
 static int get_bbox (REGION * bbox, INSTANCE * proc)
@@ -954,8 +936,8 @@ static int fxi_collision (INSTANCE * my, int * params)
                 ptr = ptr->next ;
                 continue ;
             }
-            if ((LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_FROZEN)
+            if ((LOCDWORD(ptr, STATUS) == STATUS_RUNNING ||
+                 LOCDWORD(ptr, STATUS) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
@@ -978,8 +960,8 @@ static int fxi_collision (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0] && ptr != my)
         {
-            if ((LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr,/*SAVED_*/STATUS) == STATUS_FROZEN)
+            if ((LOCDWORD(ptr, STATUS) == STATUS_RUNNING ||
+                 LOCDWORD(ptr, STATUS) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
