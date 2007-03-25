@@ -22,6 +22,10 @@ CONTINUE        Continua la ejecucion (Simil a ALT+C)
 con CTRL+<Flechas de direccion>
 - Bugs varios en linux, que producia caidas cuando se actualizaba
 la paleta despues de un segundo set_mode, y entraba en la funcion gr_blit_rotate.
+- Operadores logicos AND y OR, ahora tienen funcionalidad logica completa,
+esto significa que si la primera expresion (izquierda) define el resultado
+de la expresion completa, las evaluaciones terminan ahi.
+- Se corrigio tratamiento de punteros en expresiones logicas y binarias
 
 0.90
 - Soporte de BLEND en graficos rotados

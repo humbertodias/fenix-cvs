@@ -1882,6 +1882,24 @@ int instance_go (INSTANCE * r)
                 ptr += 2 ;
                 break ;
 
+            case MN_JTTRUE:
+                if (stack_ptr[-1])
+                {
+                    ptr = base_code + ptr[1] ;
+                    continue ;
+                }
+                ptr += 2 ;
+                break ;
+
+            case MN_JTFALSE:
+                if (!stack_ptr[-1])
+                {
+                    ptr = base_code + ptr[1] ;
+                    continue ;
+                }
+                ptr += 2 ;
+                break ;
+
             /* Switch */
 
             case MN_SWITCH:

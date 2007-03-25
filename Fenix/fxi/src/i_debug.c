@@ -129,6 +129,8 @@ mnemonics[] =
     { "JUMP", MN_JUMP, 1 },
     { "JFALSE", MN_JFALSE, 1 },
     { "JTRUE", MN_JTRUE, 1 },
+    { "JTFALSE", MN_JTFALSE, 1 },
+    { "JTTRUE", MN_JTTRUE, 1 },
     { "PTR", MN_PTR },
 
     { "SWITCH", MN_SWITCH },

@@ -79,7 +79,9 @@ void codeblock_postprocess (CODEBLOCK * code)
 			}
 			ptr[1] = proc->typeid ;
 		}
-		if (*ptr == MN_JUMP    || *ptr == MN_JFALSE ||
+		if (*ptr == MN_JUMP    ||
+		    *ptr == MN_JFALSE  || *ptr == MN_JTFALSE ||
+		    *ptr == MN_JTRUE   || *ptr == MN_JTTRUE  ||
 		    *ptr == MN_JNOCASE || *ptr == MN_CLONE)
 		{
 			ptr++ ;

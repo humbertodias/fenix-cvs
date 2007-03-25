@@ -54,6 +54,27 @@ CODEBLOCK * code ;
 /* Comprueba que los parámetros de una expresión binaria sean datos
  * numéricos. Devuelve el tipo de operación (MN_FLOAT o MN_DWORD) */
 
+static int check_integer_type (expresion_result *exp)
+{
+    if (typedef_is_pointer(exp->type))
+    {
+        codeblock_add (code, MN_POINTER2BOL, 0) ;
+        exp->type = typedef_new(TYPE_DWORD) ;
+    }
+
+    if (typedef_is_integer(exp->type))
+    {
+        if (typedef_base(exp->type) == TYPE_BYTE)
+            return MN_BYTE ;
+        if (typedef_base(exp->type) == TYPE_WORD)
+            return MN_WORD ;
+        return MN_DWORD ;
+    }
+
+    compile_error (MSG_INTEGER_REQUIRED) ;
+    return 0;
+}
+
 static int check_integer_types (expresion_result *left, expresion_result *right)
 {
     if (typedef_is_pointer(left->type))
@@ -1970,15 +1991,31 @@ expresion_result compile_comparison ()
 expresion_result compile_compseq ()
 {
     expresion_result left = compile_comparison (), right, res ;
+    int et1;
 
     token_next() ;
     if (token.type == IDENTIFIER && token.code == identifier_and) /* "AND" or "&&" */
     {
+        et1 = codeblock_label_add(code);
+
+        if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        check_integer_type (&left) ;
+        codeblock_add (code, MN_JTFALSE, et1) ;
+        right = compile_compseq() ;
+        if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        check_integer_type (&right) ;
+
+        codeblock_add (code, MN_AND, 0) ;
+
+        codeblock_label_set (code, et1, code->current) ;
+
+/*
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
         check_integer_types (&left, &right) ;
         codeblock_add (code, MN_AND, 0) ;
+*/
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;
@@ -1989,11 +2026,25 @@ expresion_result compile_compseq ()
     }
     if (token.type == IDENTIFIER && token.code == identifier_or) /* "OR" or "||" */
     {
+        et1 = codeblock_label_add(code);
+
+        if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        check_integer_type (&left) ;
+        codeblock_add (code, MN_JTTRUE, et1) ;
+        right = compile_compseq() ;
+        if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
+        check_integer_type (&right) ;
+
+        codeblock_add (code, MN_OR, 0) ;
+
+        codeblock_label_set (code, et1, code->current) ;
+/*
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
-        codeblock_add (code, MN_OR, 0) ;
         check_integer_types (&left, &right) ;
+        codeblock_add (code, MN_OR, 0) ;
+*/
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;
@@ -2007,8 +2058,10 @@ expresion_result compile_compseq ()
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
-        codeblock_add (code, MN_XOR, 0) ;
         check_integer_types (&left, &right) ;
+
+        codeblock_add (code, MN_XOR, 0) ;
+
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;
@@ -2023,7 +2076,9 @@ expresion_result compile_compseq ()
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
         check_integer_types (&left, &right) ;
+
         codeblock_add (code, MN_BAND, 0) ;
+
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;
@@ -2037,8 +2092,10 @@ expresion_result compile_compseq ()
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
-        codeblock_add (code, MN_BOR, 0) ;
         check_integer_types (&left, &right) ;
+
+        codeblock_add (code, MN_BOR, 0) ;
+
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;
@@ -2052,8 +2109,10 @@ expresion_result compile_compseq ()
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
-        codeblock_add (code, MN_BXOR, 0) ;
         check_integer_types (&left, &right) ;
+
+        codeblock_add (code, MN_BXOR, 0) ;
+
         res.lvalue     = 0 ;
         res.asignation = 0 ;
         res.call       = 0 ;

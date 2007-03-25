@@ -140,74 +140,76 @@
 #define MN_JUMP                 (0x1B| MN_1_PARAMS)
 #define MN_JFALSE               (0x1C| MN_1_PARAMS)
 #define MN_JTRUE                (0x1D| MN_1_PARAMS)
-#define MN_JNOCASE              (0x1E| MN_1_PARAMS)
+#define MN_JTFALSE              (0x1E| MN_1_PARAMS)
+#define MN_JTTRUE               (0x1F| MN_1_PARAMS)
+#define MN_JNOCASE              (0x20| MN_1_PARAMS)
 
 /* Operaciones unarias - aceptan tipos de dato numéricos */
 
-#define MN_NEG                  (0x1F| MN_0_PARAMS)
-#define MN_NOT                  (0x20| MN_0_PARAMS)
+#define MN_NEG                  (0x21| MN_0_PARAMS)
+#define MN_NOT                  (0x22| MN_0_PARAMS)
 
 /* Operaciones binarias - Aceptan tipos de dato numéricos */
 
-#define MN_MUL                  (0x21| MN_0_PARAMS)
-#define MN_DIV                  (0x22| MN_0_PARAMS)
-#define MN_ADD                  (0x23| MN_0_PARAMS)
-#define MN_SUB                  (0x24| MN_0_PARAMS)
-#define MN_MOD                  (0x25| MN_0_PARAMS)
-#define MN_ROR                  (0x26| MN_0_PARAMS)
-#define MN_ROL                  (0x27| MN_0_PARAMS)
-#define MN_AND                  (0x28| MN_0_PARAMS)
-#define MN_OR                   (0x29| MN_0_PARAMS)
-#define MN_XOR                  (0x2A| MN_0_PARAMS)
+#define MN_MUL                  (0x23| MN_0_PARAMS)
+#define MN_DIV                  (0x24| MN_0_PARAMS)
+#define MN_ADD                  (0x25| MN_0_PARAMS)
+#define MN_SUB                  (0x26| MN_0_PARAMS)
+#define MN_MOD                  (0x27| MN_0_PARAMS)
+#define MN_ROR                  (0x28| MN_0_PARAMS)
+#define MN_ROL                  (0x29| MN_0_PARAMS)
+#define MN_AND                  (0x2A| MN_0_PARAMS)
+#define MN_OR                   (0x2B| MN_0_PARAMS)
+#define MN_XOR                  (0x2C| MN_0_PARAMS)
 
 /* Comparaciones binarias */
 
-#define MN_EQ                   (0x2B| MN_0_PARAMS)
-#define MN_NE                   (0x2C| MN_0_PARAMS)
-#define MN_GT                   (0x2D| MN_0_PARAMS)
-#define MN_LT                   (0x2E| MN_0_PARAMS)
-#define MN_GTE                  (0x2F| MN_0_PARAMS)
-#define MN_LTE                  (0x30| MN_0_PARAMS)
+#define MN_EQ                   (0x2D| MN_0_PARAMS)
+#define MN_NE                   (0x2E| MN_0_PARAMS)
+#define MN_GT                   (0x2F| MN_0_PARAMS)
+#define MN_LT                   (0x30| MN_0_PARAMS)
+#define MN_GTE                  (0x31| MN_0_PARAMS)
+#define MN_LTE                  (0x32| MN_0_PARAMS)
 
 /* Post/pre-operadores */
 
-#define MN_POSTINC              (0x31| MN_1_PARAMS)
-#define MN_POSTDEC              (0x32| MN_1_PARAMS)
-#define MN_INC                  (0x33| MN_1_PARAMS)
-#define MN_DEC                  (0x34| MN_1_PARAMS)
+#define MN_POSTINC              (0x33| MN_1_PARAMS)
+#define MN_POSTDEC              (0x34| MN_1_PARAMS)
+#define MN_INC                  (0x35| MN_1_PARAMS)
+#define MN_DEC                  (0x36| MN_1_PARAMS)
 
 /* Alteración directa de variables */
 
-#define MN_LET                  (0x35| MN_0_PARAMS)
-#define MN_VARADD               (0x36| MN_0_PARAMS)
-#define MN_VARSUB               (0x37| MN_0_PARAMS)
-#define MN_VARMUL               (0x38| MN_0_PARAMS)
-#define MN_VARDIV               (0x39| MN_0_PARAMS)
-#define MN_VARMOD               (0x3A| MN_0_PARAMS)
-#define MN_VARXOR               (0x3B| MN_0_PARAMS)
-#define MN_VARAND               (0x3C| MN_0_PARAMS)
-#define MN_VAROR                (0x3D| MN_0_PARAMS)
-#define MN_VARROR               (0x3E| MN_0_PARAMS)
-#define MN_VARROL               (0x3F| MN_0_PARAMS)
+#define MN_LET                  (0x37| MN_0_PARAMS)
+#define MN_VARADD               (0x38| MN_0_PARAMS)
+#define MN_VARSUB               (0x39| MN_0_PARAMS)
+#define MN_VARMUL               (0x3A| MN_0_PARAMS)
+#define MN_VARDIV               (0x3B| MN_0_PARAMS)
+#define MN_VARMOD               (0x3C| MN_0_PARAMS)
+#define MN_VARXOR               (0x3D| MN_0_PARAMS)
+#define MN_VARAND               (0x3E| MN_0_PARAMS)
+#define MN_VAROR                (0x3F| MN_0_PARAMS)
+#define MN_VARROR               (0x40| MN_0_PARAMS)
+#define MN_VARROL               (0x41| MN_0_PARAMS)
 
 /* Funciones de cadena */
 
-#define MN_SUBSTR               (0x40| MN_0_PARAMS)
-#define MN_CHRSTR               (0x41| MN_0_PARAMS)
-#define MN_INT2STR              (0x42| MN_1_PARAMS)
-#define MN_FLOAT2STR            (0x43| MN_1_PARAMS)
-#define MN_CHR2STR              (0x44| MN_1_PARAMS)
+#define MN_SUBSTR               (0x42| MN_0_PARAMS)
+#define MN_CHRSTR               (0x43| MN_0_PARAMS)
+#define MN_INT2STR              (0x44| MN_1_PARAMS)
+#define MN_FLOAT2STR            (0x45| MN_1_PARAMS)
+#define MN_CHR2STR              (0x46| MN_1_PARAMS)
 
 /* Optimizaciones */
 
-#define MN_LETNP                (0x45| MN_0_PARAMS)
+#define MN_LETNP                (0x47| MN_0_PARAMS)
 
 /* Operadores Bitwise */
 
-#define MN_BNOT                 (0x46| MN_0_PARAMS)
-#define MN_BAND                 (0x47| MN_0_PARAMS)
-#define MN_BOR                  (0x48| MN_0_PARAMS)
-#define MN_BXOR                 (0x49| MN_0_PARAMS)
+#define MN_BNOT                 (0x48| MN_0_PARAMS)
+#define MN_BAND                 (0x49| MN_0_PARAMS)
+#define MN_BOR                  (0x4A| MN_0_PARAMS)
+#define MN_BXOR                 (0x4B| MN_0_PARAMS)
 
 /* Funciones de conversión */
 
