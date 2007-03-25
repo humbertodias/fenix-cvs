@@ -219,7 +219,7 @@ void instance_go_all ()
 
                 if (!i) break;
 
-                if (i->exitcode && (LOCDWORD(i,STATUS) == STATUS_KILLED || LOCDWORD(i,STATUS) == STATUS_DEAD))
+                if (LOCDWORD(i, STATUS) == STATUS_KILLED || LOCDWORD(i, STATUS) == STATUS_DEAD)
                 {
                     instance_go (i);
 
@@ -227,12 +227,12 @@ void instance_go_all ()
                     continue;
                 }
 
-                if (LOCDWORD(i,STATUS) != STATUS_RUNNING) continue;
+                if (LOCDWORD(i, STATUS) != STATUS_RUNNING) continue;
 
-                if (LOCDWORD(i,FRAME_PERCENT) < 100) {
+                if (LOCDWORD(i, FRAME_PERCENT) < 100) {
 
-                    LOCDWORD(i,TYPE_SCAN) = 0;
-                    LOCDWORD(i,ID_SCAN) = 0;
+                    LOCDWORD(i, TYPE_SCAN) = 0;
+                    LOCDWORD(i, ID_SCAN) = 0;
 
                     instance_go (i);
 
@@ -260,26 +260,19 @@ void instance_go_all ()
                 {
                     INSTANCE * next = i->next ;
 
-                    if (LOCDWORD(i,STATUS) == STATUS_KILLED)
+                    if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
                     {
-                        instance_destroy (i) ;
+                        LOCDWORD(i,FRAME_PERCENT) -= 100 ;
                     }
-                    else
+
+                    LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
+
+                    if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
                     {
-                        if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
+                        if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
                         {
-                            LOCDWORD(i,FRAME_PERCENT) -= 100 ;
-                        }
-
-                        LOCDWORD(i,SAVED_STATUS) = LOCDWORD(i, STATUS);
-
-                        if (LOCDWORD(i,STATUS) == STATUS_RUNNING)
-                        {
-                            if (LOCDWORD(i, SAVED_PRIORITY) != LOCDWORD(i, PRIORITY))
-                            {
-                                LOCDWORD(i, SAVED_PRIORITY) = LOCDWORD(i, PRIORITY);
-                                instance_dirty(i);
-                            }
+                            LOCDWORD(i, SAVED_PRIORITY) = LOCDWORD(i, PRIORITY);
+                            instance_dirty(i);
                         }
                     }
 

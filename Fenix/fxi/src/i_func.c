@@ -348,7 +348,6 @@ static int fxi_running (INSTANCE * my, int * params)
 static int fxi_signal (INSTANCE * my, int * params)
 {
     INSTANCE * i = instance_get (params[0]) ;
-    int status ;
     int subcall[2] ;
 
     if (!params[0]) return 0 ;
@@ -371,8 +370,7 @@ static int fxi_signal (INSTANCE * my, int * params)
 
     if (i)
     {
-        if (LOCDWORD(i,STATUS) != STATUS_WAITING  &&
-            LOCDWORD(i,STATUS) != STATUS_DEAD     &&
+        if (LOCDWORD(i,STATUS) != STATUS_DEAD     &&
             LOCDWORD(i,STATUS) != STATUS_WAITING_DEAD)
         {
             object_list_dirty = 1;
@@ -382,23 +380,22 @@ static int fxi_signal (INSTANCE * my, int * params)
             switch (params[1] >= 100 ? params[1]-100 : params[1])
             {
                 case 0:     /* S_KILL */
-                    status = STATUS_KILLED ;
-                    LOCDWORD(i,STATUS) = status ;
+                    LOCDWORD(i,STATUS) = STATUS_KILLED ;
                     break ;
 
                 case 1:     /* S_WAKEUP */
-                    status = STATUS_RUNNING ;
-                    LOCDWORD(i,STATUS) = status ;
+                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
+                        LOCDWORD(i,STATUS) = STATUS_RUNNING ;
                     break ;
 
                 case 2:     /* S_SLEEP */
-                    status = STATUS_SLEEPING ;
-                    LOCDWORD(i,STATUS) = status ;
+                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
+                        LOCDWORD(i,STATUS) = STATUS_SLEEPING ;
                     break ;
 
                 case 3:     /* S_FREEZE */
-                    status = STATUS_FROZEN ;
-                    LOCDWORD(i,STATUS) = status ;
+                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
+                        LOCDWORD(i,STATUS) = STATUS_FROZEN ;
                     break ;
 
                 default:
