@@ -212,25 +212,28 @@ void instance_go_all ()
             {
                 if (last_instance_run && instance_exists(last_instance_run)) {
                     i = last_instance_run;
+                } else {
                     last_instance_run = NULL;
-                }
-                else
                     i = instance_next_by_priority();
-
-                if (!i) break;
-
-                if (LOCDWORD(i, STATUS) == STATUS_KILLED || LOCDWORD(i, STATUS) == STATUS_DEAD)
+                    if (!i) break;
+                }
+                if (LOCDWORD(i, STATUS) == STATUS_KILLED ||
+                    LOCDWORD(i, STATUS) == STATUS_DEAD   ||
+                    last_instance_run)
                 {
+                    last_instance_run = NULL;
+
                     instance_go (i);
 
                     if (force_debug || must_exit) break;
                     continue;
                 }
 
+                last_instance_run = NULL;
+
                 if (LOCDWORD(i, STATUS) != STATUS_RUNNING) continue;
 
                 if (LOCDWORD(i, FRAME_PERCENT) < 100) {
-
                     LOCDWORD(i, TYPE_SCAN) = 0;
                     LOCDWORD(i, ID_SCAN) = 0;
 
@@ -369,7 +372,7 @@ int instance_go (INSTANCE * r)
 
     trace_sentence = -1;
 
-    while(!must_exit && LOCDWORD(r, STATUS)!=STATUS_KILLED)
+    while(!must_exit && (LOCDWORD(r, STATUS) & STATUS_WAITING_MASK) != STATUS_KILLED)
     {
 /*
         printf("%s(%d) %p: %02x %d(%04x) %d(%04x)\n",
@@ -477,7 +480,7 @@ int instance_go (INSTANCE * r)
                     gprof_end (proc->name);
 
                     /* Por default, me pongo en espera... */
-                    LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_DEAD ? STATUS_WAITING_DEAD : STATUS_WAITING);
+                    LOCDWORD(r,STATUS) |= STATUS_WAITING_MASK;
                     i->called_by   = r;
 
                     /* Ejecuto la funcion/processo... */
@@ -496,10 +499,9 @@ int instance_go (INSTANCE * r)
                     /* If the process is a function in a frame, save the stack and leave */
                     /* Si sigue corriendo la funcion/proceso que lance, es porque esta en un frame.
                        Si esta ejecutando codigo, es porque su STATUS es RUNNING */
-                    if (child_is_alive && (LOCDWORD(r,STATUS) == STATUS_WAITING || LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD))
+                    if (child_is_alive && LOCDWORD(r,STATUS) & STATUS_WAITING_MASK)
                     {
                         /* En este caso me pongo a dormir y retorno */
-                        LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD ? STATUS_WAITING_DEAD : STATUS_WAITING);
                         i->called_by   = r;
 
                         /* Guardo todo el contenido del stack actual (mi stack) */
@@ -529,11 +531,10 @@ int instance_go (INSTANCE * r)
                         return 0;
                     }
 
-                    if (LOCDWORD(r,STATUS) == STATUS_WAITING || LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD) {
-                        LOCDWORD(r,STATUS) = (LOCDWORD(r,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
-                        if (child_is_alive) {
-                            i->called_by = NULL;
-                        }
+                    /* Me despierto */
+                    LOCDWORD(r, STATUS) &= ~STATUS_WAITING_MASK;
+                    if (child_is_alive) {
+                        i->called_by = NULL;
                     }
                     proc = r->proc;
                 }
@@ -1975,7 +1976,7 @@ int instance_go (INSTANCE * r)
 
                 if (r->called_by &&
                     instance_exists(r->called_by) &&
-                    (LOCDWORD(r->called_by, STATUS) == STATUS_WAITING || LOCDWORD(r->called_by, STATUS) == STATUS_WAITING_DEAD) &&
+                    (LOCDWORD(r->called_by, STATUS) & STATUS_WAITING_MASK) &&
                     !(r->proc->flags & PROC_FUNCTION)
                    )
                 {
@@ -1984,7 +1985,7 @@ int instance_go (INSTANCE * r)
                         r->called_by->stack[r->called_by->stack[0] & STACK_SIZE_MASK] = return_value;
                     }
 
-                    LOCDWORD(r->called_by,STATUS) = (LOCDWORD(r->called_by,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
+                    LOCDWORD(r->called_by,STATUS) &= ~STATUS_WAITING_MASK;
                     r->called_by = NULL;
                 }
                 goto break_all ;
@@ -1992,7 +1993,7 @@ int instance_go (INSTANCE * r)
             case MN_END:
                 if (private_data == r->pridata) /* Esto es una nueva instancia */
                 {
-                    if ( LOCDWORD (r,STATUS) != STATUS_DEAD )
+                    if (LOCDWORD (r,STATUS) != STATUS_DEAD)
                         LOCDWORD (r,STATUS) = STATUS_KILLED ;
                     stack_gptr = stack_ptr ;
                     goto break_all ;
@@ -2004,7 +2005,7 @@ int instance_go (INSTANCE * r)
             case MN_RETURN:
                 if (private_data == r->pridata) /* Esto es una nueva instancia */
                 {
-                    if ( LOCDWORD (r,STATUS) != STATUS_DEAD )
+                    if (LOCDWORD (r,STATUS) != STATUS_DEAD)
                         LOCDWORD (r,STATUS) = STATUS_KILLED ;
                     stack_ptr-- ;
                     stack_gptr = stack_ptr ;
@@ -2068,8 +2069,8 @@ int instance_go (INSTANCE * r)
 
         }
 
-        /* Si mi status es cambiado, salgo inmediatamente */
-        if (LOCDWORD(r,STATUS) != STATUS_RUNNING && LOCDWORD(r,STATUS) != STATUS_DEAD) {
+        /* Si me killearon o estoy en waiting salgo */
+        if (LOCDWORD(r,STATUS) == STATUS_KILLED || LOCDWORD(r,STATUS) & STATUS_WAITING_MASK) {
             r->codeptr = ptr;
             stack_gptr = stack_ptr ;
             return_value = LOCDWORD(r, PROCESS_ID);
@@ -2092,10 +2093,9 @@ break_all:
     gprof_end (proc->name);
 
     /* Check for waiting parent */
-    if (r->called_by && instance_exists(r->called_by) &&
-         ((LOCDWORD(r->called_by, STATUS) == STATUS_WAITING || LOCDWORD(r->called_by, STATUS) == STATUS_WAITING_DEAD) &&
-           (LOCDWORD(r, STATUS) == STATUS_KILLED || !*ptr || *ptr == MN_RETURN || *ptr == MN_END)
-         )
+    if (r->called_by && instance_exists(r->called_by)         &&
+        LOCDWORD(r->called_by, STATUS) & STATUS_WAITING_MASK  &&
+        (LOCDWORD(r, STATUS) == STATUS_KILLED || !*ptr || *ptr == MN_RETURN || *ptr == MN_END)
        )
     {
         /* We're returning and the parent is waiting: wake it up */
@@ -2105,8 +2105,7 @@ break_all:
         {
             r->called_by->stack[(*r->called_by->stack) & STACK_SIZE_MASK] = return_value;
         }
-
-        LOCDWORD(r->called_by,STATUS) = (LOCDWORD(r->called_by,STATUS) == STATUS_WAITING_DEAD ? STATUS_DEAD : STATUS_RUNNING);
+        LOCDWORD(r->called_by, STATUS) &= ~STATUS_WAITING_MASK;
     }
 
     /* The process should be destroyed immediately,
@@ -2114,7 +2113,7 @@ break_all:
     if (!*ptr || *ptr == MN_RETURN || *ptr == MN_END || LOCDWORD(r, STATUS) == STATUS_KILLED) // Splinter
     {
         /* Ejecuto ONEXIT */
-        if (LOCDWORD(r,STATUS) != STATUS_DEAD && r->exitcode) {
+        if ((LOCDWORD(r,STATUS) & ~STATUS_WAITING_MASK) != STATUS_DEAD && r->exitcode) {
             LOCDWORD(r,STATUS) = STATUS_DEAD;
             r->codeptr = r->exitcode;
             if (r->called_by && instance_exists(r->called_by)) {

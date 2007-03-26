@@ -401,7 +401,8 @@ void gr_mode7_draw (int n)
     proclist_count = 0 ;
     while (i)
     {
-        if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN)
+        if (((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
+             (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN)
              && LOCDWORD(i,CTYPE) == 2)
         {
             if (LOCDWORD(i,CFLAGS) && !(LOCDWORD(i,CFLAGS) & (1<<(n-1))))

@@ -37,13 +37,16 @@
 #define MOD_TYPE            11
 
 /* Algunas definiciones comunes */
-#define STATUS_DEAD	        0
-#define STATUS_KILLED       1
-#define STATUS_RUNNING      2
-#define STATUS_SLEEPING     3
-#define STATUS_FROZEN       4
-#define STATUS_WAITING      7
-#define STATUS_WAITING_DEAD 8
+#define STATUS_DEAD	            0
+#define STATUS_KILLED           1
+#define STATUS_RUNNING          2
+#define STATUS_SLEEPING         3
+#define STATUS_FROZEN           4
+#define STATUS_WAITING_MASK     0x8000
+/*
+#define STATUS_WAITING          7
+#define STATUS_WAITING_DEAD     8
+*/
 
 #define SCALE_NONE          0x0000
 #define SCALE_SCALE2X       0x0001

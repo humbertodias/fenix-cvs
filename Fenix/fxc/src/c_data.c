@@ -58,10 +58,16 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
         }
 
         token_next() ;
+
+        if (*t == TYPE_UNDEFINED && token.type == STRING) {
+            *t = typedef_base(typedef_new(TYPE_STRING)) ;
+        }
+
         if (token.type == STRING && *t == TYPE_CHAR)
         {
             const char * str = string_get(token.code) ;
             int subcount = 0 ;
+
             if (subsize == 0)
                 subsize = strlen(str)+1;
             if ((int)strlen(str) > subsize-1)
@@ -746,8 +752,8 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
                 data->current = i ;
 
             } else if (token.type == IDENTIFIER && token.code == identifier_equal) {
-                if (basetype == TYPE_UNDEFINED)
-                    basetype = TYPE_INT;
+/*                if (basetype == TYPE_UNDEFINED)
+                    basetype = TYPE_INT;*/
                 i = compile_array_data (n, data, total_count, last_count, &basetype) ;
                 assert (basetype != TYPE_UNDEFINED) ;
                 set_type (&type, basetype) ;

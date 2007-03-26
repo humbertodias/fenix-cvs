@@ -632,7 +632,8 @@ void instance_update_bbox (INSTANCE * i)
 
 int instance_visible (INSTANCE * i)
 {
-	if (LOCDWORD(i,STATUS) == STATUS_SLEEPING || LOCDWORD(i,STATUS) == STATUS_RUNNING)
+	if (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK == STATUS_SLEEPING ||
+	    LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK == STATUS_RUNNING)
 	{
 		if (instance_graph(i))
 			return 1;

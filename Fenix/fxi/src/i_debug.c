@@ -242,18 +242,18 @@ void instance_dump(INSTANCE * father, int indent)
     while (n++ < 8) strcat (line, " ") ;
     sprintf (line+strlen(line), "%7d", nid) ;
 
-    switch (LOCDWORD(i, STATUS))
+    if (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) strcat(line, "[W]");
+    switch (LOCDWORD(i, STATUS) & ~STATUS_WAITING_MASK)
     {
-        case STATUS_DEAD        :   strcat (line, "[D]  ") ; break ;
-        case STATUS_KILLED      :   strcat (line, "[K]  ") ; break ;
-        case STATUS_RUNNING     :   strcat (line, "     ") ; break ;
-        case STATUS_SLEEPING    :   strcat (line, "[S]  ") ; break ;
-        case STATUS_FROZEN      :   strcat (line, "[F]  ") ; break ;
-        case STATUS_WAITING     :   strcat (line, "[W]  ") ; break ;
-        case STATUS_WAITING_DEAD:   strcat (line, "[WD] ") ; break ;
-        default:
+        case STATUS_DEAD        :   strcat (line, "[D]") ; break ;
+        case STATUS_KILLED      :   strcat (line, "[K]") ; break ;
+        case STATUS_RUNNING     :   strcat (line, "   ") ; break ;
+        case STATUS_SLEEPING    :   strcat (line, "[S]") ; break ;
+        case STATUS_FROZEN      :   strcat (line, "[F]") ; break ;
+/*        default:
             sprintf (line+strlen(line), "%-4d", LOCDWORD(i, STATUS)) ;
             break;
+*/
     }
 
     gr_con_printf (line) ;
@@ -289,18 +289,18 @@ void instance_dump(INSTANCE * father, int indent)
 
             sprintf (line+strlen(line), "%7d", nid) ;
 
-            switch (LOCDWORD(i, STATUS))
+            if (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) strcat(line, "[W]");
+            switch (LOCDWORD(i, STATUS) & ~STATUS_WAITING_MASK)
             {
-                case STATUS_DEAD        :   strcat (line, "[D]  ") ; break ;
-                case STATUS_KILLED      :   strcat (line, "[K]  ") ; break ;
-                case STATUS_RUNNING     :   strcat (line, "     ") ; break ;
-                case STATUS_SLEEPING    :   strcat (line, "[S]  ") ; break ;
-                case STATUS_FROZEN      :   strcat (line, "[F]  ") ; break ;
-                case STATUS_WAITING     :   strcat (line, "[W]  ") ; break ;
-                case STATUS_WAITING_DEAD:   strcat (line, "[WD] ") ; break ;
-                default:
+                case STATUS_DEAD        :   strcat (line, "[D]") ; break ;
+                case STATUS_KILLED      :   strcat (line, "[K]") ; break ;
+                case STATUS_RUNNING     :   strcat (line, "   ") ; break ;
+                case STATUS_SLEEPING    :   strcat (line, "[S]") ; break ;
+                case STATUS_FROZEN      :   strcat (line, "[F]") ; break ;
+/*                default:
                     sprintf (line+strlen(line), "%-4d", LOCDWORD(i, STATUS)) ;
                     break;
+*/
             }
             gr_con_printf (line) ;
 

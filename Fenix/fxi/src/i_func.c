@@ -331,7 +331,7 @@ static int fxi_running (INSTANCE * my, int * params)
 
     if (params[0] >= FIRST_INSTANCE_ID) {
         i = instance_get (params[0]) ;
-        if (i && LOCDWORD(i, STATUS) >= STATUS_RUNNING)
+        if (i && (LOCDWORD(i, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             return 1;
         return 0;
     }
@@ -339,7 +339,7 @@ static int fxi_running (INSTANCE * my, int * params)
     for (i = first_instance ; i ; i = i->next)
     {
         if (LOCDWORD(i,PROCESS_TYPE) == params[0] &&
-            LOCDWORD(i, STATUS) >= STATUS_RUNNING)
+            (LOCDWORD(i, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             return 1;
     }
     return 0;
@@ -370,8 +370,7 @@ static int fxi_signal (INSTANCE * my, int * params)
 
     if (i)
     {
-        if (LOCDWORD(i,STATUS) != STATUS_DEAD     &&
-            LOCDWORD(i,STATUS) != STATUS_WAITING_DEAD)
+        if ((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) != STATUS_DEAD)
         {
             object_list_dirty = 1;
             if (instance_visible(i))
@@ -380,22 +379,19 @@ static int fxi_signal (INSTANCE * my, int * params)
             switch (params[1] >= 100 ? params[1]-100 : params[1])
             {
                 case 0:     /* S_KILL */
-                    LOCDWORD(i,STATUS) = STATUS_KILLED ;
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_KILLED ;
                     break ;
 
                 case 1:     /* S_WAKEUP */
-                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
-                        LOCDWORD(i,STATUS) = STATUS_RUNNING ;
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_RUNNING ;
                     break ;
 
                 case 2:     /* S_SLEEP */
-                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
-                        LOCDWORD(i,STATUS) = STATUS_SLEEPING ;
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_SLEEPING ;
                     break ;
 
                 case 3:     /* S_FREEZE */
-                    if (LOCDWORD(i,STATUS) != STATUS_WAITING)
-                        LOCDWORD(i,STATUS) = STATUS_FROZEN ;
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_FROZEN ;
                     break ;
 
                 default:
@@ -414,7 +410,7 @@ static int fxi_signal (INSTANCE * my, int * params)
             i = instance_getson(i) ;
             while (i)
             {
-                subcall[0] = LOCDWORD(i,PROCESS_ID) ;
+                subcall[0] = LOCDWORD(i, PROCESS_ID) ;
                 subcall[1] = params[1] ;
                 fxi_signal (my, subcall) ;
                 i = instance_getbigbro(i)  ;
@@ -430,11 +426,8 @@ static int fxi_let_me_alone (INSTANCE * my, int * params)
 
     while (i)
     {
-        if (i != my &&
-            LOCDWORD(i, STATUS) != STATUS_DEAD &&
-            LOCDWORD(i, STATUS) != STATUS_WAITING_DEAD
-           )
-            LOCDWORD(i, STATUS) = STATUS_KILLED ;
+        if (i != my && (LOCDWORD(i, STATUS) & ~STATUS_WAITING_MASK) != STATUS_DEAD)
+            LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_KILLED ;
         i = i->next ;
     }
     LOCDWORD(my, STATUS) = STATUS_RUNNING;
@@ -509,7 +502,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
         }
         while (ptr)
         {
-            if (LOCDWORD(ptr, STATUS) >= STATUS_RUNNING)
+            if ((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;
@@ -532,7 +525,7 @@ static int fxi_get_id (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0])
         {
-            if (LOCDWORD(ptr, STATUS) >= STATUS_RUNNING)
+            if ((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             {
                 LOCDWORD(my,TYPE_SCAN) = LOCDWORD(ptr,PROCESS_ID);
                 return LOCDWORD(ptr,PROCESS_ID) ;
@@ -933,8 +926,8 @@ static int fxi_collision (INSTANCE * my, int * params)
                 ptr = ptr->next ;
                 continue ;
             }
-            if ((LOCDWORD(ptr, STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr, STATUS) == STATUS_FROZEN)
+            if (((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
+                 (LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
@@ -957,8 +950,8 @@ static int fxi_collision (INSTANCE * my, int * params)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0] && ptr != my)
         {
-            if ((LOCDWORD(ptr, STATUS) == STATUS_RUNNING ||
-                 LOCDWORD(ptr, STATUS) == STATUS_FROZEN)
+            if (((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
+                 (LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN)
                 && check_collision (my, ptr))
             {
                 LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;

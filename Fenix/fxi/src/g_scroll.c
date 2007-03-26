@@ -409,8 +409,9 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 	proclist_count = 0 ;
 	while (i)
 	{
-		if ((LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN)
-				&& LOCDWORD(i,CTYPE) == 1)
+		if (((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
+		     (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN     ) &&
+		    LOCDWORD(i,CTYPE) == 1)
 		{
 			if (LOCDWORD(i,CFLAGS) && !(LOCDWORD(i,CFLAGS) & (1<<n)))
 			{

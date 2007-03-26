@@ -7,9 +7,8 @@ El funcionamiento es el siguiente:
 3) FRAME en las funciones no despierta al padre. (Atencion a esto, porque cambia el funcionamiento actual)
 4) END, RETURN o fin de proceso/funcion, liberan al padre, tanto en procesos como funciones.
 5) Al morir un proceso se ejecuta el evento ONEXIT, el proceso queda en estatus DEAD,
-si este ejecuta otro proceso o funcion para a WAITING_DEAD.
-6) No se permite cambiar el estatus (enviar signal) a procesos
-en estado DEAD, WAITING o WAITING_DEAD.
+si este ejecuta otro proceso o funcion pasa a WAITING_DEAD.
+6) No se permite cambiar el estatus (enviar signal) a procesos en estado DEAD.
 - Se agrego funciones de depurado. En la consola de comandos se agregan:
 TRACE           Ejecuta 1 instruccion y retorna a la consola de comandos.
 BREAK proc      Agrega un breakpoint sobre ejecucion de proc
@@ -24,8 +23,15 @@ con CTRL+<Flechas de direccion>
 la paleta despues de un segundo set_mode, y entraba en la funcion gr_blit_rotate.
 - Operadores logicos AND y OR, ahora tienen funcionalidad logica completa,
 esto significa que si la primera expresion (izquierda) define el resultado
-de la expresion completa, las evaluaciones terminan ahi.
-- Se corrigio tratamiento de punteros en expresiones logicas y binarias
+de la expresion completa, las evaluaciones terminan ahi. (compilador)
+- Se corrigio tratamiento de punteros en expresiones logicas y binarias (compilador)
+- Soporte de mnomico JTRUE (compilador)
+- Agregado de mnomicos JTFALSE y JTTRUE (compilador+interprete)
+  (Jmp Test..., no haces descarga del stack del valor testeado)
+- Solucionado el problema donde era necesario especificar STRING en inicializacion
+de array no tipificado conteniendo STRINGS.
+- WAITING es un bitflag, sobre cualquier estado y significa que el proceso
+esta esperando retorno de otro proceso.
 
 0.90
 - Soporte de BLEND en graficos rotados

@@ -1710,7 +1710,8 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
         {
             if ((LOCDWORD(i,GRAPHID) || LOCDWORD(i,XGRAPH)) &&
                  LOCDWORD(i,CTYPE) == 0 &&
-                (LOCDWORD(i,STATUS) == STATUS_RUNNING || LOCDWORD(i,STATUS) == STATUS_FROZEN))
+                ((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
+                 (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN))
             {
                 if (object_list_allocated == object_count)
                 {
@@ -1862,12 +1863,15 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
     if (restore_type == 1 || background_dirty)
     {
         /* COMPLETE_RESTORE */
-        if (background_is_black)
+        if (background_is_black) {
             gr_clear (scrbitmap) ;
-        else if (enable_16bits && background_8bits_used)
+        }
+        else if (enable_16bits && background_8bits_used) {
             gr_blit (scrbitmap, NULL, 0, 0, B_NOCOLORKEY, background_8bits);
-        else
+        }
+        else {
             gr_blit (scrbitmap, NULL, 0, 0, B_NOCOLORKEY, background);
+        }
 
         if (restore_type != 1)
         {
@@ -1939,8 +1943,9 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
     else
     {
         /* Dump everything */
-        for (a = 0 ; a < object_count ; a++)
+        for (a = 0 ; a < object_count ; a++) {
             (*object_list[a].draw) (object_list[a].what, 0) ;
+        }
     }
 
     background_dirty = 0;
