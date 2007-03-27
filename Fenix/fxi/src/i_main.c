@@ -1085,6 +1085,16 @@ int instance_go (INSTANCE * r)
                 ptr++ ;
                 break ;
 
+            case MN_MOD | MN_WORD | MN_UNSIGNED:
+            case MN_MOD | MN_BYTE | MN_UNSIGNED:
+            case MN_MOD | MN_UNSIGNED:
+                if (stack_ptr[-1] == 0)
+                    gr_error ("Error: Division por cero\n") ;
+                stack_ptr[-2] = (Uint32)stack_ptr[-2] % (Uint32)stack_ptr[-1] ;
+                stack_ptr-- ;
+                ptr++ ;
+                break ;
+
             /* Operaciones a nivel de bit */
 
             case MN_ROR:

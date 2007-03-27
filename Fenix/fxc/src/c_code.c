@@ -1671,8 +1671,13 @@ expresion_result compile_operand ()
         else if (token.type == IDENTIFIER && (token.code == identifier_divide || token.code == identifier_mod)) /* "/" or "%" */
         {
             op = token.code == identifier_mod ? MN_MOD : MN_DIV ;
+            if (op == MN_MOD && typedef_base(left.type) == TYPE_FLOAT) {
+                compile_error (MSG_INTEGER_REQUIRED) ;
+            }
             if (left.lvalue) codeblock_add (code, mntype(left.type, 0) | MN_PTR, 0) ;
             right = compile_factor() ;
+            if (op == MN_MOD && typedef_base(right.type) == TYPE_FLOAT)
+                compile_error (MSG_INTEGER_REQUIRED) ;
             if (right.lvalue) codeblock_add (code, mntype(right.type, 0) | MN_PTR, 0) ;
             t = check_numeric_types (&left, &right) ;
             codeblock_add (code, op | t, 0) ;
@@ -1681,6 +1686,7 @@ expresion_result compile_operand ()
             res.asignation = 0 ;
             res.call       = 0 ;
             res.type       = typedef_new(t == MN_FLOAT ? TYPE_FLOAT:TYPE_INT) ;
+
             if (res.constant)
             {
                 if (t == MN_FLOAT)
@@ -1696,8 +1702,7 @@ expresion_result compile_operand ()
                 {
                     if (right.value == 0)
                         compile_error (MSG_DIVIDE_BY_ZERO) ;
-                    res.value = op == MN_MOD ? left.value % right.value :
-                                   left.value / right.value ;
+                    res.value = op == MN_MOD ? left.value % right.value : left.value / right.value ;
                     res.type = typedef_new(TYPE_INT) ;
                 }
             }

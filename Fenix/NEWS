@@ -1,4 +1,8 @@
-0.90.1
+0.91
+- Anuncia error de compilacion ante uso de operacion de modulo con datos flotantes
+- Agregado de mnomicos para operaciones de modulo con unsigned word, unsigned byte y unsigned.
+
+0.90.2
 - Evento ONEXIT, permite especificar codigo que se ejecuta cuando un proceso muere o termina
 - Se reescribio y mejoro forma de ejecucion de funciones/procesos.
 El funcionamiento es el siguiente:
