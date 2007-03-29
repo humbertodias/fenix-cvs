@@ -533,7 +533,9 @@ expresion_result compile_sublvalue (VARSPACE * from, int base_offset, VARSPACE *
     if (typedef_is_array(res.type) && reduce_arrays == 1)
     {
         if (res.type.chunk[1].type != TYPE_CHAR) {
+            res.count=1;
             while (typedef_is_array(res.type)) {
+                res.count *= (typedef_count(res.type) ? typedef_count(res.type) : 1);
                 res.type = typedef_reduce(res.type) ;
             }
         }
@@ -2408,13 +2410,13 @@ expresion_result compile_subexpresion ()
                                 globaldata->current += sizeof(DCB_TYPEDEF);
                             }
                             codeblock_add (code, MN_PUSH | MN_DWORD, right.type.varspace->count);
+                            codeblock_add (code, MN_PUSH | MN_DWORD, right.count?right.count:1);
                             codeblock_add (code, MN_SYSCALL, proc_copy->code);
                         }
                         else
                         {
                             // Optimized fast memcopy version
-
-                            codeblock_add (code, MN_PUSH | MN_DWORD, right.type.varspace->size);
+                            codeblock_add (code, MN_PUSH | MN_DWORD, right.type.varspace->size*(right.count?right.count:1));
                             codeblock_add (code, MN_SYSCALL, proc_memcopy->code);
                         }
                     }
@@ -2494,8 +2496,7 @@ expresion_result compile_expresion (int need_constant, int need_lvalue, BASETYPE
 
     /* Interpretar arrays de byte como cadenas */
 
-    if (typedef_base(res.type) == TYPE_ARRAY && res.type.chunk[1].type == TYPE_CHAR
-        && res.lvalue && !need_lvalue)
+    if (typedef_base(res.type) == TYPE_ARRAY && res.type.chunk[1].type == TYPE_CHAR && res.lvalue && !need_lvalue)
     {
         codeblock_add (code, MN_A2STR, 0) ;
         res.type = typedef_new(TYPE_STRING) ;   /* Array 2 String */

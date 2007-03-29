@@ -2340,11 +2340,11 @@ static int fxi_load (INSTANCE * my, int * params)
 
 static int fxi_fopen (INSTANCE * my, int * params)
 {
-        static char * ops[] = { "rb0", "r+b0", "wb0", "rb", "wb6" } ;
-        int r ;
+    static char * ops[] = { "rb0", "r+b0", "wb0", "rb", "wb6" } ;
+    int r ;
 
-        if (params[1] < 0 || params[1] > 4)
-                params[0] = 0 ;
+    if (params[1] < 0 || params[1] > 4)
+        params[0] = 0 ;
 
     r = (int) file_open (string_get(params[0]), ops[params[1]]) ;
     string_discard (params[0]) ;
@@ -2391,9 +2391,10 @@ static int fxi_fputs (INSTANCE * my, int * params)
 
 static int fxi_file (INSTANCE * my, int * params)
 {
-    char buffer[1030], *ptr = buffer ;
+    char buffer[1024] ;
     int str = string_new("") ;
     file * f ;
+    int l;
 
     f = file_open (string_get(params[0]), "rb") ;
     string_discard(params[0]) ;
@@ -2401,17 +2402,11 @@ static int fxi_file (INSTANCE * my, int * params)
 
     while (!file_eof(f))
     {
-        if (!file_read (f, ptr, 1))
-            break ;
-        ptr++ ;
-        if (ptr == buffer+1024)
-        {
-            *ptr = 0 ;
-            string_concat (str, buffer) ;
-            ptr = buffer ;
-        }
+        if (!(l=file_read (f, buffer, sizeof(buffer)))) break ;
+        buffer[l]='\0';
+        string_concat (str, buffer) ;
+        buffer[0]='\0';
     }
-    *ptr = 0 ;
     string_concat (str, buffer) ;
     string_use (str) ;
     file_close (f) ;
@@ -2420,13 +2415,13 @@ static int fxi_file (INSTANCE * my, int * params)
 
 static int fxi_fgets (INSTANCE * my, int * params)
 {
-    char buffer[1030] ;
+    char buffer[1024] ;
     int str, str2 = 0, str3 ;
     int len, sigue ;
 
     for (;;)
     {
-        file_gets ((file *)params[0], buffer, 1024) ;
+        file_gets ((file *)params[0], buffer, sizeof(buffer)) ;
         len = strlen(buffer) ;
         if (len > 1 && buffer[len-1] == '\n' && buffer[len-2] == '\\')
         {
@@ -3750,6 +3745,7 @@ fxi_ftime (INSTANCE * my, int * params)
                                         break ;
                         }
                         break ;
+
             default:    aux[pos] = *format ;
                         break ;
         }
@@ -3882,11 +3878,10 @@ static int fxi_move_window(INSTANCE * my, int * params) {
 
 double GetData(Uint8 *Data,int pos,int *params)
 {
-    int i; Uint16 w; float f;
-    if(params[4]==1){ return Data[pos*params[1]+params[3]];}
-    if(params[4]==2){ memcpy(&w,&Data[pos*params[1]+params[3]],params[4]); return w;}
-    if(params[4]==4 && params[5]==0){ memcpy(&i,&Data[pos*params[1]+params[3]],params[4]); return i;}
-    if(params[4]==4 && params[5]==1){ memcpy(&f,&Data[pos*params[1]+params[3]],params[4]); return f;}
+    if(params[4]==sizeof(Uint8)) return Data[pos*params[1]+params[3]];
+    if(params[4]==sizeof(Uint16)) return *(Uint16 *)(&Data[pos*params[1]+params[3]]);
+    if(params[4]==sizeof(int) && params[5]==0) return *(int *)(&Data[pos*params[1]+params[3]]);
+    if(params[4]==sizeof(float) && params[5]==1) return *(float *)(&Data[pos*params[1]+params[3]]);
     return 1 ;
 }
 
@@ -3900,10 +3895,8 @@ void QuickSort(Uint8 *Data,int inf, int sup, int *params)
     mitad=GetData(Data,(izq+der)>>1,params);
     do
     {
-        while(GetData(Data,izq,params) < mitad && izq<sup)
-            izq++;
-        while(mitad<GetData(Data,der,params) && der>inf)
-            der--;
+        while(GetData(Data,izq,params) < mitad && izq<sup) izq++;
+        while(mitad<GetData(Data,der,params) && der>inf) der--;
 
         if(izq<=der)
         {
@@ -3913,13 +3906,10 @@ void QuickSort(Uint8 *Data,int inf, int sup, int *params)
             izq++;
             der--;
         }
-    }while(izq<=der);
+    } while(izq<=der);
 
-    if(inf<der)
-        QuickSort(Data,inf,der,params);
-
-    if(izq<sup)
-        QuickSort(Data,izq,sup,params);
+    if (inf<der) QuickSort(Data,inf,der,params);
+    if (izq<sup) QuickSort(Data,izq,sup,params);
 }
 
 /*
@@ -3927,7 +3917,7 @@ void QuickSort(Uint8 *Data,int inf, int sup, int *params)
  */
 
 static int fxi_quicksort(INSTANCE *my, int *params)
-{ //punteroalarray,tamañodato,numdatos,offsetadatoordenador,tamañodatoaordenar,tipodato(int,float)
+{ //punteroalarray,tamañodato,numdatos,offsetadatoordenador,tamañodatoaordenar,tipodato(int=0,float=1)
     Uint8 *Data=(Uint8 *)params[0];
     QuickSort(Data,0,params[2]-1,params);
     return 1 ;
@@ -4844,8 +4834,7 @@ static int fxi_glob (INSTANCE * my, int * params)
 static int
 fxi_copy_struct (INSTANCE * my, int * params)
 {
-    return (int) copytypes ((void *)params[0], (void *)params[1],
-        (DCB_TYPEDEF *)params[2], params[3]);
+    return (int) copytypes ((void *)params[0], (void *)params[1], (DCB_TYPEDEF *)params[2], params[3], params[4]);
 }
 
 /**

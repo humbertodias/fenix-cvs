@@ -53,13 +53,13 @@ static int copytype (void * dst, void * src, DCB_TYPEDEF * var);
  *  Copy data using a varspace's type information. It updates the
  *  destination pointer while walking the variables.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dst				Pointer to the destination memory
  *		src				Pointer to the data
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually copied
  *
  */
@@ -85,29 +85,35 @@ int copyvars (void * dst, void * src, DCB_VAR * var, int nvars)
  *
  *  Copy data from memory using type information stored in memory
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dst				Pointer to the destination memory
  *		src				Pointer to the source
  *		var				Pointer to the type array
  *		nvars			Number of variables (length of var array)
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually coppied
  *
  */
 
-int copytypes (void * dst, void * src, DCB_TYPEDEF * var, int nvars)
+int copytypes (void * dst, void * src, DCB_TYPEDEF * var, int nvars, int reps)
 {
 	int result = 0;
 	int partial;
+	DCB_TYPEDEF * _var = var;
+	int _nvars = nvars ;
 
-	for (; nvars > 0; nvars--, var++)
-	{
-		partial = copytype(dst, src, var);
-		result += partial;
-		src = (Uint8*)src + partial;
-		dst = (Uint8*)dst + partial;
-	}
+	for (; reps > 0; reps--){
+	    var = _var;
+	    nvars = _nvars;
+    	for (; nvars > 0; nvars--, var++)
+    	{
+    		partial = copytype(dst, src, var);
+    		result += partial;
+    		src = (Uint8*)src + partial;
+    		dst = (Uint8*)dst + partial;
+    	}
+    }
 	return result;
 }
 
@@ -116,12 +122,12 @@ int copytypes (void * dst, void * src, DCB_TYPEDEF * var, int nvars)
  *
  *  Copy one variable using the given type information.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		dst				Pointer to the file object
  *		src				Pointer to the data
  *		var				Pointer to the variable type
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number of bytes actually written
  *
  */
@@ -168,8 +174,8 @@ static int copytype (void * dst, void * src, DCB_TYPEDEF * var)
 			case TYPE_STRUCT:
 				for (; count ; count--)
 				{
-					int partial = copyvars(dst, src, 
-						dcb.varspace_vars[var->Members], 
+					int partial = copyvars(dst, src,
+						dcb.varspace_vars[var->Members],
 						dcb.varspace[var->Members].NVars);
 					src = (Uint8*)src + partial;
 					dst = (Uint8*)dst + partial;

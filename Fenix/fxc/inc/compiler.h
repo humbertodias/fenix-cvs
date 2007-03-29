@@ -55,6 +55,8 @@ typedef struct _expresion_result
     int constant ;
     TYPEDEF type ;
 
+    int count; // Usados para array genericos
+
     Sint32 value ;
     float  fvalue ;
 }

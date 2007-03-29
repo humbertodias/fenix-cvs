@@ -34,18 +34,20 @@
 
 #include "fxi.h"
 
+int keyoffset = 0;
+
 /*
  *	Comparison functions used by sort_variables
  */
 
-int compare_int		(const Sint32 * a, const Sint32 * b)	{ return *a < *b; }
-int compare_dword	(const Uint32 * a, const Uint32 * b)	{ return *a < *b; }
-int compare_word	(const Uint16 * a, const Uint16 * b)	{ return *a < *b; }
-int compare_short   (const Sint16 * a, const Sint16 * b)	{ return *a < *b; }
-int compare_byte    (const Uint8  * a, const Uint8  * b)	{ return *a < *b; }
-int compare_sbyte   (const Sint8  * a, const Sint8  * b)	{ return *a < *b; }
-int compare_float   (const float  * a, const float  * b)	{ return *a < *b; }
-int compare_string  (const int    * a, const int    * b)	{ return strcmp(string_get(*a), string_get(*b)); }
+int compare_int		(const Sint32 * a, const Sint32 * b)	{ return *(Sint32 *)((Uint8 *)a + keyoffset) - *(Sint32 *)((Uint8 *)b + keyoffset); }
+int compare_dword	(const Uint32 * a, const Uint32 * b)	{ return *(Uint32 *)((Uint8 *)a + keyoffset) - *(Uint32 *)((Uint8 *)b + keyoffset); }
+int compare_word	(const Uint16 * a, const Uint16 * b)	{ return *(Uint16 *)((Uint8 *)a + keyoffset) - *(Uint16 *)((Uint8 *)b + keyoffset); }
+int compare_short   (const Sint16 * a, const Sint16 * b)	{ return *(Sint16 *)((Uint8 *)a + keyoffset) - *(Sint16 *)((Uint8 *)b + keyoffset); }
+int compare_byte    (const Uint8  * a, const Uint8  * b)	{ return *(Uint8  *)((Uint8 *)a + keyoffset) - *(Uint8  *)((Uint8 *)b + keyoffset); }
+int compare_sbyte   (const Sint8  * a, const Sint8  * b)	{ return *(Sint8  *)((Uint8 *)a + keyoffset) - *(Sint8  *)((Uint8 *)b + keyoffset); }
+int compare_float   (const float  * a, const float  * b)	{ return *(float  *)((Uint8 *)a + keyoffset) - *(float  *)((Uint8 *)b + keyoffset); }
+int compare_string  (const int    * a, const int    * b)	{ return strcmp(string_get(*(int *)((Uint8 *)a + keyoffset)), string_get(*(int *)((Uint8 *)b + keyoffset))); }
 
 /*
  *  FUNCTION : dcb_typedef_reduce
@@ -55,7 +57,7 @@ int compare_string  (const int    * a, const int    * b)	{ return strcmp(string_
  *  to the definition of a pointer to itself.
  *
  *	Beware: it could cause a type to grow too much. In this case this
- *  function will fail with a gr_error and with no operation performed.
+ *  function will fail with a gr_con_printf and with no operation performed.
  *
  *  PARAMS:
  *      type			Pointer to the type to be converted
@@ -76,7 +78,7 @@ static void dcb_typedef_enlarge(DCB_TYPEDEF * type)
 	}
 	if (i >= MAX_TYPECHUNKS-1)
 	{
-		gr_error ("Tipo de dato demasiado complejo");
+		gr_con_printf ("Tipo de dato demasiado complejo");
 		return;
 	}
 	for (i = MAX_TYPECHUNKS-1 ; i > 0 ; i--)
@@ -171,7 +173,7 @@ static int dcb_typedef_size (const DCB_TYPEDEF * type)
 			}
 			if (maxvar == NULL)
 			{
-				gr_error ("Estructura vacía");
+				gr_con_printf ("Estructura vacía");
 				return 0;
 			}
 
@@ -179,7 +181,7 @@ static int dcb_typedef_size (const DCB_TYPEDEF * type)
 		}
 
 		default:
-			gr_error ("Tipo desconocido");
+			gr_con_printf ("Tipo desconocido");
 			return 0;
 	}
 }
@@ -204,6 +206,8 @@ static int dcb_typedef_size (const DCB_TYPEDEF * type)
 static int sort_variables (void * data, int key_offset, int key_type, int element_size, int elements)
 {
 	int (*compare)(const void *, const void *) = NULL;
+
+    keyoffset = key_offset;
 
 	switch (key_type)
 	{
@@ -235,7 +239,7 @@ static int sort_variables (void * data, int key_offset, int key_type, int elemen
 			compare = compare_float;
 			break;
 		default:
-			gr_error ("Tipo de dato usado como clave de ordenación inválido");
+			gr_con_printf ("Tipo de dato usado como clave de ordenación inválido");
 			return 0;
 	}
 
@@ -263,17 +267,17 @@ int fxi_sort (INSTANCE * my, int * params)
 
 	if (type->BaseType[0] != TYPE_ARRAY)
 	{
-		gr_error ("Sólo se permite ordenar un array de estructuras o valores");
+		gr_con_printf ("Sólo se permite ordenar un array de estructuras o valores");
 		return 0;
 	}
 	if (vars > 1)
 	{
-		gr_error ("Intento de ordenar una estructura con un sólo elemento");
+		gr_con_printf ("Intento de ordenar una estructura con un sólo elemento");
 		return 0;
 	}
 	if (type->Count[0] < 2)
 	{
-		gr_error ("Intento de ordenar un array con un sólo elemento");
+		gr_con_printf ("Intento de ordenar un array con un sólo elemento");
 		return 0;
 	}
 
@@ -322,17 +326,17 @@ int fxi_ksort (INSTANCE * my, int * params)
 
 	if (type->BaseType[0] != TYPE_ARRAY)
 	{
-		gr_error ("Sólo se permite ordenar un array de estructuras o valores");
+		gr_con_printf ("Sólo se permite ordenar un array de estructuras o valores");
 		return 0;
 	}
 	if (vars > 1)
 	{
-		gr_error ("Intento de ordenar una estructura con un sólo elemento");
+		gr_con_printf ("Intento de ordenar una estructura con un sólo elemento");
 		return 0;
 	}
 	if (type->Count[0] < 2)
 	{
-		gr_error ("Intento de ordenar un array con un sólo elemento");
+		gr_con_printf ("Intento de ordenar un array con un sólo elemento");
 		return 0;
 	}
 
@@ -343,7 +347,7 @@ int fxi_ksort (INSTANCE * my, int * params)
 
 	if ((Uint8 *)key_data > (Uint8*)data + element_size || key_data < data)
 	{
-		gr_error ("Intento de ordenar usando una clave externa al primer elemento");
+		gr_con_printf ("Intento de ordenar usando una clave externa al primer elemento");
 		return 0;
 	}
 
@@ -363,8 +367,7 @@ int fxi_ksort (INSTANCE * my, int * params)
 
 	// Do the sorting
 
-	return sort_variables (data, (Uint8*)key_data - (Uint8*)data,
-		copy.BaseType[0], element_size, type->Count[0]);
+	return sort_variables (data, (Uint8*)key_data - (Uint8*)data, copy.BaseType[0], element_size, type->Count[0]);
 }
 
 /**
@@ -399,7 +402,7 @@ int fxi_sort_n (INSTANCE * my, int * params)
 	}
 	if (vars > 1)
 	{
-		gr_error ("Intento de ordenar una estructura con un sólo elemento");
+		gr_con_printf ("Intento de ordenar una estructura con un sólo elemento");
 		return 0;
 	}
 
@@ -464,7 +467,7 @@ int fxi_ksort_n (INSTANCE * my, int * params)
 	}
 	if (vars > 1)
 	{
-		gr_error ("Intento de ordenar una estructura con un sólo elemento");
+		gr_con_printf ("Intento de ordenar una estructura con un sólo elemento");
 		return 0;
 	}
 
@@ -475,7 +478,7 @@ int fxi_ksort_n (INSTANCE * my, int * params)
 
 	if ((Uint8 *)key_data > (Uint8*)data + element_size || key_data < data)
 	{
-		gr_error ("Intento de ordenar usando una clave externa al primer elemento");
+		gr_con_printf ("Intento de ordenar usando una clave externa al primer elemento");
 		return 0;
 	}
 

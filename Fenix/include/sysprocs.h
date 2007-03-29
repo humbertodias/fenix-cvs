@@ -357,7 +357,7 @@ SYSPROC sysprocs[MAX_SYSPROCS] =
     { 0x19F, "SAVE_FPL"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_save_fpl) },
 
     /* Nuevas funciones en la 0.85 */
-    { 0x1A0, "#COPY#"               , "PV++"  , TYPE_POINTER, 4 , SYSMACRO(fxi_copy_struct) },
+    { 0x1A0, "#COPY#"               , "PV++I" , TYPE_POINTER, 5 , SYSMACRO(fxi_copy_struct) },
 
     /* Carga de archivos */
     { 0x1A1, "LOAD_FBM"             , "S"     , TYPE_DWORD  , 1 , SYSMACRO(fxi_load_fbm) },

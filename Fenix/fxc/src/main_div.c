@@ -449,12 +449,18 @@ constants_def[] =
     { "PI",                 180000 },
     { "BACKGROUND",         0 },
     { "SCREEN",             -1 },
+
     { "O_READ",             0 },
     { "O_READWRITE",        1 },
     { "O_RDWR",             1 },
     { "O_WRITE",            2 },
     { "O_ZREAD",            3 },
     { "O_ZWRITE",           4 },
+
+    { "SEEK_SET",           0 },
+    { "SEEK_CUR",           1 },
+    { "SEEK_END",           2 },
+
     { "CD_TRAYEMPTY",       0 },
     { "CD_STOPPED",         1 },
     { "CD_PLAYING",         2 },

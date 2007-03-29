@@ -58,10 +58,11 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
         }
 
         token_next() ;
-
+/*
         if (*t == TYPE_UNDEFINED && token.type == STRING) {
             *t = typedef_base(typedef_new(TYPE_STRING)) ;
         }
+*/
 
         if (token.type == STRING && *t == TYPE_CHAR)
         {
@@ -102,7 +103,7 @@ int compile_array_data (VARSPACE * n, segment * data, int size, int subsize, BAS
             if (*t == TYPE_UNDEFINED)
             {
                 *t = typedef_base (res.type) ;
-                if (*t != TYPE_FLOAT && *t != TYPE_STRING && *t != TYPE_DWORD) {
+                if (*t == TYPE_UNDEFINED) {
                     compile_error (MSG_INCOMP_TYPE) ;
                 }
             }
@@ -295,6 +296,7 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
 
                     } else { /* Initializing normal arrays */
                         int has_parents = 1;
+
                         if (token.type != IDENTIFIER || token.code != identifier_leftp) {
                             has_parents = 0;
                             token_back();
@@ -318,7 +320,7 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
                 if (!res.constant) {
                     compile_error (MSG_CONSTANT_EXP);
                 }
-                segment_add_as (data, res.value, typedef_base(next_type)) ;
+                segment_add_as (data, typedef_base(next_type) == TYPE_FLOAT ? *(int*)&res.fvalue : res.value, typedef_base(next_type)) ;
             }
 
             position++ ;
@@ -743,13 +745,16 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
             }
 
             if (s && token.type == IDENTIFIER && token.code == identifier_equal) {
+                int ii = 1;
                 for (i = 0 ; i < total_count ; i++) {
                     segment_add_from (data, s) ;
                 }
                 i = data->current ;
                 data->current = n->vars[n->count].offset ;
-                compile_struct_data (type.varspace, data, typedef_count(type), 0);
-                data->current = i ;
+                ii = compile_struct_data (type.varspace, data, typedef_count(type), 0);
+                type.chunk[0].count = ii / typedef_members(typeb)->count;
+/* Comentado para poder inicializar arrays de structs sin dimension */
+//                data->current = i;
 
             } else if (token.type == IDENTIFIER && token.code == identifier_equal) {
 /*                if (basetype == TYPE_UNDEFINED)
@@ -815,7 +820,7 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
 
             if (basetype == TYPE_UNDEFINED) {
                 basetype = typedef_base (res.type) ;
-                if (basetype != TYPE_FLOAT && basetype != TYPE_STRING && basetype != TYPE_DWORD && basetype != TYPE_INT) {
+                if (basetype == TYPE_UNDEFINED) {
                     compile_error (MSG_INCOMP_TYPE) ;
                 }
                 set_type (&type, basetype) ;
