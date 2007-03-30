@@ -580,13 +580,7 @@ void instance_update_bbox (INSTANCE * i)
 	y = LOCDWORD(i, COORDY) ;
 
     RESOLXY(i, x, y);
-/*
-	if (LOCDWORD(i, RESOLUTION))
-	{
-		x /= LOCDWORD(i, RESOLUTION) ;
-		y /= LOCDWORD(i, RESOLUTION) ;
-	}
-*/
+
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
 	if (scalex == 100 && scaley == 100)
@@ -632,8 +626,8 @@ void instance_update_bbox (INSTANCE * i)
 
 int instance_visible (INSTANCE * i)
 {
-	if (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK == STATUS_SLEEPING ||
-	    LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK == STATUS_RUNNING)
+	if ((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_SLEEPING ||
+	    (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING)
 	{
 		if (instance_graph(i))
 			return 1;

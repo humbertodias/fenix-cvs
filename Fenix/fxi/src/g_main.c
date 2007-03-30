@@ -1105,13 +1105,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
     y = LOCDWORD(i, COORDY) ;
 
     RESOLXY(i, x, y);
-/*
-    if (LOCDWORD(i, RESOLUTION))
-    {
-        x /= LOCDWORD(i, RESOLUTION) ;
-        y /= LOCDWORD(i, RESOLUTION) ;
-    }
-*/
+
     flags = (LOCDWORD(i, FLAGS) ^ LOCDWORD(i, XGRAPH_FLAGS));
 
     if (LOCDWORD(i, ALPHA) != 255)
