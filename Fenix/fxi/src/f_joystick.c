@@ -29,7 +29,6 @@
  * DESCRIPTION : FXI functions for joystick handling
  */
 
-#include <SDL.h>
 #include "fxi.h"
 
 SDL_Joystick * _joysticks[MAX_JOYS];

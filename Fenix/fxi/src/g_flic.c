@@ -33,14 +33,7 @@
 #include <assert.h>
 #endif
 
-
 #include "fxi.h"
-
-#ifdef TARGET_MAC
-#include <SDL/SDL.h>
-#else
-#include <SDL.h>
-#endif
 
 extern SDL_Color palette[256] ;
 

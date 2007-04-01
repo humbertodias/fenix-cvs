@@ -31,8 +31,6 @@
  * HISTORY:      0.82 - First version
  */
 
-#include <SDL.h>
-
 #include "fxi.h"
 
 

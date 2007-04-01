@@ -529,11 +529,10 @@ expresion_result compile_sublvalue (VARSPACE * from, int base_offset, VARSPACE *
     }
 
     /* Un acceso a un array es un acceso a su primer elemento */
-
+    res.count=1;
     if (typedef_is_array(res.type) && reduce_arrays == 1)
     {
         if (res.type.chunk[1].type != TYPE_CHAR) {
-            res.count=1;
             while (typedef_is_array(res.type)) {
                 res.count *= (typedef_count(res.type) ? typedef_count(res.type) : 1);
                 res.type = typedef_reduce(res.type) ;

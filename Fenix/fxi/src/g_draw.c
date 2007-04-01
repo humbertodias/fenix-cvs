@@ -34,7 +34,7 @@
 #include <math.h>
 #include <stdlib.h>
 
-#include <SDL.h>
+#include "fxi.h"
 
 #include "files.h"
 #include "grlib.h"

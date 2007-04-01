@@ -32,14 +32,13 @@
  *               0.81 - First version of a new blitter
  */
 
+#include "fxi.h"
+
 #include <string.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
 #include <limits.h>
-#include <SDL.h>
-
-#include "fxi.h"
 
 /* Matemáticas de punto fijo, basadas en Allegro */
 
@@ -64,13 +63,13 @@ typedef struct
 {
     int x, y;
 }
-POINT;
+_POINT;
 
 typedef struct
 {
     float x, y;
 }
-POINTF;
+_POINTF;
 
 typedef struct
 {
@@ -81,7 +80,7 @@ typedef struct
 }
 VERTEX;
 
-typedef POINTF VECTOR;
+typedef _POINTF VECTOR;
 
 typedef void (DRAW_SPAN) (GRAPH*,GRAPH*,int,int,int,int,int,int,int);
 typedef void (DRAW_HSPAN)(void *,void *,int,int);
@@ -758,7 +757,7 @@ void draw_hspan_16to16_nocolorkey(Uint16 * scr, Uint16 * tex, int pixels, int in
  */
 
 void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
-                          int angle, int scalex, int scaley, POINTF * corners)
+                          int angle, int scalex, int scaley, _POINTF * corners)
 {
     float center_x, center_y;
     float top_y, bot_y;
@@ -845,8 +844,8 @@ void gr_calculate_corners (GRAPH * dest, int screen_x, int screen_y, int flags,
 void gr_get_bbox (REGION * dest, REGION * clip, int x, int y, int flags,
                   int angle, int scalex, int scaley, GRAPH * gr)
 {
-    POINTF  corners[4];
-    POINT   min, max;
+    _POINTF  corners[4];
+    _POINT   min, max;
     int     i;
 
     /* Calculate the coordinates of each corner in the graphic */
@@ -896,8 +895,8 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
                        int angle, int scalex, int scaley,
                        GRAPH * gr)
 {
-    POINTF  corners[4];
-    POINT   min, max;
+    _POINTF  corners[4];
+    _POINT   min, max;
     VERTEX  vertex[4];
     int     i;
     float   half_texel_size;
@@ -1272,8 +1271,8 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
 void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH * gr)
 {
-    POINT   min, max;
-    POINT   center;
+    _POINT   min, max;
+    _POINT   center;
     int     x, y, s, t, p, l, i;
     void *  tex;
     void *  scr;

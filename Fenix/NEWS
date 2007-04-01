@@ -3,10 +3,21 @@
 - Agregado de mnomicos para operaciones de modulo con unsigned word, unsigned byte y unsigned.
 - Fix a problema que requeria especificar tipo de dato en inicializacion de array. (Generico)
 - Correccion y optimizacion de funciones QUICKSORT, KSORT, SORT (en todas sus formas)
-- Se corrige copy de structuras, se cambia el prototipo de la funcion #COPY#, se le agrega un parametro que define la cantidad de ocurrencias (array) de la structura
+- Se corrige copy de estructuras, se cambia el prototipo de la funcion #COPY#, se le agrega un parametro que define la cantidad de ocurrencias (array) de la structura
 - Se corrige inicializacion de segmentos float en structura o array de structura, antes no eran tomados dichos valores.
 - Se corrige inicializacion arrays de structs sin dimension (dimensionado automatico)
 - Se agregan constantes SEEK_SET, SEEK_CUR y SEEK_END
+- Correccion en problema de dibujado de procesos, al no detectar bien el estado del mismo
+- Correcciones varias en el manejo de estructuras
+- Nuevos comandos en la consola de debug:
+    DOFRAME             Continua la ejecucion de todos los procesos,
+                        hasta el siguiente frame y retorna a la consola de debug
+
+    RUN proc [args]     Ejecuta un proceso
+    KILL proc           Elimina un proceso
+    WEAKUP proc         Despierta un proceso
+    SLEEP proc          Duerme un proceso
+    FREEZE proc         Congela un proceso
 
 0.90.2
 - Evento ONEXIT, permite especificar codigo que se ejecuta cuando un proceso muere o termina

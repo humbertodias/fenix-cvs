@@ -29,7 +29,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-#include <SDL.h>
+
 #include "fxi.h"
 
 void scale_normal2x(Uint8 *srcPtr, Uint32 srcPitch, Uint8 *dstPtr, Uint32 dstPitch, int width, int height)

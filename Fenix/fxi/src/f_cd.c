@@ -29,8 +29,6 @@
  * DESCRIPTION : FXI functions for CD handling
  */
 
-#include <SDL.h>
-
 #include "fxi.h"
 
 static SDL_CD * sdl_cd = NULL;

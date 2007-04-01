@@ -35,7 +35,6 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <SDL.h>
 #include "fxi.h"
 #include "dcb.h"
 

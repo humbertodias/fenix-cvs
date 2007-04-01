@@ -51,6 +51,7 @@ void mnemonic_dump (int i, int param);
 int must_exit = 0 ;
 int force_debug = 0 ;
 int debug_next = 0 ;
+int debug_on_frame = 0;
 
 int trace_sentence  = -1;
 INSTANCE * trace_instance = NULL;
@@ -91,7 +92,7 @@ void stack_dump()
 
 static int freevars(void * data, DCB_VAR * var, int nvars);
 static int freetype(int * data, DCB_TYPEDEF * var);
-static void freestrings( PROCDEF * proc, int * data );
+/*static */void freestrings( PROCDEF * proc, int * data );
 
 static int freevars(void * data, DCB_VAR * var, int nvars)
 {
@@ -174,7 +175,7 @@ static int freetype(int * data, DCB_TYPEDEF * var)
 	return result;
 }
 
-static void freestrings( PROCDEF * proc, int * data )
+/*static */void freestrings(PROCDEF * proc, int * data)
 {
     // Splinter, descarto todas las strings privadas
     int i, s = 0, r;
@@ -300,6 +301,11 @@ void instance_go_all ()
                 gprof_begin ("Interpreter");
 
                 gr_advance_timers() ;
+
+                if (debug_on_frame) {
+                    debug_on_frame = 0;
+                    show_console = 1;
+                }
 
                 continue ;
             }

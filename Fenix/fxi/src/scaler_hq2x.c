@@ -29,7 +29,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-#include <SDL.h>
+
 #include "fxi.h"
 
 #define PIXEL00_0	*(q) = w5;

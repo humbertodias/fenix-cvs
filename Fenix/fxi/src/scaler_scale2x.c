@@ -50,7 +50,7 @@ extern int MMX_available;
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-#include <SDL.h>
+
 #include "fxi.h"
 
 /* Suggested in "Intel Optimization" for Pentium II */

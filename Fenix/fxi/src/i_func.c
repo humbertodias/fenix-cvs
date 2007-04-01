@@ -58,8 +58,6 @@
 #include <string.h>
 #include <math.h>
 #include <time.h>
-#include <SDL.h>
-#include <SDL_syswm.h>
 
 #include "fxi.h"
 #include "fmath.h"

@@ -40,8 +40,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <SDL.h>
-
 #include "fxi.h"
 
 /* Fast macros for color component extraction from a 16 bits value */

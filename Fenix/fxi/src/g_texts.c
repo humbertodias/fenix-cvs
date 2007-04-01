@@ -42,7 +42,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <SDL.h>
+
 #include "fxi.h"
 
 #define MAX_TEXTS 512

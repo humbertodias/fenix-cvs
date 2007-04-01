@@ -35,7 +35,6 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <SDL.h>
 #include "fxi.h"
 #include "dcb.h"
 
@@ -52,28 +51,37 @@
 #define COMMAND_HISTORY 64
 
 #define HELPTXT \
-            "¬02Process Info¬07\n"                                      \
+            "¬02Process Info¬07\n"                                          \
             "¬04INSTANCES      ¬07  List all running processes\n"           \
             "¬04GLOBALS        ¬07  Show global vars with values\n"         \
             "¬04LOCALS proc    ¬07  Show a process's local vars\n"          \
             "¬04PRIVATES proc  ¬07  Show a process's private vars\n"        \
             "¬04PUBLICS proc   ¬07  Show a process's public vars\n"         \
-            "\n" \
-            "¬02Debugging Commands¬07\n"                                  \
+            "\n"                                                            \
+            "¬02Debugging Commands¬07\n"                                    \
             "¬04TRACE          ¬07  Execute one instruction and Debug\n"    \
             "¬04BREAK          ¬07  List breakpoints\n"                     \
             "¬04BREAK proc     ¬07  Add a breakpoint on process execution\n"\
             "¬04DELETE proc    ¬07  Delete a breakpoint\n"                  \
             "¬04CONTINUE       ¬07  Continue the execution\n"               \
-            "\n" \
-            "¬02Misc¬07\n"                                  \
+            "¬04DOFRAME        ¬07  Continue to next frame\n"               \
+            "\n"                                                            \
+            "¬02Misc¬07\n"                                                  \
             "¬04SHOW expression¬07  Evaluate and show some expression\n"    \
             "¬04STRINGS        ¬07  Show all strings in memory\n"           \
             "¬04VARS           ¬07  Show internals vars\n"                  \
             "¬04QUIT           ¬07  Kill the program and exit\n\n"          \
+            "\n"                                                            \
+            "¬02Process Interaction¬07\n"                                   \
+            "¬04RUN proc [args]¬07  Run a process\n"                        \
+            "¬04KILL proc      ¬07  Kill a process\n"                       \
+            "¬04WEAKUP proc    ¬07  Weakup a process\n"                     \
+            "¬04SLEEP proc     ¬07  Sleep a process\n"                      \
+            "¬04FREEZE proc    ¬07  Freeze a process\n"                     \
+            "\n"                                                            \
             "You can evaluate free expressions in the console,\n"           \
-            "and you can see or change local, public and private vars\n"    \
-            "using the '.' operator (65535.X, MAIN.X, etc.)\n"
+            "and you can see/change local, public and private vars\n"       \
+            "using the '.' operator (pe: 65535.X, MAIN.X, etc.)\n"
 
 /* ---------------------------------------------------------------------- */
 
@@ -108,6 +116,7 @@ static int  console_showcolor = 0xffffff;
 /* Trace */
 extern int      force_debug;
 extern int      debug_next;
+extern int      debug_on_frame;
 
 extern int      trace_sentence;
 extern INSTANCE * trace_instance;
@@ -453,13 +462,14 @@ void gr_con_draw()
     }
 
     if (console_showing && trace_sentence != -1) {
-        if (trace_instance && dcb.sourcecount[trace_sentence >> 24]) {
+        if (trace_instance && instance_exists(trace_instance) && dcb.sourcecount[trace_sentence >> 24]) {
             gr_con_printf("[%s(%d):%d]\n%s",
                     (trace_instance->inproc ? trace_instance->inproc : trace_instance->proc)->name,
                     LOCDWORD(trace_instance, PROCESS_ID),
                     trace_sentence & 0xFFFFFF,
                     dcb.sourcelines [trace_sentence >> 24] [(trace_sentence & 0xFFFFFF)-1]) ;
         }
+        debug_on_frame = 0;
         force_debug = 0;
         debug_next = 0;
         trace_sentence = -1;
@@ -1354,6 +1364,58 @@ static char * eval_expression(const char * here, int interactive)
 }
 
 /* ---------------------------------------------------------------------- */
+extern void freestrings(PROCDEF * proc, int * data);
+
+INSTANCE * findproc(char * action, char * ptr)
+{
+    INSTANCE * i = NULL;
+    char * aptr;
+    int procno;
+    int n;
+
+    if (*ptr)
+    {
+        if (*ptr >= '0' && *ptr <= '9')
+        {
+            procno = atoi(ptr);
+            for (i = first_instance ; i ; i = i->next)
+                if (LOCDWORD(i, PROCESS_ID) == procno)
+                    break;
+            if (!i) {
+                gr_con_printf ("Instance %d does not exist", procno);
+                return NULL;
+            }
+        }
+        else
+        {
+            aptr = action;
+            while (ISWORDCHAR(*ptr)) {
+                *aptr++ = TOUPPER(*ptr); ptr++;
+            }
+            *aptr = 0;
+
+            for (n = 0 ; n < (int)dcb.data.NID ; n++)
+                if (strcmp(dcb.id[n].Name, action) == 0)
+                    break;
+            for (procno = 0 ; procno < (int)dcb.data.NProcs ; procno++)
+                if (dcb.proc[procno].data.ID == dcb.id[n].Code)
+                    break;
+            if (procno == (int)dcb.data.NProcs) {
+                gr_con_printf ("Unknown process %s", action);
+                return NULL;
+            }
+            for (i = first_instance ; i ; i = i->next)
+                if (i->proc->type == procno)
+                    break;
+            if (!i) {
+                gr_con_printf ("No instance of process %s created\n", action);
+                return NULL;
+            }
+        }
+    }
+
+    return (i);
+}
 
 void gr_con_do (const char * command)
 {
@@ -1389,12 +1451,24 @@ void gr_con_do (const char * command)
     {
         show_console = 0;
         force_debug = 0;
+        debug_next = 0;
+        return ;
+    }
+
+    if (strcmp (action, "DOFRAME") == 0)
+    {
+        show_console = 0;
+        debug_on_frame = 1;
+        force_debug = 0;
+        debug_next = 0;
         return ;
     }
 
     if (strcmp (action, "TRACE") == 0)
     {
         show_console = 0;
+        debug_on_frame = 0;
+        force_debug = 0;
         debug_next = 1;
         return ;
     }
@@ -1408,8 +1482,12 @@ void gr_con_do (const char * command)
                 for (i = first_instance ; i ; i = i->next)
                     if (LOCDWORD(i, PROCESS_ID) == procno)
                         break;
-                if (!i) gr_con_printf ("Instance %d does not exist", procno);
-                i->breakpoint = 1;
+                if (!i) {
+                    gr_con_printf ("Instance %d does not exist", procno);
+                } else {
+                    i->breakpoint = 1;
+                    gr_con_printf ("Ok");
+                }
             }
             else
             {
@@ -1421,7 +1499,12 @@ void gr_con_do (const char * command)
 
                 if (*action) {
                     p = procdef_get_by_name(action);
-                    if (p) p->breakpoint = 1;
+                    if (!p) {
+                        gr_con_printf ("Process type %d does not exist", procno);
+                    } else {
+                        p->breakpoint = 1;
+                        gr_con_printf ("Ok");
+                    }
                 }
             }
         } else {
@@ -1463,8 +1546,12 @@ void gr_con_do (const char * command)
                 for (i = first_instance ; i ; i = i->next)
                     if (LOCDWORD(i, PROCESS_ID) == procno)
                         break;
-                if (!i) gr_con_printf ("Instance %d does not exist", procno);
-                i->breakpoint = 0;
+                if (!i) {
+                    gr_con_printf ("Instance %d does not exist", procno);
+                } else {
+                    i->breakpoint = 0;
+                    gr_con_printf ("Ok");
+                }
             }
             else
             {
@@ -1475,7 +1562,12 @@ void gr_con_do (const char * command)
                 *aptr = 0;
 
                 p = procdef_get_by_name(action);
-                if (p) p->breakpoint = 0;
+                if (!p) {
+                    gr_con_printf ("Process type %d does not exist", procno);
+                } else {
+                    p->breakpoint = 0;
+                    gr_con_printf ("Ok");
+                }
             }
         }
         return ;
@@ -1510,53 +1602,16 @@ void gr_con_do (const char * command)
         int show_locals = action[0] == 'L';
         int show_public = action[0] == 'P' && action[1] == 'U' ;
 
-        if (*ptr)
-        {
-            if (*ptr >= '0' && *ptr <= '9')
-            {
-                procno = atoi(ptr);
-                for (i = first_instance ; i ; i = i->next)
-                    if (LOCDWORD(i, PROCESS_ID) == procno)
-                        break;
-                if (i == 0)
-                {
-                    gr_con_printf ("Instance %d does not exist", procno);
-                    return;
-                }
-            }
-            else
-            {
-                aptr = action;
-                while (ISWORDCHAR(*ptr)) {
-                    *aptr++ = TOUPPER(*ptr); ptr++;
-                }
-                *aptr = 0;
+        i = findproc(action, ptr);
 
-                for (n = 0 ; n < (int)dcb.data.NID ; n++)
-                    if (strcmp(dcb.id[n].Name, action) == 0)
-                        break;
-                for (procno = 0 ; procno < (int)dcb.data.NProcs ; procno++)
-                    if (dcb.proc[procno].data.ID == dcb.id[n].Code)
-                        break;
-                if (procno == (int)dcb.data.NProcs)
-                {
-                    gr_con_printf ("Unknown process %s", action);
-                    return;
-                }
-                for (i = first_instance ; i ; i = i->next)
-                    if (i->proc->type == procno)
-                        break;
-                if (i == 0)
-                {
-                    gr_con_printf ("No instance of process %s created\n", action);
-                    return;
-                }
-            }
-        }
-
-        if (show_public) {
-            if (i == 0)
+        if (show_locals) {
+            for (var = 0 ; var < dcb.data.NLocVars ; var++)
             {
+                DCB_VAR * v = &dcb.locvar[var] ;
+                show_var (*v, 0, i ? (char*)i->locdata + v->Offset : 0, "[LOCAL]", 0) ;
+            }
+        } else if (show_public) {
+            if (!i) {
                 gr_con_printf ("Use: PUBLICS process");
                 return;
             }
@@ -1570,15 +1625,8 @@ void gr_con_do (const char * command)
                     show_var (*v, 0, (char*)i->pubdata + v->Offset, "[PUBLIC]", 0) ;
                 }
             }
-        } else if (show_locals) {
-            for (var = 0 ; var < dcb.data.NLocVars ; var++)
-            {
-                DCB_VAR * v = &dcb.locvar[var] ;
-                show_var (*v, 0, i ? (char*)i->locdata + v->Offset : 0, "[LOCAL]", 0) ;
-            }
         } else {
-            if (i == 0)
-            {
+            if (!i) {
                 gr_con_printf ("Use: PRIVATES process");
                 return;
             }
@@ -1619,6 +1667,112 @@ void gr_con_do (const char * command)
 
             }
         }
+        return ;
+    }
+
+    if (strncmp (action, "RUN", 3) == 0)
+    {
+        if (*ptr) {
+            aptr = action;
+            while (ISWORDCHAR(*ptr)) {
+                *aptr++ = TOUPPER(*ptr); ptr++;
+            }
+            *aptr = 0;
+
+            if (*action) {
+                int i;
+                INSTANCE * inst ;
+                p = procdef_get_by_name(action);
+                if (p) {
+
+                    token_ptr = ptr ;
+                    gr_con_printf ("%s\n", ptr );
+                    inst = instance_new (p, NULL);
+
+                    for ( i=0; i < p->params; i++ ){
+                        int type = dcb.proc[p->type].privar[i].Type.BaseType[0];
+                        get_token() ;
+                        eval_subexpression() ;
+
+                        if (result.type == T_VARIABLE)
+                            var2const();
+
+                        switch(result.type){
+                            case T_CONSTANT:
+                                switch(type){
+                        			case    TYPE_FLOAT:
+                                            PRIDWORD(inst, 4*i) = *(int *)&result.value ;
+                        				    break;
+
+                        			case    TYPE_INT:
+                        			case    TYPE_DWORD:
+                        			case    TYPE_POINTER:
+                        			case    TYPE_SHORT:
+                        			case    TYPE_WORD:
+                        			case    TYPE_BYTE:
+                        			case    TYPE_SBYTE:
+                        		    case    TYPE_CHAR:
+                                            PRIDWORD(inst, 4*i) = (int) result.value ;
+                        				    break;
+
+                        			case    TYPE_STRING:
+                        			default:
+                                            freestrings(p, inst->pridata);
+                                            instance_destroy(inst);
+                                            gr_con_printf("Invalid argument %d\n", i);
+                                            return;
+                                }
+                                break;
+
+                            case T_STRING:
+                                PRIDWORD(inst, 4*i) = (int) string_new(result.name) ;
+                                string_use(PRIDWORD(inst, 4*i));
+                                break;
+
+                            case T_VARIABLE:
+                            default:
+                                freestrings(p, inst->pridata);
+                                instance_destroy(inst);
+                                gr_con_printf("Invalid argument %d\n", i);
+                                return;
+                        }
+                    }
+                    gr_con_printf("Process %s is executed!\n", p->name );
+                } else {
+                    gr_con_printf("Process %s not found!\n", p->name );
+                }
+                return;
+            }
+        }
+    }
+
+    if (strncmp (action, "KILL", 4) == 0 ||
+        strncmp (action, "SLEEP", 5) == 0 ||
+        strncmp (action, "WEAKUP", 6) == 0 ||
+        strncmp (action, "FREEZE", 6) == 0 )
+    {
+        char act=*action;
+        i = findproc(action, ptr);
+        if (!i) return;
+
+        switch (act) {
+            case 'K':
+                LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_KILLED ;
+                break;
+
+            case 'W':
+                LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_RUNNING ;
+                break ;
+
+            case 'S':
+                LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_SLEEPING ;
+                break ;
+
+            case 'F':
+                LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_FROZEN ;
+                break;
+        }
+        gr_con_printf ("Ok\n");
         return ;
     }
 

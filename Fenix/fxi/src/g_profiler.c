@@ -42,7 +42,6 @@
 #include <math.h>
 #include <limits.h>
 
-#include <SDL.h>
 #include <fxi.h>
 
 typedef struct

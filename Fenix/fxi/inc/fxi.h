@@ -47,6 +47,11 @@
 #else
 #include <SDL.h>
 #endif
+
+#include <SDL_keysym.h>
+#include <SDL_thread.h>
+#include <SDL_syswm.h>
+
 #include "files.h"
 #include "xctype.h"
 

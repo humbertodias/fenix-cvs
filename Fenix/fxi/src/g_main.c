@@ -47,10 +47,6 @@
 #include <assert.h>
 #endif
 
-
-#include <SDL.h>
-#include <SDL_keysym.h>
-
 #include "fxi.h"
 #include "dcb.h"
 #include "grlib.h"
@@ -709,6 +705,8 @@ static void do_events ()
                         if (show_console) {
                             show_profile = 0;
                             force_debug = 1;
+                        } else {
+                            force_debug = 0;
                         }
                         background_dirty = 1;
                         break ;

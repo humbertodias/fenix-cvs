@@ -32,8 +32,6 @@
 
 #include <stdlib.h>
 #include "fxi.h"
-#include "SDL.h"
-#include "SDL_thread.h"
 
 
 typedef struct {

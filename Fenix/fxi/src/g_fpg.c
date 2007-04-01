@@ -34,8 +34,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <SDL.h>
-
 #ifdef WIN32
 #include <windows.h>
 #endif

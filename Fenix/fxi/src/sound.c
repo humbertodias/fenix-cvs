@@ -39,8 +39,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "fxi.h"
-#include <SDL.h>
+
 
 
 int sound_active=0;     //variable para comprobar si el sonido está activado.
