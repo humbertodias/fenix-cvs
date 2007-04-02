@@ -312,6 +312,9 @@ void bitmap_set_cpoint (GRAPH * map, Uint32 point, int x, int y)
 
 void bitmap_destroy (GRAPH * map)
 {
+    if (!map)
+        return;
+
 	if (map->prev)
 		map->prev->next = map->next;
 

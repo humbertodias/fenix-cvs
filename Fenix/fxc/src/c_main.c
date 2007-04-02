@@ -514,14 +514,14 @@ void compile_process ()
         token_next() ;
     }
 
-    while (token.code == identifier_pointer || token.code == identifier_multiply) { /* Salto el indentificador POINTER */
-        tcode = token.code ;
-        token_next() ;
-    }
-
     if (identifier_is_basic_type(token.code)) { /* Salto identificador de tipo basico */
         tcode = token.code;
         token_next();
+    }
+
+    while (token.code == identifier_pointer || token.code == identifier_multiply) { /* Salto el indentificador POINTER */
+        tcode = token.code ;
+        token_next() ;
     }
 
     // Check if the process name is valid

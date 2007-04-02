@@ -119,7 +119,7 @@ typedef struct
 	FLIC_FRAME	* frame ;
 	Uint32		frame_reserved ;
 
-	GRAPH          * bitmap ;
+	GRAPH       * bitmap ;
 
 	file		* fp ;
 

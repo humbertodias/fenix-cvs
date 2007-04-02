@@ -113,44 +113,35 @@ FLIC * flic_open (const char * filename)
 
 static FLIC * flic_do_delta (FLIC * flic)
 {
-	GRAPH     * bitmap = flic->bitmap ;
-	int          first_line, line_count ;
-	Uint8        * ptr, * optr, * loptr, packet_count ;
+	GRAPH       * bitmap = flic->bitmap ;
+	int         first_line, line_count ;
+	Uint8       * ptr, * optr, * loptr, packet_count ;
+	int         size;
 
 	first_line = flic->chunk->delta_fli.first_line ;
 	line_count = flic->chunk->delta_fli.line_count ;
 	ptr        = flic->chunk->delta_fli.data ;
 
-	optr = (Uint8 *)bitmap->data + bitmap->pitch * first_line ;
+	loptr = (Uint8 *)bitmap->data + bitmap->pitch * first_line ;
 
 	while (line_count-- > 0)
 	{
+        optr = loptr ;
+        loptr += bitmap->pitch ;
 		packet_count = *ptr++ ;
-		loptr        = optr ;
 
-		while (packet_count--)
-		{
+		while (packet_count--) {
 			optr += *ptr++ ;
-
-			if (*ptr == 0)
-			{
-				ptr++ ;
+			size = *(Sint8 *)ptr++ ;
+            if (size > 0) {
+				memcpy (optr, ptr, size) ;
+			    ptr += size ;
+			} else if (size < 0) {
+                size = -size ;
+				memset (optr, *ptr++, size) ;
 			}
-			else if ((Sint8)*ptr > 0)
-			{
-				memcpy (optr, ptr+1, *ptr) ;
-				optr += *ptr ;
-				ptr += 1 + *ptr ;
-			}
-			else
-			{
-				memset (optr, ptr[1], -(Sint8)*ptr) ;
-				optr += -(Sint8)*ptr ;
-				ptr += 2 ;
-			}
+			optr += size ;
 		}
-
-		optr = loptr + bitmap->width ;
 	}
 
 	return flic ;
@@ -158,14 +149,14 @@ static FLIC * flic_do_delta (FLIC * flic)
 
 static FLIC * flic_do_delta_flc (FLIC * flic)
 {
-	GRAPH     * bitmap = flic->bitmap ;
-	int          line_count ;
-	Uint16     * ptr, opcode, line_skip ;
-	Uint8      * optr , * loptr;
-	Uint8        skip_count ;
-	Sint8        data_count ;
+	GRAPH   * bitmap = flic->bitmap ;
+	int     line_count ;
+	Uint16  * ptr, opcode ;
+	Uint8   * optr, * loptr ;
+	Sint8   data_count ;
 
 	ptr = (Uint16 *)flic->chunk->raw.data ;
+
 	line_count = *ptr++ ;
 
 	optr = bitmap->data ;
@@ -174,53 +165,46 @@ static FLIC * flic_do_delta_flc (FLIC * flic)
 	{
 		opcode = *ptr++ ;
 
-		if ((opcode & 0xC000) == 0x8000)
-		{
-			optr[bitmap->width-1] = (opcode & 0xFF) ;
-			continue ;
-		}
-		if ((opcode & 0xC000) == 0xC000)
-		{
-			line_skip = -(Sint16)opcode;
-			optr += bitmap->pitch * line_skip ;
-			continue ;
-		}
-		if ((opcode & 0xC000) == 0x4000)
-		{
-			flic_destroy (flic) ;
-			return 0 ;
-		}
+		switch (opcode & 0xC000) {
+		    case 0x0000:
+		        loptr = optr ;
+        		while (opcode-- > 0) {
+        			optr += *(Uint8 *)ptr ;
+        			data_count = *((Sint8 *)ptr + 1) ;
+        			ptr++ ;
 
-		loptr = optr ;
+        			if (data_count > 0) {
+        				memcpy (optr, ptr, (int)data_count * 2) ;
+        				ptr += data_count ;
+        			    optr += data_count * 2 ;
+        			} else if (data_count < 0) {
+        				data_count = -data_count ;
+        				while (data_count--)
+        				{
+        					*optr++ = (*ptr & 0xFF) ;
+        					*optr++ = (*ptr >> 8) ;
+        				}
+        				ptr++ ;
+        			}
+        		}
 
-		while (opcode-- > 0)
-		{
-			skip_count = *(Uint8 *)ptr ;
-			data_count = *((Sint8 *)ptr + 1) ;
-			optr += skip_count ;
-			ptr++ ;
+                optr = loptr ;
+                optr += bitmap->width ;
+        		line_count-- ;
+                break ;
 
-			if (data_count > 0)
-			{
-				memcpy (optr, ptr, (int)data_count*2) ;
-				ptr  += data_count ;
-				optr += 2*(int)data_count ;
-			}
-			else
-			{
-				data_count = -data_count ;
-				while (data_count--)
-				{
-					*optr++ = (*ptr & 0xFF) ;
-					*optr++ = (*ptr >> 8) ;
-				}
-				ptr ++ ;
-			}
-		}
+		    case 0x4000:
+    			flic_destroy (flic) ;
+    			return 0 ;
 
-		optr = loptr ;
-		optr += bitmap->width ;
-		line_count-- ;
+		    case 0x8000:
+    			optr[bitmap->width-1] = (opcode & 0xFF) ;
+    			break ;
+
+		    case 0xC000:
+                optr += bitmap->pitch * -(Sint16)opcode;
+    			break ;
+        }
 	}
 
 	return flic ;
@@ -233,7 +217,7 @@ static FLIC * flic_do_color (FLIC * flic)
 	int copy_count ;
 	SDL_Color * color ;
 
-	ptr        = flic->chunk->raw.data ;
+	ptr = flic->chunk->raw.data ;
 
 	packet_count = *(Uint16 *)ptr ;
 	ptr += 2 ;
@@ -244,20 +228,15 @@ static FLIC * flic_do_color (FLIC * flic)
 		copy_count = *ptr++ ;
 		if (copy_count < 1) copy_count = 256 ;
 
-		if (flic->chunk->header.type == CHUNK_COLOR_64)
-		{
-			while (copy_count--)
-			{
+		if (flic->chunk->header.type == CHUNK_COLOR_64) {
+			while (copy_count--) {
 				color->r = (*ptr++ << 2) ;
 				color->g = (*ptr++ << 2) ;
 				color->b = (*ptr++ << 2) ;
 				color++ ;
 			}
-		}
-		else
-		{
-			while (copy_count--)
-			{
+		} else {
+			while (copy_count--) {
 				color->r = *ptr++ ;
 				color->g = *ptr++ ;
 				color->b = *ptr++ ;
@@ -273,46 +252,35 @@ static FLIC * flic_do_color (FLIC * flic)
 
 static FLIC * flic_do_brun (FLIC * flic)
 {
-	GRAPH     * bitmap = flic->bitmap ;
-	int          line_count ;
-	Uint8      * ptr, * optr, * loptr, packet_count ;
-	Uint16	     remaining_width ;
+	GRAPH       * bitmap = flic->bitmap ;
+	int         line_count ;
+	Uint8       * ptr, * optr, * loptr ;
+	Uint16	    remaining_width ;
+	int         size;
 
 	ptr        = flic->chunk->raw.data ;
-	optr       = bitmap->data ;
+	loptr      = bitmap->data ;
 	line_count = bitmap->height ;
 
-	while (line_count-- > 0)
+	while (line_count--)
 	{
-		packet_count = *ptr++ ;
-		loptr        = optr ;
-
+        optr = loptr;
+		loptr += bitmap->pitch ;
+        ptr++ ;
 		remaining_width = bitmap->width ;
 
-		while (remaining_width > 0)
-		{
-			if (*ptr == 0)
-			{
-				ptr++ ;
+		while (remaining_width > 0) {
+            size = *(Sint8 *)ptr++;
+            if (size < 0) {
+                size = -size;
+				memcpy (optr, ptr, size) ;
+				ptr += size ;
+			} else if (size > 0) {
+				memset (optr, *ptr++, size) ;
 			}
-			else if ((Sint8)*ptr < 0)
-			{
-				memcpy (optr, ptr+1, -(Sint8)*ptr) ;
-				optr += -(Sint8)*ptr ;
-				remaining_width -= -(Sint8)*ptr ;
-				ptr += 1 + -(Sint8)*ptr ;
-			}
-			else
-			{
-				memset (optr, ptr[1], *ptr) ;
-				optr += *ptr ;
-				remaining_width -= *ptr ;
-				ptr += 2 ;
-			}
+			optr += size ;
+			remaining_width -= size ;
 		}
-		assert (remaining_width == 0) ;
-
-		optr = loptr + bitmap->width ;
 	}
 
 	return flic ;
@@ -329,8 +297,7 @@ static FLIC * flic_do_chunk (FLIC * flic)
 		case CHUNK_BLACK:
 			for (y = 0 ; y < flic->bitmap->height ; y++)
 			{
-				memset ((Uint8 *)flic->bitmap->data + flic->bitmap->pitch * y,
-						0, flic->bitmap->height) ;
+				memset ((Uint8 *)flic->bitmap->data + flic->bitmap->pitch * y, 0, flic->bitmap->pitch) ;
 			}
 			break ;
 
@@ -339,7 +306,7 @@ static FLIC * flic_do_chunk (FLIC * flic)
 			{
 				memcpy ((Uint8 *)flic->bitmap->data + flic->bitmap->pitch * y,
 						flic->chunk->raw.data + flic->bitmap->width * y,
-						flic->bitmap->height) ;
+						flic->bitmap->width) ;
 			}
 			break ;
 
@@ -392,78 +359,73 @@ FLIC * flic_do_frame (FLIC * flic)
 		flic->current_frame = 1 ;
 		flic->finished = 1 ;
 		return flic ;
+
 	} else {
+    	do
+    	{
+    		/* Recupera información del siguiente chunk del fichero */
 
-	do
-	{
-		/* Recupera información del siguiente chunk del fichero */
+    		if (!file_read (flic->fp, flic->frame, sizeof(FLIC_FRAME))) {
+    			flic_destroy (flic) ;
+    			return 0 ;
+    		}
 
-		if (!file_read (flic->fp, flic->frame, sizeof(FLIC_FRAME)))
-		{
-			flic_destroy (flic) ;
-			return 0 ;
-		}
-		if (flic->frame->type != CHUNK_FRAME &&
-		    flic->frame->type != CHUNK_PREFIX)
-		{
-			/* Tipo de frame incorrecto */
-			flic_destroy (flic) ;
-			return 0 ;
-		}
-		if (flic->frame->size < sizeof(FLIC_FRAME))
-		{
-			/* Fichero corrupto */
-			flic_destroy (flic) ;
-			return 0;
-		}
+    		if (flic->frame->type != CHUNK_FRAME &&
+    		    flic->frame->type != CHUNK_PREFIX) {
+    			/* Tipo de frame incorrecto */
+    			flic_destroy (flic) ;
+    			return 0 ;
+    		}
 
-		/* Rserva la memoria necesaria y carga el chunk */
+    		if (flic->frame->size < sizeof(FLIC_FRAME))
+    		{
+    			/* Fichero corrupto */
+    			flic_destroy (flic) ;
+    			return 0;
+    		}
 
-		if (flic->frame_reserved < flic->frame->size)
-		{
-			flic->frame_reserved = flic->frame->size ;
-			flic->frame = (FLIC_FRAME *) realloc (flic->frame,
-					flic->frame_reserved) ;
+    		/* Reserva la memoria necesaria y carga el chunk */
 
-			if (!flic->frame)
-			{
-				/* Error: sin memoria */
-				file_close (flic->fp) ;
-				free (flic) ;
-				return 0 ;
-			}
-		}
+    		if (flic->frame_reserved < flic->frame->size)
+    		{
+    			flic->frame_reserved = flic->frame->size ;
+    			flic->frame = (FLIC_FRAME *) realloc (flic->frame, flic->frame_reserved) ;
 
-		if (flic->frame->size > sizeof(FLIC_FRAME))
-		if (!file_read (flic->fp, &flic->frame[1],
-				flic->frame->size - sizeof(FLIC_FRAME)) )
-		{
-			flic_destroy (flic) ;
-			return 0 ;
-		}
-	}
-	while (flic->frame->type != CHUNK_FRAME) ;
+    			if (!flic->frame)
+    			{
+    				/* Error: sin memoria */
+    				file_close (flic->fp) ;
+    				free (flic) ;
+    				return 0 ;
+    			}
+    		}
 
-	/* Procesa cada sub-chunk */
+            /* If it's a prefix frame, skip it. */
 
-	flic->chunk = (FLIC_CHUNK *) &flic->frame[1] ;
+    		if (flic->frame->size > sizeof(FLIC_FRAME)) {
+        		if (!file_read (flic->fp, &flic->frame[1], flic->frame->size - sizeof(FLIC_FRAME)))
+        		{
+        			flic_destroy (flic) ;
+        			return 0 ;
+        		}
+        	}
+    	}
+    	while (flic->frame->type != CHUNK_FRAME) ;
 
-	for (chunkno = 0 ; chunkno < flic->frame->chunks ; chunkno++)
-	{
-		if (flic_do_chunk (flic) == 0)
-			return 0 ;
+    	/* Procesa cada sub-chunk */
 
-		flic->chunk = (FLIC_CHUNK *)
-			(  ((Uint8 *)flic->chunk) + flic->chunk->header.size  ) ;
-	}
+    	flic->chunk = (FLIC_CHUNK *) &flic->frame[1] ;
 
-	flic->last_frame_ms += flic->speed_ms ;
-	ms = SDL_GetTicks() ;
-	if (flic->last_frame_ms < ms)
-	{
-		return flic_do_frame (flic) ;
-	}
-	return flic ;
+    	for (chunkno = 0 ; chunkno < flic->frame->chunks ; chunkno++)
+    	{
+    		if (!flic_do_chunk(flic))
+    			return 0 ;
+
+    		flic->chunk = (FLIC_CHUNK *) (((Uint8 *)flic->chunk) + flic->chunk->header.size) ;
+    	}
+
+    	flic->last_frame_ms += flic->speed_ms ;
+    	return flic ;
 	}
 }
 

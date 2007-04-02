@@ -1090,16 +1090,6 @@ static int fxi_unload_map (INSTANCE * my, int * params)
 {
     GRAPH * map ;
 
-    if (params[0] == 0 && params[1] >= 1000)
-    {
-        map = bitmap_get (0, params[1]) ;
-        if (map)
-        {
-            grlib_unload_map (0, params[1]) ;
-            return 1 ;
-        }
-    }
-
     map = bitmap_get (params[0], params[1]) ;
     if (!map) return 0 ;
     grlib_unload_map (params[0], params[1]) ;
