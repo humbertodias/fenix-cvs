@@ -1,4 +1,5 @@
 0.92
+- Fix en prototipo de funciones que devuelve punteros
 - Se optimiza funcion unload_map.
 - Se agrega chequeo de NULL en funcion bitmap_get.
 - Se corrige soporte de archivo fli/flc.
