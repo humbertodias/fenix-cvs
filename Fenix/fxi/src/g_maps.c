@@ -77,7 +77,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 
 	if (depth != 8 && depth != 16 && depth != 1)
 	{
-		gr_error ("Profundidad de color no soportada\n(new bitmap)") ;
+		gr_con_printf ("Profundidad de color no soportada (new bitmap)\n") ;
 		return NULL;
 	}
 	if (frames < 1)
@@ -98,7 +98,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 	gr = (GRAPH *) malloc (sizeof(GRAPH)) ;
 	if (!gr)
 	{
-		gr_error ("bitmap_new(%dx%dx%d): sin memoria", w, h, depth) ; ;
+		gr_con_printf ("bitmap_new(%dx%dx%d): sin memoria", w, h, depth) ; ;
 		return NULL;
 	}
 
@@ -134,7 +134,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 			free(gr->sequences);
 		free (gr);
 
-		gr_error ("bitmap_new: sin memoria en calloc(%d, %d)", h, gr->pitch) ; ;
+		gr_con_printf ("bitmap_new: sin memoria en calloc(%d, %d)", h, gr->pitch) ; ;
 		return NULL;
 	}
 
@@ -459,7 +459,7 @@ int gr_load_map (const char * mapname)
 
 	if (!fp)
 	{
-		gr_error ("Mapa %s no encontrado\n", mapname) ;
+		gr_con_printf ("Mapa %s no encontrado\n", mapname) ;
 		return -1 ;
 	}
 
@@ -468,8 +468,7 @@ int gr_load_map (const char * mapname)
 	{
 		file_close(fp);
 		fp = file_open(mapname, "rb");
-		if (fp)
-			gr = gr_read_map (fp) ;
+		if (fp) gr = gr_read_map (fp) ;
 	}
 	file_close (fp) ;
 
