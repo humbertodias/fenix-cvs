@@ -297,8 +297,7 @@ void bitmap_set_cpoint (GRAPH * map, Uint32 point, int x, int y)
 
 	if (map->ncpoints <= point)
 	{
-		map->cpoints = (CPOINT *) realloc (map->cpoints,
-				(point+1) * sizeof(CPOINT)) ;
+		map->cpoints = (CPOINT *) realloc (map->cpoints, (point+1) * sizeof(CPOINT)) ;
 		for (n = map->ncpoints; n < point; n++)
 		{
 			map->cpoints[n].x = CPOINT_UNDEFINED;
@@ -555,73 +554,59 @@ void bitmap_animate_to (GRAPH * bitmap, int pos, int speed)
 
 void bitmap_animate (GRAPH * map)
 {
-	Uint32 loops;
-
-	if (map->last_frame == frame_count || current_time == 0)
-		return;
+	if (map->last_frame == frame_count || map->next_time > current_time || current_time == 0)
+	    return;
 
 	// Check for internal error conditions that shouldn't happen
 
-	if (map->current_keyframe > map->max_keyframe)
-		map->current_keyframe = 0;
-	if (map->current_sequence > map->max_sequence)
-		map->current_sequence = 0;
-
-	// Update the animation
+	if (map->current_keyframe > map->max_keyframe) map->current_keyframe = 0;
+	if (map->current_sequence > map->max_sequence) map->current_sequence = 0;
 
 	map->last_frame = frame_count;
 
-	if (map->next_time == 0)
-		map->next_time = current_time - 1;
+	// Update the animation
 
-	for (loops = 0 ; loops < 5 && map->next_time < current_time ; loops++)
+	map->end_of_sequence = 0;
+
+	// Advance to the next keyframe
+
+	map->next_time += map->keyframes[map->current_keyframe].pause;
+	map->current_keyframe++;
+
+	// At end of sequence, move to the next sequence of mark the map
+	// as if it is at the end of the animation
+
+	if (map->current_keyframe > map->sequences[map->current_sequence].last_keyframe)
 	{
-		map->end_of_sequence = 0;
-
-		// Advance to the next keyframe
-
-		map->next_time += map->keyframes[map->current_keyframe].pause;
-		map->current_keyframe++;
-
-		// At end of sequence, move to the next sequence of mark the map
-		// as if it is at the end of the animation
-
-		if (map->current_keyframe > map->sequences[map->current_sequence].last_keyframe)
+		if (map->sequences[map->current_sequence].next_sequence >= 0)
 		{
-			if (map->sequences[map->current_sequence].next_sequence >= 0)
-			{
-				map->current_sequence = map->sequences[map->current_sequence].next_sequence;
-				if (map->current_sequence > map->max_sequence)
-					map->current_sequence = 0;
+			map->current_sequence = map->sequences[map->current_sequence].next_sequence;
+			if (map->current_sequence > map->max_sequence) map->current_sequence = 0;
 
-				map->current_keyframe = map->sequences[map->current_sequence].first_keyframe;
-			}
-			else
-			{
-				map->current_keyframe--;
-				map->end_of_sequence = 1;
-			}
+			map->current_keyframe = map->sequences[map->current_sequence].first_keyframe;
 		}
-
-		// This is an internal error condition; shouldn't happen
-		if (map->current_keyframe > map->max_keyframe)
-			map->current_keyframe = 0;
-
-		map->current_frame = map->keyframes[map->current_keyframe].frame;
-
-		if (map->current_frame > map->frames-1)
-			map->current_frame = 0;
+		else
+		{
+			map->current_keyframe--;
+			map->end_of_sequence = 1;
+		}
 	}
+
+	// This is an internal error condition; shouldn't happen
+	if (map->current_keyframe > map->max_keyframe) map->current_keyframe = 0;
+
+	map->current_frame = map->keyframes[map->current_keyframe].frame;
+	if (map->current_frame > map->frames-1) map->current_frame = 0;
 
 	// Calculate the next time, only if there was a long wait since
 	// the last update
 
-	if (map->next_time < current_time)
-		map->next_time = current_time + map->keyframes[map->current_keyframe].pause;
+	map->next_time = current_time + map->keyframes[map->current_keyframe].pause;
 
 	// Adjust the graphic data
 
-	map->data = (Uint8*)map->data_start + map->height * map->widthb * map->current_frame;
+	map->data = (Uint8*)map->data_start + map->height * map->pitch * map->current_frame;
+
 }
 
 /*

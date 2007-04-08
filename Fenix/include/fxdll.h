@@ -174,7 +174,7 @@ FXEXTERN int          (*_string_ptoa    )(void * n) ;
 FXEXTERN int          (*_string_comp    )(int code1, int code2) ;
 FXEXTERN int          (*_string_casecmp )(int code1, int code2) ;
 FXEXTERN int          (*_string_char    )(int n, int nchar) ;
-FXEXTERN int          (*_string_substr  )(int code, int first, int last) ;
+FXEXTERN int          (*_string_substr  )(int code, int first, int len) ;
 FXEXTERN int          (*_string_find    )(int code1, int code2, int first) ;
 FXEXTERN int          (*_string_ucase   )(int code1) ;
 FXEXTERN int          (*_string_lcase   )(int code1) ;
@@ -589,7 +589,7 @@ FXEXTERN int      (*_gr_text_margintop  )(int fontid, const unsigned char * text
 FXEXTERN int      (*_gr_text_width      )(int fontid, const unsigned char * text) ;
 FXEXTERN int      (*_gr_text_widthn     )(int fontid, const unsigned char * text, int n) ;
 FXEXTERN int      (*_gr_text_height     )(int fontid, const unsigned char * text) ;
-FXEXTERN void     (*_gr_text_put        )(GRAPH * dest, REGION * clip, int fontid, int x, int y, const unsigned char * text) ;
+FXEXTERN int      (*_gr_text_put        )(GRAPH * dest, REGION * clip, int fontid, int x, int y, const unsigned char * text) ;
 FXEXTERN GRAPH  * (*_gr_text_bitmap     )(int fontid, const char * text, int centered) ;
 
 #define gr_text_setcolor		(*_gr_text_setcolor)

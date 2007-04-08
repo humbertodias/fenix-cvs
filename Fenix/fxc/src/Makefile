@@ -73,6 +73,8 @@ ECHO_N = -n
 ECHO_T = 
 EGREP = grep -E
 EXEEXT = .exe
+HAVE_WINDRES_FALSE = #
+HAVE_WINDRES_TRUE = 
 INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
@@ -100,8 +102,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 0.92
+WINDRES = windres
 ac_ct_CC = gcc
 ac_ct_STRIP = 
+ac_ct_WINDRES = windres
 am__fastdepCC_FALSE = #
 am__fastdepCC_TRUE = 
 am__include = include
@@ -143,25 +147,35 @@ INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc
 
 fxc_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz
 
-fxc_SOURCES = main.c main_div.c token.c identifier.c segment.c \
+SOURCE_FILES = main.c main_div.c token.c identifier.c segment.c \
               constants.c strings.c varspace.c procedure.c codeblock.c \
               c_main.c c_data.c c_code.c c_debug.c dcbw.c \
               messages.c error.c \
               sysstub.c typedef.c ../../common/files.c ../../common/xctype.c
 
+
+fxc_SOURCES = $(SOURCE_FILES) fxc.rc
+#fxc_SOURCES = $(SOURCE_FILES)
 subdir = fxc/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
 bin_PROGRAMS = fxc$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
-am_fxc_OBJECTS = main.$(OBJEXT) main_div.$(OBJEXT) token.$(OBJEXT) \
+am__fxc_SOURCES_DIST = main.c main_div.c token.c identifier.c segment.c \
+	constants.c strings.c varspace.c procedure.c codeblock.c \
+	c_main.c c_data.c c_code.c c_debug.c dcbw.c messages.c error.c \
+	sysstub.c typedef.c ../../common/files.c ../../common/xctype.c \
+	fxc.rc
+am__objects_1 = main.$(OBJEXT) main_div.$(OBJEXT) token.$(OBJEXT) \
 	identifier.$(OBJEXT) segment.$(OBJEXT) constants.$(OBJEXT) \
 	strings.$(OBJEXT) varspace.$(OBJEXT) procedure.$(OBJEXT) \
 	codeblock.$(OBJEXT) c_main.$(OBJEXT) c_data.$(OBJEXT) \
 	c_code.$(OBJEXT) c_debug.$(OBJEXT) dcbw.$(OBJEXT) \
 	messages.$(OBJEXT) error.$(OBJEXT) sysstub.$(OBJEXT) \
 	typedef.$(OBJEXT) files.$(OBJEXT) xctype.$(OBJEXT)
+am_fxc_OBJECTS = $(am__objects_1) fxc.$(OBJEXT)
+#am_fxc_OBJECTS = $(am__objects_1)
 fxc_OBJECTS = $(am_fxc_OBJECTS)
 fxc_DEPENDENCIES =
 fxc_LDFLAGS =
@@ -184,14 +198,14 @@ COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(fxc_SOURCES)
+DIST_SOURCES = $(am__fxc_SOURCES_DIST)
 DIST_COMMON = Makefile.am Makefile.in
 SOURCES = $(fxc_SOURCES)
 
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .c .o .obj
+.SUFFIXES: .c .o .obj .rc
 $(srcdir)/Makefile.in: # Makefile.am  $(top_srcdir)/configure.in $(ACLOCAL_M4)
 	cd $(top_srcdir) && \
 	  $(AUTOMAKE) --gnu  fxc/src/Makefile
@@ -497,6 +511,9 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
 
+
+.rc.o:
+	$(WINDRES) $< -I../../include -o $@
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:

@@ -127,7 +127,8 @@
 
 #include "dcb.h"
 
-extern int cos_table_initialized ;
+fixed cos_table[90001] ;
+int cos_table_initialized = 0 ;
 
 /* ---------------------------------------------------------------------- */
 /* Funciones del sistema                                                  */
@@ -230,8 +231,8 @@ static int fxi_advance (INSTANCE * my, int * params)
 
     angle = LOCDWORD(my,ANGLE) ;
     if (!cos_table_initialized) init_cos_tables() ;
-    LOCDWORD(my,COORDX) += fixtoi(fmul(fcos(angle), itofix(params[0]))) ;
-    LOCDWORD(my,COORDY) -= fixtoi(fmul(fsin(angle), itofix(params[0]))) ;
+    LOCDWORD(my,COORDX) += fixtoi(fixceil(fmul(fcos(angle), itofix(params[0])))) ;
+    LOCDWORD(my,COORDY) -= fixtoi(fixceil(fmul(fsin(angle), itofix(params[0])))) ;
     return 1 ;
 }
 
@@ -241,8 +242,8 @@ static int fxi_xadvance (INSTANCE * my, int * params)
 
     angle = params[0] ;
     if (!cos_table_initialized) init_cos_tables() ;
-    LOCDWORD(my,COORDX) += fixtoi(fmul(fcos(angle), itofix(params[1]))) ;
-    LOCDWORD(my,COORDY) -= fixtoi(fmul(fsin(angle), itofix(params[1]))) ;
+    LOCDWORD(my,COORDX) += fixtoi(fixceil(fmul(fcos(angle), itofix(params[1])))) ;
+    LOCDWORD(my,COORDY) -= fixtoi(fixceil(fmul(fsin(angle), itofix(params[1])))) ;
     return 1 ;
 }
 
@@ -579,7 +580,7 @@ static int fxi_get_point (INSTANCE * my, int * params)
 static int fxi_get_real_point (INSTANCE * my, int * params)
 {
     GRAPH * b ;
-    int x, y, r, centerx, centery, px, py, rx, ry ;
+    int x, y, r, centerx, centery, px = 0, py = 0, rx = 0, ry = 0 ;
 
     double angle ;
 
@@ -605,7 +606,7 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
     r = LOCDWORD(my,REGIONID) ;
     if (r < 0 || r > 31) r = 0 ;
 
-    if (b->cpoints[0].x >= 0)
+    if (b->cpoints[0].x >= 0 && b->cpoints[0].x != CPOINT_UNDEFINED && b->cpoints[0].y != CPOINT_UNDEFINED)
     {
         centerx = b->cpoints[0].x ;
         centery = b->cpoints[0].y ;
@@ -664,11 +665,10 @@ static int fxi_get_real_point (INSTANCE * my, int * params)
     rx = x+px ;
     ry = y+py ;
 
-    if (LOCDWORD(my,RESOLUTION)>0)
-    {
+    if (LOCDWORD(my,RESOLUTION)>0) {
         rx *= LOCDWORD(my,RESOLUTION);
         ry *= LOCDWORD(my,RESOLUTION);
-    } else if (LOCDWORD(my, RESOLUTION)>0) {
+    } else if (LOCDWORD(my, RESOLUTION)<0) {
         rx /= -LOCDWORD(my, RESOLUTION);
         ry /= -LOCDWORD(my, RESOLUTION);
     }
@@ -1108,8 +1108,9 @@ static int fxi_unload_fpg (INSTANCE * my, int * params)
 
 static int fxi_define_region (INSTANCE * my, int * params)
 {
+    REGION * orig = region_get (params[0]);
+    gr_mark_rect (MIN(orig->x,params[1]), MIN(orig->y,params[2]), MAX(orig->x2,params[1]+params[3]), MAX(orig->y2,params[2]+params[4]));
     region_define (params[0], params[1], params[2], params[3], params[4]) ;
-    gr_mark_rect (params[1], params[2], params[3], params[4]);
     return params[0] ;
 }
 
@@ -1196,6 +1197,7 @@ static int fxi_convert_palette (INSTANCE * my, int * params)
         for (x = 0 ; x < map->width ; x++, ptr++)
             *ptr = newpal[*ptr] ;
     }
+    map->modified = 1;
     return 1 ;
 }
 
@@ -1654,7 +1656,11 @@ static int fxi_put_screen (INSTANCE * my, int * params)
     GRAPH * bg ;
     int     x, y ;
 
-    if (!map) gr_error ("Mapa %d no disponible en el fichero %d", params[1], params[0]) ;
+    if (!map) {
+        gr_con_printf ("Mapa %d no disponible en el fichero %d", params[1], params[0]) ;
+        return 0;
+    }
+
     if (!scr_initialized) gr_init (320, 200) ;
 
     if (enable_16bits && map->depth == 8)
@@ -3225,9 +3231,7 @@ static int fxi_strcasecmp (INSTANCE * my, int * params)
 
 static int fxi_substr (INSTANCE * my, int * params)
 {
-    int r = string_substr(params[0],params[1],
-        params[2] > 0 ? params[1]+params[2]-1 :
-        params[2] < 0 ? params[2]:-1) ;
+    int r = string_substr(params[0],params[1],params[2]) ;
     string_discard (params[0]) ;
     string_use     (r) ;
     return r ;
@@ -3914,33 +3918,55 @@ static int fxi_quicksort(INSTANCE *my, int *params)
 static int fxi_filter (INSTANCE *my, int *params)
 { //fpg,map,tabla10
 
-    GRAPH * map = bitmap_get (params[0], params[1]), *map2=bitmap_clone(map);
+    GRAPH * map = bitmap_get (params[0], params[1]), * map2;
     int *tabla=(int*)params[2];
-    Uint32 x,y,i,j;
+    int x,y,i,j;
     int r,g,b,r2,g2,b2,c;
     float r1,g1,b1;
+    int color;
 
-    if (map->depth != 16)
-        gr_error ("Intento de usar filter con un gráfico de 8 bits") ;
+    if (!map) return 0;
 
-    r1=0;g1=0;b1=0,c=0;
-    for(i=1;i<map->width-1;i++)
+    if (map->depth != 16) {
+        gr_con_printf ("Intento de usar filter con un gráfico de 8 bits") ;
+        return 0;
+    }
+
+    map2 = bitmap_clone(map);
+
+    r1=0;g1=0;b1=0;c=0;
+    for(i=0;i<map->width;i++)
     {
-        for(j=1;j<map->height-1;j++)
+        for(j=0;j<map->height;j++)
         {
+            color = gr_get_pixel(map,i,j);
+            if (!color) continue;
+
             for(y=j-1;y<j+2;y++)
             {
-                for(x=i-1;x<i+2;x++)
+                r2=0;g2=0;b2=0;
+                for(x=i-1;x<i+2;x++,c++)
                 {
-                    gr_get_rgb(gr_get_pixel(map,x,y),&r2,&g2,&b2);
-                    r1+=(float)(r2*tabla[c]);g1+=(float)(g2*tabla[c]);b1+=(float)(b2*tabla[c]);
-                    c++;
+                    color = gr_get_pixel(map,(x < 0)? 0 : (x > map->width-1) ? map->width-1 : x,(y < 0)? 0 : (y > map->height-1) ? map->height-1 : y);
+                    if (!color) {
+                        /* Si es transparente, repetimos el ultimo color */
+                        r1+=(float)(r2*tabla[c]);
+                        g1+=(float)(g2*tabla[c]);
+                        b1+=(float)(b2*tabla[c]);
+                        continue;
+                    }
+
+                    gr_get_rgb(color,&r2,&g2,&b2);
+
+                    r1+=(float)(r2*tabla[c]);
+                    g1+=(float)(g2*tabla[c]);
+                    b1+=(float)(b2*tabla[c]);
                 }
             }
             r1/=tabla[9];g1/=tabla[9];b1/=tabla[9];
-            r=(int)r1;
-            g=(int)g1;
-            b=(int)b1;
+            r=((int)r1)>255?255:(int)r1;
+            g=((int)g1)>255?255:(int)g1;
+            b=((int)b1)>255?255:(int)b1;
 
             if(r<0)r=0;
             if(g<0)g=0;
@@ -3950,6 +3976,7 @@ static int fxi_filter (INSTANCE *my, int *params)
                 c=0;
             else
                 c=gr_rgb(r,g,b);
+
             gr_put_pixel(map2,i,j,c);
             r1=0;g1=0;b1=0;c=0;
         }
@@ -3965,30 +3992,39 @@ static int fxi_blur (INSTANCE *my, int *params) // fpg,map,tipo
 
     GRAPH * map = bitmap_get (params[0], params[1]), *map2;
 
-    Uint32 x,y,i,j,c;
+    int x,y,i,j,c;
     int r,g,b,r2,g2,b2;
+    int color;
 
-    if (map->depth != 16)
-        gr_error ("Intento de usar blur con un gráfico de 8 bits") ;
+    if (!map) return 0;
+
+    if (map->depth != 16) {
+        gr_con_printf ("Intento de usar blur con un gráfico de 8 bits") ;
+        return 0;
+    }
 
     switch(params[2])
     {
-
         case 0:
             //METODO 1 "RAPIDO" izq y arriba
             for(i=0;i<map->width;i++)
                 for(j=0;j<map->height;j++)
                 {
-                    gr_get_rgb(gr_get_pixel(map,i,j),&r,&g,&b);
-                    if(!r && !g && !b)continue;
+                    color = gr_get_pixel(map,i,j) ;
+                    if(!color) continue;
+                    gr_get_rgb(color,&r,&g,&b);
                     if(i>0){
                         gr_get_rgb(gr_get_pixel(map,i-1,j),&r2,&g2,&b2);
-                        r+=r2;g+=g2;b+=b2;
+                    } else {
+                        gr_get_rgb(gr_get_pixel(map,i+1,j),&r2,&g2,&b2);
                     }
+                    r+=r2;g+=g2;b+=b2;
                     if(j>0){
                         gr_get_rgb(gr_get_pixel(map,i,j-1),&r2,&g2,&b2);
-                        r+=r2;g+=g2;b+=b2;
+                    } else {
+                        gr_get_rgb(gr_get_pixel(map,i,j+1),&r2,&g2,&b2);
                     }
+                    r+=r2;g+=g2;b+=b2;
                     r/=3;g/=3;b/=3;
                     gr_put_pixel(map,i,j,gr_rgb(r,g,b));
                 }
@@ -4000,18 +4036,21 @@ static int fxi_blur (INSTANCE *my, int *params) // fpg,map,tipo
             for(i=0;i<map->width;i++)
                 for(j=0;j<map->height;j++)
                 {
-                    gr_get_rgb(gr_get_pixel(map,j,i),&r,&g,&b);
-                    if(!r && !g && !b)continue;
+                    color = gr_get_pixel(map,i,j) ;
+                    if(!color) continue;
+                    gr_get_rgb(color,&r,&g,&b);
+                    c++;
                     for(x=i-1;x<i+2;x++)
                     {
                         for(y=j-1;y<j+2;y++)
                         {
-                            if(x<0 || x>map->width-1 || y<0 || y>map->height-1)continue;
+                            if (x<0 || x>map->width-1 || y<0 || y>map->height-1) continue;
                             gr_get_rgb(gr_get_pixel(map,x,y),&r2,&g2,&b2);
                             r+=r2;g+=g2;b+=b2;
                             c++;
                         }
                     }
+                    if (!c) continue;
                     r/=c;g/=c;b/=c;
                     gr_put_pixel(map,i,j,gr_rgb(r,g,b));
                     r=0;g=0;b=0;c=0;
@@ -4025,18 +4064,21 @@ static int fxi_blur (INSTANCE *my, int *params) // fpg,map,tipo
             {
                 for(j=0;j<map->height;j++)
                 {
-                    gr_get_rgb(gr_get_pixel(map,j,i),&r,&g,&b);
-                    if(!r && !g && !b)continue;
+                    color = gr_get_pixel(map,i,j) ;
+                    if(!color) continue;
+                    gr_get_rgb(color,&r,&g,&b);
+                    c++;
                     for(x=i-2;x<i+3;x++)
                     {
                         for(y=j-2;y<j+3;y++)
                         {
-                            if(x<0 || x>map->width-1 || y<0 || y>map->height-1)continue;
+                            if (x<0 || x>map->width-1 || y<0 || y>map->height-1) continue;
                             gr_get_rgb(gr_get_pixel(map,x,y),&r2,&g2,&b2);
                             r+=r2;g+=g2;b+=b2;
                             c++;
                         }
                     }
+                    if (!c) continue;
                     r/=c;g/=c;b/=c;
                     gr_put_pixel(map,i,j,gr_rgb(r,g,b));
                     r=0;g=0;b=0;c=0;
@@ -4052,24 +4094,27 @@ static int fxi_blur (INSTANCE *my, int *params) // fpg,map,tipo
             {
                 for(j=0;j<map->height;j++)
                 {
-                    gr_get_rgb(gr_get_pixel(map,j,i),&r,&g,&b);
-                    if(!r && !g && !b)continue;
+                    color = gr_get_pixel(map,i,j) ;
+                    if(!color) continue;
+                    gr_get_rgb(color,&r,&g,&b);
+                    c++;
                     for(x=i-2;x<i+3;x++)
                     {
                         for(y=j-2;y<j+3;y++)
                         {
-                            if(x<0 || x>map->width-1 || y<0 || y>map->height-1)continue;
+                            if (x<0 || x>map->width-1 || y<0 || y>map->height-1) continue;
                             gr_get_rgb(gr_get_pixel(map,x,y),&r2,&g2,&b2);
                             r+=r2;g+=g2;b+=b2;
                             c++;
                         }
                     }
+                    if (!c) continue;
                     r/=c;g/=c;b/=c;
                     gr_put_pixel(map2,i,j,gr_rgb(r,g,b));
                     r=0;g=0;b=0;c=0;
                 }
             }
-            memcpy(map->data,map2->data,map->height*map->pitch*2);
+            memcpy(map->data,map2->data,map->height*map->pitch);
             bitmap_destroy(map2);
         break;
         default: break;
@@ -4085,8 +4130,11 @@ static int fxi_grayscale (INSTANCE *my, int *params) //fpg,map,tipo
     int r,g,b;
 
     if (!map) return -1 ;
-    if (map->depth != 16)
-        gr_error ("Intento de usar grayscale con un gráfico de 8 bits") ;
+
+    if (map->depth != 16) {
+        gr_con_printf ("Intento de usar grayscale con un gráfico de 8 bits") ;
+        return -1 ;
+    }
 
     for(i=0;i<map->height;i++)
         for(j=0;j<map->width;j++){
@@ -5045,5 +5093,18 @@ void sysproc_init()
     }
 
     fnc_show_information();
+}
+
+/* Rutinas matemáticas de punto fijo, basadas en Allegro */
+
+void init_cos_tables()
+{
+    int i ;
+
+    for (i = 0 ; i <= 90000 ; i++)
+    {
+        cos_table[i] = ftofix(cos (i * M_PI / 180000.0)) ;
+    }
+    cos_table_initialized = 1 ;
 }
 

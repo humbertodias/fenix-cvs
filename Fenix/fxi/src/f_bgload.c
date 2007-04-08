@@ -68,9 +68,9 @@ int bgDoLoad(void *d){
 
 
 /**
- *	int LOAD_FPG(STRING FICHERO, INT POINTER VARIABLE)
- *	Loads fpg file FICHERO on a separate thread
- *	VARIABLE is -2 while waiting, -1 on error, >=0 otherwise
+   int LOAD_FPG(STRING FICHERO, INT POINTER VARIABLE)
+   Loads fpg file FICHERO on a separate thread
+   VARIABLE is -2 while waiting, -1 on error, >=0 otherwise
  **/
 
 int fxi_bgload_fpg(INSTANCE * my, int * params)
@@ -82,9 +82,9 @@ int fxi_bgload_fpg(INSTANCE * my, int * params)
 }
 
 /**
- *	int LOAD_FGC(STRING FICHERO, INT POINTER VARIABLE)
- *	Loads fpg file FICHERO on a separate thread
- *	VARIABLE is -2 while waiting, -1 on error, >=0 otherwise
+   int LOAD_FGC(STRING FICHERO, INT POINTER VARIABLE)
+   Loads fpg file FICHERO on a separate thread
+   VARIABLE is -2 while waiting, -1 on error, >=0 otherwise
  **/
 
 int fxi_bgload_fgc(INSTANCE * my, int * params)

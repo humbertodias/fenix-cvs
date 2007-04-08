@@ -92,6 +92,7 @@ Sint16 * blend_create ()
 	blend = malloc(65536*2*sizeof(Sint16)) ;
 	if (!blend) gr_error ("blend_create: sin memoria") ;
 	blend_init (blend) ;
+
 	return blend ;
 }
 
@@ -110,6 +111,7 @@ Sint16 * blend_create ()
 void blend_free (Sint16 * blend)
 {
 	free (blend) ;
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
 }
 
 /*
@@ -138,6 +140,9 @@ void blend_init (Sint16 * blend)
 	blend += 65536 ;
 	for (i = 0 ; i < 65536 ; i++)
 		blend[i] = 0 ;
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -170,6 +175,9 @@ void blend_intensity (Sint16 * blend, float ammount)
 		b = (int)(GETB(blend[i]) * ammount) ;
 		blend[i] = MAKERGB_SATURATE (r, g, b) ;
 	}
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -213,6 +221,9 @@ void blend_translucency (Sint16 * blend, float ammount)
 		b = (int)(GETB(i) * ammount) ;
 		blend[i] = MAKERGB (r, g, b) ;
 	}
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -250,6 +261,9 @@ void blend_tint (Sint16 * blend, float ammount, Uint8 cr, Uint8 cg, Uint8 cb)
 		b = (int)(ammount * cb + (1.0f - ammount) * GETB(blend[i])) ;
 		blend[i] = MAKERGB_SATURATE (r, g, b) ;
 	}
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -317,6 +331,9 @@ void blend_grayscale (Sint16 * blend, int method)
 	blend += 65536 ;
 	for (i = 0 ; i < 65536 ; i++)
 		blend[i] = 0 ;
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -342,6 +359,9 @@ void blend_swap (Sint16 * blend)
 		blend[i] = blend[65536+i] ;
 		blend[65536+i] = j ;
 	}
+
+    background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
+
 }
 
 /*
@@ -361,6 +381,7 @@ void blend_swap (Sint16 * blend)
 void blend_assign (GRAPH * map, Sint16 * blend)
 {
 	map->blend_table = blend ;
+	map->modified = 1 ;
 }
 
 /*
@@ -393,4 +414,7 @@ void blend_apply (GRAPH * map, Sint16 * blend)
 				*ptr = blend[*ptr] + blend[65536+*ptr] ;
 		}
 	}
+
+	map->modified = 1 ;
+
 }

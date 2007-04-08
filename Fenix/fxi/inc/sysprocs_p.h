@@ -44,6 +44,8 @@ extern int fxi_cd_eject			(INSTANCE * my, int * params);
 extern int fxi_cd_pause			(INSTANCE * my, int * params);
 extern int fxi_cd_resume		(INSTANCE * my, int * params);
 extern int fxi_cd_stop			(INSTANCE * my, int * params);
+extern int fxi_cd_numtracks     (INSTANCE * my, int * params);
+extern int fxi_cd_getcurtrack   (INSTANCE * my, int * params);
 
 /* Array sort functions (f_sort.c) */
 

@@ -1,8 +1,40 @@
 0.92
-- Fix en prototipo de funciones que devuelve punteros
+- Fix en prototipo de funciones que devuelve punteros.
 - Se optimiza funcion unload_map.
 - Se agrega chequeo de NULL en funcion bitmap_get.
-- Se corrige soporte de archivo fli/flc.
+- Se corrige soporte de archivos fli/flc.
+- Los ejecutables vuelven a tener iconos.
+- Se corrige caidas provocadas por descarga de fuentes, ahora si se descarga
+  un fuente en uso, el texto que lo usa es eliminado limpiamente.
+- Se corrige comportamiento de funcion SUBSTR.
+- Se agregan las siguientes funciones:
+    CD_NUMTRACKS(cdnumber)  - Devuelve la cantidad de tracks disponibles
+                              en el CD especificado.
+    CD_CURRTRACK(cdnumber)  - Nro de la pista actual.
+- Se agrega control de parametros invalidos en las funciones de CD,
+  esto provocaba cuelgues.
+- Se corrige operacionesn de rotacion de bits, para darle soporte
+  a los distintos tipos de datos SIGNED/UNSIGNED.
+- Se reeimplementa operaciones con fixed (punto flotante),
+  se mejora performance y precision. Afecta a comandos tipo ADVANCE y de modo7.
+- Se corrige funciones ADVANCE, donde en ocaciones si la distancia era 1,
+  no avanzaba. (Esta relacionado con el punto de "operaciones con fixed")
+- Se corrige y completa soporte de mapas animados.
+- Se corrige refresco de pantalla en operaciones que actualizan los blendop.
+- Se corrige refresco de pantalla al actualizar, cargar
+  o cualquier otra operacion sobre las paletas.
+- Correcciones varias en refresco de pantalla.
+- Se corrige operaciones asociadas con fade. (Paleta)
+- Se quitaron varios errores criticos y ahora algunas funciones
+  que antes hacian abortar el programa, ahora hacen uso del retorno de error.
+- Se corrige valores retornados por la funcion GET_REAL_POINT
+  cuando el punto de control en cuestion no esta definido.
+- Se corrige falta de refresco cuando se modifica el tamano de una region.
+- PUT_SCREEN no aborta la ejecucion si se quiere usar un mapa inexistente.
+- Se reescribe y corrige funcion FILTER.
+- Se reescribe y corrige funcion BLUR.
+- GRAYSCALE no aborta la ejecucion si se quiere usar un mapa
+  diferente a 16 bits de profundidad de color.
 
 0.91
 - Anuncia error de compilacion ante uso de operacion de modulo con datos flotantes

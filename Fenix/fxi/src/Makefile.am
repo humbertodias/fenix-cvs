@@ -1,12 +1,15 @@
 bin_PROGRAMS = fxi
 
+.rc.o:
+	$(WINDRES) $< -I../../include -o $@
+
 INCLUDES = $(COMMON_CFLAGS) $(SDL_CFLAGS) -I../../include -I../inc -DDEBUG
 
 fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
 
 fxi_LDFLAGS = --as-needed
 
-fxi_SOURCES = main.c dcbr.c instance.c strings.c \
+SOURCE_FILES = main.c dcbr.c instance.c strings.c \
               i_main.c i_debug.c i_func.c \
 	          g_main.c g_maps.c g_blit.c g_texts.c g_pal.c g_draw.c \
 		      g_systexts.c g_console.c g_scroll.c g_flic.c g_mode7.c \
@@ -23,3 +26,8 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 noinst_HEADERS = ../inc/fxi.h    ../../include/files.h ../../include/xctype.h \
                  ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
 
+if HAVE_WINDRES
+fxi_SOURCES = $(SOURCE_FILES) fxi.rc
+else
+fxi_SOURCES = $(SOURCE_FILES)
+endif

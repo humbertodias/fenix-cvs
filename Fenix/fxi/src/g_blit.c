@@ -45,19 +45,7 @@
 #include "fmath.h"
 #include <math.h>
 
-fixed cos_table[90001] ;
-int cos_table_initialized = 0 ;
-
 /* Define some constants and structs used by the blitter */
-
-#ifndef M_PI
-#define M_PI           3.14159265358979323846  /* pi */
-#endif
-
-#ifndef MAX
-#define MAX(a,b)        ((a)>(b) ? (a):(b))
-#define MIN(a,b)        ((a)<(b) ? (a):(b))
-#endif
 
 typedef struct
 {
@@ -251,6 +239,46 @@ static int compare_vertex_y (const VERTEX * a, const VERTEX * b)
 extern Sint16 * ghost1;
 extern Sint16 * ghost2;
 extern Uint8  * ghost8;
+/*
+void draw_span_1to1(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+                    int s, int t, int incs, int inct)
+{
+    Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x/8 ;
+    int cs = s, ct = t, i;
+
+    for (i = 0 ; i < pixels ; i++)
+    {
+        Uint8 * tex = (Uint8 *)orig->data + orig->pitch*(ct >> 16)/8 + (cs >> 16)/8;
+        Uint8   mask = (0x80 >> ((cs >> 16)/8 & 7));
+
+        *ptr |= (*tex & mask);
+
+        if (ct%8==7) ptr++;
+
+        cs += incs, ct += inct;
+    }
+}
+
+void draw_span_1to1_nocolorkey(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
+                    int s, int t, int incs, int inct)
+{
+    Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x/8 ;
+    int cs = s, ct = t, i;
+
+    for (i = 0 ; i < pixels ; i++)
+    {
+        Uint8 * tex = (Uint8 *)orig->data + orig->pitch*(ct >> 16)/8 + (cs >> 16)/8;
+        Uint8   mask = (0x80 >> ((cs >> 16)/8 & 7));
+
+        *ptr &= ~mask;
+        *ptr |= (*tex & mask);
+
+        if (ct%8==7) ptr++;
+
+        cs += incs, ct += inct;
+    }
+}
+*/
 
 void draw_span_1to8(GRAPH * dest, GRAPH * orig, int x, int y, int pixels,
                     int s, int t, int incs, int inct)
@@ -1249,7 +1277,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         }
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
 }
 
@@ -1310,6 +1338,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
     if (gr->modified)
         bitmap_analize (gr) ;
+
     if (gr->info_flags & GI_NOCOLORKEY)
         flags |= B_NOCOLORKEY ;
 
@@ -1557,19 +1586,6 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
             tex = (Uint8 *)tex + tex_inc;
         }
     }
-    dest->modified++ ;
-}
-
-/* Rutinas matemáticas de punto fijo, basadas en Allegro */
-
-void init_cos_tables()
-{
-    int i ;
-
-    for (i = 0 ; i <= 90000 ; i++)
-    {
-        cos_table[i] = ftofix(cos (i * M_PI / 180000.0)) ;
-    }
-    cos_table_initialized = 1 ;
+    dest->modified = 1 ;
 }
 

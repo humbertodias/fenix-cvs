@@ -200,13 +200,6 @@ void gr_mode7_draw (int n)
     camera_z = itofix(dat->height) ;
 
     RESOLXY(camera, camera_x, camera_y);
-/*
-    if (LOCDWORD(camera, RESOLUTION))
-    {
-        camera_x /= LOCDWORD(camera,RESOLUTION) ;
-        camera_y /= LOCDWORD(camera,RESOLUTION) ;
-    }
-*/
 
     camera_x -= cosa * dat->distance ;
     camera_y -= sina * dat->distance ;
@@ -424,13 +417,7 @@ void gr_mode7_draw (int n)
             y = LOCDWORD(i, COORDY) ;
 
             RESOLXY(i, x, y);
-/*
-            if (LOCDWORD(i,RESOLUTION))
-            {
-                x /= LOCDWORD(i,RESOLUTION) ;
-                y /= LOCDWORD(i,RESOLUTION) ;
-            }
-*/
+
             x -= fixtoi(camera_x) ;
             y -= fixtoi(camera_y) ;
 
@@ -459,14 +446,7 @@ void gr_mode7_draw (int n)
         base_z = LOCDWORD(proclist[nproc], HEIGHT) ;
 
         RESOLXYZ(proclist[nproc], base_x, base_y, base_z);
-/*
-        if (LOCDWORD (proclist[nproc], RESOLUTION))
-        {
-            base_x /= LOCDWORD (proclist[nproc], RESOLUTION) ;
-            base_y /= LOCDWORD (proclist[nproc], RESOLUTION) ;
-            base_z /= LOCDWORD (proclist[nproc], RESOLUTION) ;
-        }
-*/
+
         base_x = itofix(base_x) - camera_x ;
         base_y = itofix(base_y) - camera_y ;
         base_z = itofix(base_z) + dat->height - camera_z ;

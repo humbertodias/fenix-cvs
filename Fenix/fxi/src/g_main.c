@@ -1353,8 +1353,8 @@ void gr_destroy_object (int id)
 
 int compare_actions (const OBJECT * a1, const OBJECT * a2)
 {
-/*  return (a1->z == a2->z ? a1->id - a2->id : a2->z - a1->z) ;*/
-    return (a2->z - a1->z) ;
+    return (a1->z == a2->z ? a1->id - a2->id : a2->z - a1->z) ;
+//    return (a2->z - a1->z) ;
 }
 
 void draw_mode7 (void * ptr, REGION * clip)
@@ -1383,10 +1383,10 @@ int info_fli (void * ptr, REGION * clip)
 {
     if (current_fli)
     {
-        clip->x  = current_fli_x - current_fli->bitmap->width/2;
-        clip->x2 = current_fli_x + current_fli->bitmap->width/2;
-        clip->y  = current_fli_y - current_fli->bitmap->height/2;
-        clip->y2 = current_fli_y + current_fli->bitmap->height/2;
+        clip->x  = current_fli_x ;
+        clip->x2 = current_fli_x + current_fli->bitmap->width ;
+        clip->y  = current_fli_y ;
+        clip->y2 = current_fli_y + current_fli->bitmap->height ;
         return 1;
     }
     clip->x = clip->x2 = -1;
@@ -1397,9 +1397,14 @@ int info_fli (void * ptr, REGION * clip)
 void draw_fli (void * ptr, REGION * clip)
 {
     if ( (current_fli = flic_do_frame (current_fli)) )
-    gr_blit (0, clip, current_fli_x + current_fli->bitmap->width/2,
+    gr_blit (
+             0,
+             clip,
+             current_fli_x + current_fli->bitmap->width/2,
              current_fli_y + current_fli->bitmap->height/2,
-             0, current_fli->bitmap) ;
+             0,
+             current_fli->bitmap
+            ) ;
 }
 
 /*

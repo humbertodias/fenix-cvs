@@ -26,7 +26,7 @@
 
 /*
  * FILE        : map.c
- * DESCRIPTION : NAP Utility
+ * DESCRIPTION : MAP Utility
  *
  * HISTORY:
  *

@@ -289,7 +289,7 @@ void gr_font_destroy (int fontid)
 				bitmap_destroy (fonts[fontid]->glyph[n].bitmap) ;
 		}
 		free (fonts[fontid]) ;
-		fonts[fontid] = 0 ;
+		fonts[fontid] = NULL ;
 		while (font_count > 0 && fonts[font_count-1] == 0)
 			font_count-- ;
 	}

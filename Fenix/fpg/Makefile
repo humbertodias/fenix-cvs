@@ -73,6 +73,8 @@ ECHO_N = -n
 ECHO_T = 
 EGREP = grep -E
 EXEEXT = .exe
+HAVE_WINDRES_FALSE = #
+HAVE_WINDRES_TRUE = 
 INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
@@ -100,8 +102,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 0.92
+WINDRES = windres
 ac_ct_CC = gcc
 ac_ct_STRIP = 
+ac_ct_WINDRES = windres
 am__fastdepCC_FALSE = #
 am__fastdepCC_TRUE = 
 am__include = include
@@ -143,14 +147,21 @@ INCLUDES = $(COMMON_CFLAGS)
 
 fpg_LDADD = $(COMMON_LIBS) -lz  -lungif -lpng
 
-fpg_SOURCES = fpg.c
+SOURCE_FILES = fpg.c
+
+fpg_SOURCES = $(SOURCE_FILES) fpg_resource.rc
+#fpg_SOURCES = $(SOURCE_FILES)
 subdir = fpg
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
 bin_PROGRAMS = fpg$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
-am_fpg_OBJECTS = fpg.$(OBJEXT)
+am__fpg_SOURCES_DIST = fpg.c fpg_resource.rc
+am__objects_1 = fpg.$(OBJEXT)
+am_fpg_OBJECTS = $(am__objects_1) \
+	fpg_resource.$(OBJEXT)
+#am_fpg_OBJECTS = $(am__objects_1)
 fpg_OBJECTS = $(am_fpg_OBJECTS)
 fpg_DEPENDENCIES =
 fpg_LDFLAGS =
@@ -163,14 +174,14 @@ COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(fpg_SOURCES)
+DIST_SOURCES = $(am__fpg_SOURCES_DIST)
 DIST_COMMON = Makefile.am Makefile.in
 SOURCES = $(fpg_SOURCES)
 
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .c .o .obj
+.SUFFIXES: .c .o .obj .rc
 $(srcdir)/Makefile.in: # Makefile.am  $(top_srcdir)/configure.in $(ACLOCAL_M4)
 	cd $(top_srcdir) && \
 	  $(AUTOMAKE) --gnu  fpg/Makefile
@@ -410,6 +421,9 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
 
+
+.rc.o:
+	$(WINDRES) $< -I../../include -o $@
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:

@@ -656,37 +656,39 @@ int string_char (int n, int nchar)
 /* Extract a substring from a string. The parameters can be:                */
 /* - 0 or positive: count this character from the left (0 = leftmost)       */
 /* - negative: count this character from the right (-1 = rightmost)         */
-/* If first > last, the two values are swapped before returning the result  */
+/*                                                                          */
+/* NO MORE: If first > last, the two values are swapped before returning the result  */
 /****************************************************************************/
 
-int string_substr (int code, int first, int last)
+int string_substr (int code, int first, int len)
 {
     const char * str = string_get(code) ;
     char       * ptr ;
-    int          len, n ;
+    int          rlen, n ;
 
     assert (str) ;
-    len = strlen(str) ;
-    if (first < 0) first = len + first ;
-    if (last  < 0) last  = len + last ;
+    rlen = strlen(str) ;
+
+    if (first < 0) first = rlen + first ;
+    if (first > rlen) return string_new("") ;
     if (first < 0) first = 0 ;
-    if (last  < 0) { return string_new("") ; }
-    if (first > len) first = len ;
-    if (last  > len) last  = len ;
-    if (first > last)
-    {
-        n = first ;
-        first = last ;
-        last = n ;
+
+    if (len   < 0) {
+        if (first > rlen+len) return string_new("") ;
+        len = rlen + len ;
     }
 
-    ptr = (char *)malloc(last-first+2) ;
+    if ((first + len) > rlen) len = rlen - first ;
+
+    if (len < 1) return string_new("") ;
+
+    ptr = (char *)malloc(len+1) ;
     n   = string_getid() ;
-    memcpy (ptr, str+first, last-first+1) ;
-    ptr[last-first+1] = 0 ;
-    string_ptr[n]   = ptr ;
-    string_uct[n]   = 0 ;
-    string_dontfree[n] = 0 ;
+    memcpy (ptr, str+first, len) ;
+    ptr[len]            = 0 ;
+    string_ptr[n]       = ptr ;
+    string_uct[n]       = 0 ;
+    string_dontfree[n]  = 0 ;
 
     if (report_string){
         gr_con_printf ("[STRING] (substr) String %d created: \"%s\"\n", n, ptr) ;
@@ -694,6 +696,7 @@ int string_substr (int code, int first, int last)
 
     return n ;
 }
+
 
 /*
  *  FUNCTION : string_find

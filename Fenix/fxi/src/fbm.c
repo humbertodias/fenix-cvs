@@ -73,9 +73,9 @@ static void arrange_keyframes (GRAPH * graph)
 
 	for (n = 0 ; n <= graph->max_keyframe ; n++)
 	{
+		ARRANGE_DWORD(&graph->keyframes[n].frame);
 		ARRANGE_DWORD(&graph->keyframes[n].angle);
 		ARRANGE_DWORD(&graph->keyframes[n].flags);
-		ARRANGE_DWORD(&graph->keyframes[n].frame);
 		ARRANGE_DWORD(&graph->keyframes[n].pause);
 	}
 }
@@ -109,7 +109,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 	int					error = 0;
 	int					size;
 	int					section;
-	int					n;
+	int					n, h;
 	static char			color_palette[768];
 
 	// Read the header and check the file type and version
@@ -149,14 +149,15 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 		return NULL;
 	}
 
-	ARRANGE_DWORD (&header.code);
-	ARRANGE_DWORD (&header.flags);
 	ARRANGE_DWORD (&header.width);
 	ARRANGE_DWORD (&header.height);
-	ARRANGE_DWORD (&header.points);
+	ARRANGE_DWORD (&header.flags);
+	ARRANGE_DWORD (&header.code);
 	ARRANGE_DWORD (&header.max_frame);
-	ARRANGE_DWORD (&header.max_keyframe);
 	ARRANGE_DWORD (&header.max_sequence);
+	ARRANGE_DWORD (&header.max_keyframe);
+	ARRANGE_DWORD (&header.max_point);
+	ARRANGE_DWORD (&header.points);
 
 	// Do some sanity checks on the file
 
@@ -195,11 +196,13 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 		else
 		{
 			// Use our data instead of the default one
-
 			free (graph->sequences);
 			free (graph->keyframes);
 			graph->sequences = sequences;
 			graph->keyframes = keyframes;
+
+			graph->max_sequence = header.max_sequence;
+			graph->max_keyframe = header.max_keyframe;
 
 			strncpy (graph->name, header.name, 64);
 			graph->info_flags = header.flags;
@@ -207,11 +210,40 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 	}
 
 	// Load each section sequentialy
-
 	for (section = 0 ; error == 0 && section < 5 ; section++)
 	{
 		switch (section)
 		{
+			case 0:				// Read the palette
+
+				if (file_header.depth == 8 && !fgc_depth)
+				{
+					if (file_read(fp, color_palette, 768) != 768)
+					{
+						fbm_error = "Fichero FBM truncado";
+						error = 1;
+					}
+					else
+					{
+						if (!palette_loaded) {
+							for (n = 0 ; n < 256 ; n++)
+							{
+								palette[n].r = color_palette[3*n + 0];
+								palette[n].g = color_palette[3*n + 1];
+								palette[n].b = color_palette[3*n + 2];
+							}
+
+
+							// bug 62 : initialization of palette vars
+
+							palette_loaded = 1 ;
+							palette_changed = 1 ;
+						}
+
+					}
+				}
+				break;
+
 			case 1:				// Read the sequences
 
 				size = sizeof(FBM_SEQUENCE) * (header.max_sequence+1);
@@ -244,8 +276,7 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 
 				while (error == 0 && header.points-- > 0)
 				{
-					size = sizeof(FBM_CONTROL_POINT);
-					if (file_read(fp, &control_point, size) != size)
+                    if (file_read(fp, &control_point, size) != size)
 					{
 						fbm_error = "Fichero FBM truncado";
 						error = 1;
@@ -261,61 +292,28 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 				}
 				break;
 
-			case 0:				// Read the palette
-
-				if (file_header.depth == 8 && !fgc_depth)
-				{
-					if (file_read(fp, color_palette, 768) != 768)
-					{
-						fbm_error = "Fichero FBM truncado";
-						error = 1;
-					}
-					else
-					{
-						if (!palette_loaded) {
-							for (n = 0 ; n < 256 ; n++)
-							{
-								palette[n].r = color_palette[3*n + 0];
-								palette[n].g = color_palette[3*n + 1];
-								palette[n].b = color_palette[3*n + 2];
-							}
-
-
-							// bug 62 : initialization of palette vars
-
-							palette_loaded = 1 ;
-							palette_changed = 1 ;
-						}
-
-					}
-				}
-				break;
-
 			case 4:				// Read the graphic data
 
-				if (file_header.depth == 1)
-					size = (graph->width + 7)/8 * graph->height;
-				else
-					size = graph->width * graph->height * graph->depth / 8;
+            	if (graph->depth == 1)
+            		size = (graph->width + 7)/8 /* * graph->height*/;
+            	else
+            		size = graph->width /* * map->height */ * graph->depth / 8;
 
-				size *= header.max_frame + 1;
+                h = graph->height * graph->frames;
 
-				if (file_read(fp, graph->data_start, size) != size)
-				{
-					fbm_error = "Fichero FBM truncado";
-					error = 1;
-				}
-				else
-				{
-					// Convert the data if needed
+                for (n = 0; n < h; n++) {
+    				if (file_read(fp, ((char *) graph->data_start) + n * graph->pitch, size) != size)
+    				{
+    					fbm_error = "Fichero FBM truncado";
+    					error = 1;
+    				}
 
-					if (file_header.depth == 16)
-					{
+                	if (graph->depth == 16)
+                	{
 						ARRANGE_WORDS (graph->data_start, size/2);
-						if (scr_initialized)
-							gr_convert16_565ToScreen ((Uint16*)graph->data_start, size/2);
-					}
-				}
+						if (scr_initialized) gr_convert16_565ToScreen ((Uint16*)graph->data_start, size/2);
+            	    }
+                }
 		}
 	}
 
@@ -327,13 +325,12 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 			bitmap_destroy(graph);
 		else
 		{
-			if (sequences)
-				free(sequences);
-			if (keyframes)
-				free(keyframes);
+			if (sequences) free(sequences);
+			if (keyframes) free(keyframes);
 		}
 		return NULL;
 	}
+
 	return graph;
 }
 
@@ -388,7 +385,10 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 	FBM_HEADER			header;
 	Sint32				size;
 	Uint32				n;
+	int                 h;
 	static char			color_palette[768];
+    char                * data_copy = NULL;
+    char                * data = NULL;
 
 	// Prepare the header
 
@@ -417,14 +417,15 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 		}
 	}
 
-	ARRANGE_DWORD (&header.code);
-	ARRANGE_DWORD (&header.flags);
 	ARRANGE_DWORD (&header.width);
 	ARRANGE_DWORD (&header.height);
-	ARRANGE_DWORD (&header.points);
+	ARRANGE_DWORD (&header.flags);
+	ARRANGE_DWORD (&header.code);
 	ARRANGE_DWORD (&header.max_frame);
-	ARRANGE_DWORD (&header.max_keyframe);
 	ARRANGE_DWORD (&header.max_sequence);
+	ARRANGE_DWORD (&header.max_keyframe);
+	ARRANGE_DWORD (&header.max_point);
+	ARRANGE_DWORD (&header.points);
 
 	// Write the header
 
@@ -504,38 +505,43 @@ int fbm_save_to (GRAPH * map, file * fp, int with_palette)
 	// Write the graphic data
 
 	if (map->depth == 1)
-		size = (map->width + 7)/8 * map->height;
+		size = (map->width + 7)/8 /* * map->height*/;
 	else
-		size = map->width * map->height * map->depth / 8;
-	size *= header.max_frame + 1;
+		size = map->width /* * map->height */ * map->depth / 8;
 
 	if (map->depth == 16)
 	{
-		Uint16 * data_copy = (Uint16 *)malloc(size);
+		data_copy = (Uint16 *)malloc(size);
 
 		if (data_copy == NULL)
 		{
 			fbm_error = "No hay memoria libre suficiente";
 			return 0;
 		}
-
-		memcpy (data_copy, map->data_start, size);
-		if (scr_initialized)
-			gr_convert16_ScreenTo565(data_copy, size/2);
-
-		if (file_write(fp, data_copy, size) != size)
-		{
-			fbm_error = "Error escribiendo fichero FBM";
-			free (data_copy);
-			return 0;
-		}
-		free(data_copy);
 	}
-	else if (file_write(fp, map->data_start, size) != size)
-	{
-		fbm_error = "Error escribiendo fichero FBM";
-		return 0;
-	}
+
+    h = map->height * map->frames;
+
+    for (n = 0; n < h; n++) {
+        data = ((char *)map->data_start) + n * map->pitch;
+
+    	if (map->depth == 16)
+    	{
+    		memcpy (data_copy, data, size);
+    		if (scr_initialized) gr_convert16_ScreenTo565(data_copy, size/2);
+			ARRANGE_WORDS (data_copy, size/2);
+    		data = data_copy ;
+	    }
+
+    	if (file_write(fp, data, size) != size)
+	    {
+    		fbm_error = "Error escribiendo fichero FBM";
+		    free (data_copy);
+		    return 0;
+	    }
+    }
+
+    if (data_copy) free(data_copy);
 
 	return 1;
 }
@@ -639,7 +645,6 @@ Uint32 fbm_size (GRAPH * graph, int with_header, int with_palette)
 		size = (graph->width + 7)/8 * graph->height;
 	else
 		size = graph->width * graph->height * graph->depth / 8;
-	size *= graph->frames;
 
 	// Return the result
 

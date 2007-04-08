@@ -61,7 +61,7 @@ extern int          string_ptoa    (void * n) ;
 extern int          string_comp    (int code1, int code2) ;
 extern int          string_casecmp (int code1, int code2) ;
 extern int          string_char    (int n, int nchar) ;
-extern int          string_substr  (int code, int first, int last) ;
+extern int          string_substr  (int code, int first, int len) ;
 extern int          string_find    (int code1, int code2, int first) ;
 extern int          string_ucase   (int code1) ;
 extern int          string_lcase   (int code1) ;

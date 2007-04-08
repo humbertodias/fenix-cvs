@@ -35,8 +35,8 @@ static SDL_CD * sdl_cd = NULL;
 static int      sdl_cdnum = -1;
 
 /**
- *	int CD_DRIVES()
- *	Returns the number of CD drives in the system
+   int CD_DRIVES()
+   Returns the number of CD drives in the system
  **/
 
 int fxi_cd_drives (INSTANCE * my, int * params)
@@ -45,19 +45,19 @@ int fxi_cd_drives (INSTANCE * my, int * params)
 }
 
 /**
- *	int CD_STATUS (int CD)
- *	Returns the status of a CD (using SDL constants)
+   int CD_STATUS (int CD)
+   Returns the status of a CD (using SDL constants)
  **/
 
 int fxi_cd_status (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -66,16 +66,15 @@ int fxi_cd_status (INSTANCE * my, int * params)
 }
 
 /**
- *	string CD_NAME (int CD)
- *	Returns a human-readable string with the name of a CD drive
+   string CD_NAME (int CD)
+   Returns a human-readable string with the name of a CD drive
  **/
 
 int fxi_cd_name (INSTANCE * my, int * params)
 {
 	int result;
 
-	if (params[0] < 0 || params[0] >= SDL_CDNumDrives())
-		return 0;
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
 
 	result = string_new(SDL_CDName(params[0]));
 	string_use(result);
@@ -83,22 +82,22 @@ int fxi_cd_name (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_GETINFO(int CD)
- *	Fills the global structure CD with information about the current CD
- *	Returns 1 if there is a valid CD in the drive or 0 otherwise
+   CD_GETINFO(int CD)
+   Fills the global structure CD with information about the current CD
+   Returns 1 if there is a valid CD in the drive or 0 otherwise
  **/
 
 int fxi_cd_getinfo (INSTANCE * my, int * params)
 {
 	int i, pos, total = 0;
 
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -117,19 +116,19 @@ int fxi_cd_getinfo (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_PLAY (int CD, int TRACK)
- *	Starts playing a track of the given CD
+   CD_PLAY (int CD, int TRACK)
+   Starts playing a track of the given CD
  **/
 
 int fxi_cd_play (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -139,19 +138,19 @@ int fxi_cd_play (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_PLAY (int CD, int TRACK, int NUMTRACKS)
- *	Plays a series of tracks of the CD
+   CD_PLAY (int CD, int TRACK, int NUMTRACKS)
+   Plays a series of tracks of the CD
  **/
 
 int fxi_cd_playtracks (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -161,19 +160,19 @@ int fxi_cd_playtracks (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_EJECT (int CD)
- *	Ejects a CD
+   CD_EJECT (int CD)
+   Ejects a CD
  **/
 
 int fxi_cd_eject (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -181,19 +180,19 @@ int fxi_cd_eject (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_PAUSE (int CD)
- *	Pauses the CD playing
+   CD_PAUSE (int CD)
+   Pauses the CD playing
  **/
 
 int fxi_cd_pause (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -201,19 +200,19 @@ int fxi_cd_pause (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_RESUME (int CD)
- *	Resumes a CD in pause
+   CD_RESUME (int CD)
+   Resumes a CD in pause
  **/
 
 int fxi_cd_resume (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
@@ -221,22 +220,54 @@ int fxi_cd_resume (INSTANCE * my, int * params)
 }
 
 /**
- *	CD_STOP (int CD)
- *	Stops the CD
+   CD_STOP (int CD)
+   Stops the CD
  **/
 
 int fxi_cd_stop (INSTANCE * my, int * params)
 {
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
 	if (sdl_cd == NULL || sdl_cdnum != params[0])
 	{
-		if (sdl_cd)
-			SDL_CDClose(sdl_cd);
+		if (sdl_cd) SDL_CDClose(sdl_cd);
 		sdl_cd = SDL_CDOpen(params[0]);
-		if (sdl_cd == NULL)
-			return 0;
+		if (sdl_cd == NULL) return 0;
 		sdl_cdnum = params[0];
 	}
 
 	return !SDL_CDStop(sdl_cd);
+}
+
+
+int fxi_cd_numtracks(INSTANCE * my, int * params)
+{
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
+	if (sdl_cd == NULL || sdl_cdnum != params[0])
+	{
+		if (sdl_cd) SDL_CDClose(sdl_cd);
+		sdl_cd = SDL_CDOpen(params[0]);
+		if (sdl_cd == NULL) return 0;
+		sdl_cdnum = params[0];
+	}
+
+	return sdl_cd->numtracks;
+}
+
+
+int fxi_cd_getcurtrack(INSTANCE * my, int * params)
+{
+	if (params[0] < 0 || params[0] >= SDL_CDNumDrives()) return 0;
+
+	if (sdl_cd == NULL || sdl_cdnum != params[0])
+	{
+		if (sdl_cd) SDL_CDClose(sdl_cd);
+		sdl_cd = SDL_CDOpen(params[0]);
+		if (sdl_cd == NULL) return 0;
+		sdl_cdnum = params[0];
+	}
+
+	return sdl_cd->cur_track;
 }
 

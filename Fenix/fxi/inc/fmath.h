@@ -26,6 +26,15 @@
 
 /* Rutinas matemáticas de punto fijo, basadas en Allegro */
 
+#ifndef M_PI
+#define M_PI           3.14159265358979323846  /* pi */
+#endif
+
+#ifndef MAX
+#define MAX(a,b)        ((a)>(b) ? (a):(b))
+#define MIN(a,b)        ((a)<(b) ? (a):(b))
+#endif
+
 typedef long int fixed ;
 
 extern fixed cos_table[90001] ;
@@ -42,55 +51,65 @@ extern void  init_cos_tables() ;
 # define __INLINE static inline
 #endif
 
-#define FIXED_PREC 12
+//#define FIXED_PREC 12
+
+#define FIXED_PREC      10000
+#define FIXED_PREC_MED  5000
+#define FIXED_PREC_DEC  1000
 
 __INLINE fixed ftofix(double x)
 {
-	if (x > (1 << (31-FIXED_PREC))) {
-		return 0x7FFFFFFF;
-	}
+	return (long)(x * FIXED_PREC);
 
-	if (x < -(1 << (31-FIXED_PREC))) {
-		return -(int)0x7FFFFFFF;
-	}
-
-	return (long)(x * (1 << FIXED_PREC) + (x < 0 ? -0.5 : 0.5));
 }
 
 __INLINE float fixtof (fixed x)
 {
-	return (float)x / (1 << FIXED_PREC) ;
+	return ((float)x) / FIXED_PREC ;
 }
 
 __INLINE fixed itofix(int x)
 {
-	return x << FIXED_PREC ;
+	return x * FIXED_PREC ;
+}
+
+__INLINE int fixceil(fixed x)
+{
+    int xd;
+
+    if (x<0) {
+        xd = x % FIXED_PREC ;
+        x -= (FIXED_PREC + xd) ;
+    } else if (x>0) {
+        xd = x % FIXED_PREC ;
+        x += (FIXED_PREC - xd) ;
+    }
+
+	return x ;
 }
 
 __INLINE int fixtoi(fixed x)
 {
-	return (x >> FIXED_PREC) ;
+	return x / FIXED_PREC ;
 }
 
 __INLINE fixed fcos(int x)
 {
 if (x < 0) x = -x ;
-if (x > 360000) x %= 360000 ;
-if (x > 270000) return cos_table[360000 - x] ;
-if (x > 180000) return -cos_table[x - 180000] ;
-if (x > 90000) return -cos_table[180000 - x] ;
-if (cos_table[90000 - x] == 4096 || cos_table[90000 - x] == -4096) return 0 ;
+if (x >= 360000) x %= 360000 ;
+if (x >= 270000) return cos_table[360000 - x] ;
+if (x >= 180000) return -cos_table[x - 180000] ;
+if (x >= 90000) return -cos_table[180000 - x] ;
 return cos_table[x] ;
 }
 
 __INLINE fixed fsin(int x)
 {
 if (x < 0) return -fsin(-x) ;
-if (x > 360000) x %= 360000 ;
-if (x > 270000) return -cos_table[x - 270000] ;
-if (x > 180000) return -cos_table[270000 - x] ;
-if (x > 90000) return cos_table[x - 90000 ] ;
-if (cos_table[x] == 4096 || cos_table[x] == -4096) return 0 ;
+if (x >= 360000) x %= 360000 ;
+if (x >= 270000) return -cos_table[x - 270000] ;
+if (x >= 180000) return -cos_table[270000 - x] ;
+if (x >= 90000) return cos_table[x - 90000 ] ;
 return cos_table[90000 - x] ;
 }
 
@@ -103,4 +122,3 @@ __INLINE fixed fdiv(int x, int y)
 {
 	return ftofix (fixtof(x) / fixtof(y)) ;
 }
-

@@ -260,7 +260,7 @@ extern int      gr_text_margintop  (int fontid, const unsigned char * text) ;
 extern int      gr_text_width      (int fontid, const unsigned char * text) ;
 extern int      gr_text_widthn     (int fontid, const unsigned char * text, int n) ;
 extern int      gr_text_height     (int fontid, const unsigned char * text) ;
-extern void     gr_text_put        (GRAPH * dest, REGION * region, int fontid, int x, int y, const unsigned char * text) ;
+extern int      gr_text_put        (GRAPH * dest, REGION * region, int fontid, int x, int y, const unsigned char * text) ;
 extern GRAPH  * gr_text_bitmap     (int fontid, const char * text, int centered) ;
 
 // Tipos para gr_text_new_var

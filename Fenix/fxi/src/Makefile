@@ -73,6 +73,8 @@ ECHO_N = -n
 ECHO_T = 
 EGREP = grep -E
 EXEEXT = .exe
+HAVE_WINDRES_FALSE = #
+HAVE_WINDRES_TRUE = 
 INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
@@ -100,8 +102,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 0.92
+WINDRES = windres
 ac_ct_CC = gcc
 ac_ct_STRIP = 
+ac_ct_WINDRES = windres
 am__fastdepCC_FALSE = #
 am__fastdepCC_TRUE = 
 am__include = include
@@ -145,7 +149,7 @@ fxi_LDADD = $(SDL_LIBS) $(COMMON_LIBS) -lz -lpng -lSDL_mixer
 
 fxi_LDFLAGS = --as-needed
 
-fxi_SOURCES = main.c dcbr.c instance.c strings.c \
+SOURCE_FILES = main.c dcbr.c instance.c strings.c \
               i_main.c i_debug.c i_func.c \
 	          g_main.c g_maps.c g_blit.c g_texts.c g_pal.c g_draw.c \
 		      g_systexts.c g_console.c g_scroll.c g_flic.c g_mode7.c \
@@ -163,13 +167,26 @@ fxi_SOURCES = main.c dcbr.c instance.c strings.c \
 noinst_HEADERS = ../inc/fxi.h    ../../include/files.h ../../include/xctype.h \
                  ../../include/offsets.h ../../include/pslang.h ../inc/fmath.h
 
+
+fxi_SOURCES = $(SOURCE_FILES) fxi.rc
+#fxi_SOURCES = $(SOURCE_FILES)
 subdir = fxi/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_CLEAN_FILES =
 bin_PROGRAMS = fxi$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
-am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
+am__fxi_SOURCES_DIST = main.c dcbr.c instance.c strings.c i_main.c \
+	i_debug.c i_func.c g_main.c g_maps.c g_blit.c g_texts.c g_pal.c \
+	g_draw.c g_systexts.c g_console.c g_scroll.c g_flic.c g_mode7.c \
+	img_png.c img_pcx.c sound.c pathfind.c fnc_exports.c \
+	g_conversion.c g_font.c g_fpg.c g_blendop.c f_bgload.c f_cd.c \
+	f_sort.c fbm.c fgc.c fpl.c f_joystick.c i_copy.c \
+	../../common/dirs.c ../../common/regex.c ../../common/files.c \
+	../../common/xctype.c g_profiler.c i_saveload.c \
+	scaler_scanline.c scaler_normal.c scaler_hq2x.c \
+	scaler_scale2x.c mmx_main.c mmx_hspan.c fxi.rc
+am__objects_1 = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
 	strings.$(OBJEXT) i_main.$(OBJEXT) i_debug.$(OBJEXT) \
 	i_func.$(OBJEXT) g_main.$(OBJEXT) g_maps.$(OBJEXT) \
 	g_blit.$(OBJEXT) g_texts.$(OBJEXT) g_pal.$(OBJEXT) \
@@ -185,6 +202,8 @@ am_fxi_OBJECTS = main.$(OBJEXT) dcbr.$(OBJEXT) instance.$(OBJEXT) \
 	scaler_scanline.$(OBJEXT) scaler_normal.$(OBJEXT) \
 	scaler_hq2x.$(OBJEXT) scaler_scale2x.$(OBJEXT) \
 	mmx_main.$(OBJEXT) mmx_hspan.$(OBJEXT)
+am_fxi_OBJECTS = $(am__objects_1) fxi.$(OBJEXT)
+#am_fxi_OBJECTS = $(am__objects_1)
 fxi_OBJECTS = $(am_fxi_OBJECTS)
 fxi_DEPENDENCIES =
 
@@ -220,7 +239,7 @@ COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(fxi_SOURCES)
+DIST_SOURCES = $(am__fxi_SOURCES_DIST)
 HEADERS = $(noinst_HEADERS)
 
 DIST_COMMON = $(noinst_HEADERS) Makefile.am Makefile.in
@@ -229,7 +248,7 @@ SOURCES = $(fxi_SOURCES)
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .c .o .obj
+.SUFFIXES: .c .o .obj .rc
 $(srcdir)/Makefile.in: # Makefile.am  $(top_srcdir)/configure.in $(ACLOCAL_M4)
 	cd $(top_srcdir) && \
 	  $(AUTOMAKE) --gnu  fxi/src/Makefile
@@ -608,6 +627,9 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
 
+
+.rc.o:
+	$(WINDRES) $< -I../../include -o $@
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:

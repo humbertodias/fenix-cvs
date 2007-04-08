@@ -52,6 +52,7 @@ Uint16 fntcolor16 = 0xFFFF ;
 
 typedef struct _text
 {
+    int id ;
 	int on ;		/* 1 - Texto ; 2 - VarSTR; 3 - VarINT; 4 - VarFLOAT; 5 - VarWORD; 6 - VarBYTE */
 	int fontid ;
 	int x ;
@@ -174,8 +175,12 @@ static int info_text (TEXT * text, REGION * bbox)
 	FONT * font;
 
     // Splinter
-    if (!str)
-        return 0;
+    if (!str) return 1;
+
+	font = gr_font_get (text->fontid);
+	if (font == NULL) {
+		return 1;
+	}
 
 	/* Calculate the text dimensions */
 
@@ -185,10 +190,6 @@ static int info_text (TEXT * text, REGION * bbox)
 	height = gr_text_height (text->fontid, str);
 
 	/* Update the font's maxheight (if needed) */
-
-	font = gr_font_get (text->fontid);
-	if (font == NULL)
-		return 0;
 
 	if (font->maxheight == 0)
 	{
@@ -297,10 +298,16 @@ void draw_text (TEXT * text, REGION * clip)
 	int save8, save16;
 	int x, y, width, height;
 	FONT * font;
+	int ret;
 
     // Splinter
-    if (!str)
-        return;
+    if (!str) return;
+
+	font = gr_font_get (text->fontid);
+	if (font == NULL) {
+	    gr_text_destroy(text->id);
+	    return;
+	}
 
 	/* Calculate the text dimensions */
 
@@ -310,11 +317,6 @@ void draw_text (TEXT * text, REGION * clip)
 	height = gr_text_height (text->fontid, str);
 
 	/* Update the font's maxheight (if needed) */
-	font = gr_font_get (text->fontid);
-
-	if (font == NULL)
-		return;
-
 	if (font->maxheight == 0)
 	{
 		int c;
@@ -365,7 +367,8 @@ void draw_text (TEXT * text, REGION * clip)
 	fntcolor8 = text->color8;
 	fntcolor16 = text->color16;
 
-	gr_text_put (0, clip, text->fontid, x, y, str) ;
+    if(!gr_text_put (0, clip, text->fontid, x, y, str))
+	    gr_text_destroy(text->id);
 
 	fntcolor8 = save8;
 	fntcolor16 = save16;
@@ -395,12 +398,14 @@ int gr_text_new (int fontid, int x, int y, int alignment, const char * text)
 	{
 		for (textid = 1 ; textid < MAX_TEXTS ; textid++)
 			if (!texts[textid].on) break ;
+
 		if (textid == MAX_TEXTS)
 			gr_error ("Demasiados textos en pantalla") ;
 	}
 	else text_nextid++ ;
 	text_count++ ;
 
+	texts[textid].id = textid ;
 	texts[textid].on = 1 ;
 	texts[textid].fontid = fontid ;
 	texts[textid].x = x ;
@@ -442,11 +447,9 @@ void gr_text_destroy (int textid)
 	{
 		for (textid = 1 ; textid < text_nextid ; textid++)
 		{
-			if (texts[textid].on)
-			{
+			if (texts[textid].on) {
 				gr_destroy_object (texts[textid].objectid);
-				if (texts[textid].text)
-					free (texts[textid].text) ;
+				if (texts[textid].text) free (texts[textid].text) ;
 				texts[textid].on = 0 ;
 			}
 		}
@@ -459,11 +462,9 @@ void gr_text_destroy (int textid)
 		if (!texts[textid].on) return ;
 
 		gr_destroy_object (texts[textid].objectid);
-		if (texts[textid].text)
-			free (texts[textid].text) ;
+		if (texts[textid].text) free (texts[textid].text) ;
 		texts[textid].on = 0 ;
-		if (textid == text_nextid-1)
-		{
+		if (textid == text_nextid-1) {
 			while (text_nextid > 1 && !texts[text_nextid-1].on)
 				text_nextid-- ;
 		}
@@ -481,11 +482,12 @@ int gr_text_widthn (int fontid, const unsigned char * text, int n)
 	int l = 0 ;
 	FONT * f ;
 
-	if (fontid < 0 || fontid > 255 || !fonts[fontid])
-		gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+	if (!text || !*text) return 0;
 
-	if (!text || !*text)
+	if (fontid < 0 || fontid > 255 || !fonts[fontid]) {
+		gr_con_printf ("Tipo de letra incorrecto (%d)", fontid) ;
 		return 0;
+	}
 
 	f = fonts[fontid] ;
 
@@ -510,14 +512,13 @@ int gr_text_margintop (int fontid, const unsigned char * text)
 	int minyoffset = 0x7FFFFFFF ;
 	FONT * f ;
 
+	if (!text || !*text) return 0;
+
 	if (fontid < 0 || fontid > 255 || !fonts[fontid])
 	{
-		gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+		gr_con_printf ("Tipo de letra incorrecto (%d)", fontid) ;
 		return 0;
 	}
-
-	if (!text || !*text)
-		return 0;
 
 	f = fonts[fontid] ;
 
@@ -547,12 +548,11 @@ int gr_text_height (int fontid, const unsigned char * text)
 
 	if (fontid < 0 || fontid > 255 || !fonts[fontid])
 	{
-		gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
+		gr_con_printf ("Tipo de letra incorrecto (%d)", fontid) ;
 		return 0;
 	}
 
-	if (!text || !*text)
-		return 0;
+	if (!text || !*text) return 0;
 
 	margin = gr_text_margintop (fontid, text);
 	f = fonts[fontid] ;
@@ -584,7 +584,7 @@ int gr_text_height (int fontid, const unsigned char * text)
 	return l - margin ;
 }
 
-void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const unsigned char * text)
+int gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const unsigned char * text)
 {
 	GRAPH * ch ;
 	FONT   * f ;
@@ -592,20 +592,20 @@ void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const u
 	int flags ;
 	int save16, save8;
 
+    if (fontid < 0 || fontid > 255 || !fonts[fontid]) {
+        gr_con_printf ("Tipo de letra incorrecto (%d)", fontid) ;
+        return 0;
+    }
+
+	if (!text || !*text) return 1;
+
 	if (!dest) dest = scrbitmap ;
-
-	if (!text || !*text)
-        return;
-
-    if (fontid < 0 || fontid > 255 || !fonts[fontid])
-        gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
 
     f = fonts[fontid] ;
 
 	/* Se permite imprimir texto antes de inicializar los globales */
 
 	flags = globaldata ? GLODWORD(TEXT_FLAGS) : 0 ;
-
 
 	save8 = syscolor8;
 	save16 = syscolor16;
@@ -648,6 +648,8 @@ void gr_text_put (GRAPH * dest, REGION * clip, int fontid, int x, int y, const u
 
 	syscolor8 = save8;
 	syscolor16 = save16;
+
+	return 1;
 }
 
 GRAPH * gr_text_bitmap (int fontid, const char * text, int alignment)
@@ -656,12 +658,13 @@ GRAPH * gr_text_bitmap (int fontid, const char * text, int alignment)
 	int x, y ;
 	FONT   * f ;
 
-    if (fontid < 0 || fontid > 255 || !fonts[fontid])
-       gr_error ("Tipo de letra incorrecto (%d)", fontid) ;
-
 	// Splinter
-	if (!text || !*text)
-        return NULL;
+	if (!text || !*text) return NULL;
+
+    if (fontid < 0 || fontid > 255 || !fonts[fontid]) {
+       gr_con_printf ("Tipo de letra incorrecto (%d)", fontid) ;
+       return NULL;
+    }
 
     f = fonts[fontid] ;
 
@@ -673,7 +676,10 @@ GRAPH * gr_text_bitmap (int fontid, const char * text, int alignment)
 	gr = bitmap_new_syslib (gr_text_width (fontid, text), gr_text_height (fontid, text), enable_16bits ? 16:8, 1) ;
 	assert (gr) ;
 	gr_clear (gr) ;
-	gr_text_put (gr, 0, fontid, 0, -gr_text_margintop(fontid, text), text) ;
+	if (!gr_text_put (gr, 0, fontid, 0, -gr_text_margintop(fontid, text), text)) {
+	    bitmap_destroy(gr);
+	    return NULL;
+    }
 
 	switch (alignment)
 	{

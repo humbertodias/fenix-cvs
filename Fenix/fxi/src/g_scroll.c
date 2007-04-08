@@ -368,8 +368,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 			x = scrolls[n].region->x - scrolls[n].x1 ;
 			while (x < scrolls[n].region->x2)
 			{
-				gr_blit (0, &r, x+cx, y+cy,
-					 data->flags2, scrolls[n].back) ;
+				gr_blit (0, &r, x+cx, y+cy, data->flags2, scrolls[n].back) ;
 				x += scrolls[n].back->width ;
 			}
 			y += scrolls[n].back->height ;
@@ -396,8 +395,7 @@ void gr_scroll_draw (int n, int do_drawing, REGION * clipping)
 		x = scrolls[n].region->x - scrolls[n].x0 ;
 		while (x < scrolls[n].region->x2)
 		{
-			gr_blit (0, &r, x+cx, y+cy, data->flags1,
-				 scrolls[n].graph) ;
+			gr_blit (0, &r, x+cx, y+cy, data->flags1, scrolls[n].graph) ;
 			x += scrolls[n].graph->width ;
 		}
 		y += scrolls[n].graph->height ;

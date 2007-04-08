@@ -213,9 +213,9 @@ void gr_fade_init (int r, int g, int b, int speed)
     fade_step = 0;
     fade_on   = 1 ;
     fade_from = fade_pos;
-    fade_to.r = r ;
-    fade_to.g = g ;
-    fade_to.b = b ;
+    fade_to.r = r > 200 ? 200 : r ;
+    fade_to.g = g > 200 ? 200 : g ;
+    fade_to.b = b > 200 ? 200 : b ;
 
     GLODWORD(FADING) = 1 ;
 }
@@ -741,6 +741,7 @@ void gr_refresh_palette()
     {
         memcpy (vpalette, palette, sizeof(vpalette)) ;
         activate_vpalette() ;
+        background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
     }
     else
     {

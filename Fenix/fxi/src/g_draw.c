@@ -206,7 +206,7 @@ void gr_put_pixel (GRAPH * dest, int x, int y, int color)
     if (x < 0 || y < 0 || x >= (int)dest->width || y >= (int)dest->height)
         return ;
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     switch (dest->depth)
     {
@@ -264,7 +264,7 @@ void gr_put_pixelc (GRAPH * dest, REGION * clip, int x, int y, int color)
 
 void gr_clear (GRAPH * dest)
 {
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     memset (dest->data, 0, dest->pitch * dest->height) ;
 
@@ -290,7 +290,7 @@ void gr_clear_as (GRAPH * dest, int color)
 {
     Uint32 y;
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     switch (dest->depth)
     {
@@ -348,7 +348,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
         clip->y2 = dest->height-1 ;
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     if (h < 0) h = -h, y -= h-1 ;
     if (x < clip->x || x > clip->x2) return ;
@@ -436,7 +436,7 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
         clip->y2 = dest->height-1 ;
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     if (w < 0) w = -w, x -= w-1 ;
     if (y < clip->y || y > clip->y2) return ;
@@ -517,7 +517,7 @@ void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         clip->y2 = dest->height-1 ;
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     if (w < 0) w = -w, x -= w ;
     if (h < 0) h = -h, y -= h ;
@@ -625,7 +625,7 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
         clip->y2 = dest->height-1 ;
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
     if (dest->depth == 8) {
         color = syscolor8;
     } else if (dest->depth == 16) {
@@ -755,7 +755,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         clip->y2 = dest->height-1 ;
     }
 
-    dest->modified++ ;
+    dest->modified = 1 ;
 
     /* Clipping de la línea - INCORRECTO pero funcional */
 

@@ -162,7 +162,7 @@ static symbol default_symbols[] = {
     { "palette_loaded"                  , &palette_loaded             },
     { "palette_changed"                 , &palette_changed            },
     { "fade_on"                         , &fade_on                    },
-    { "fade_step"                       , &fade_step                  },
+/*    { "fade_step"                       , &fade_step                  },*/
     { "gr_read_pal"                     , gr_read_pal                 },
     { "gr_refresh_palette"              , gr_refresh_palette          },
     { "gr_fade_init"                    , gr_fade_init                },
