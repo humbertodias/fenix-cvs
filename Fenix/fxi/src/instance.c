@@ -684,10 +684,11 @@ int instance_poschanged (INSTANCE * i)
 {
 	GRAPH * graph = instance_graph(i);
 
-	if (graph && graph->modified)
-		return 1;
-
-	if (graph->frames > 0 && graph->next_time < current_time) return 1;
+	if (graph && (graph->modified ||
+	              (graph->frames > 0 && graph->next_time < current_time)
+	              )
+	   )
+	    return 1;
 
 	return
 	    LOCDWORD(i,SAVED_X)       != LOCDWORD(i,COORDX)		||

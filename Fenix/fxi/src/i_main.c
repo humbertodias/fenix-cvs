@@ -380,19 +380,6 @@ int instance_go (INSTANCE * r)
 
     while(!must_exit && (LOCDWORD(r, STATUS) & STATUS_WAITING_MASK) != STATUS_KILLED)
     {
-/*
-        printf("%s(%d) %p: %02x %d(%04x) %d(%04x)\n",
-                        proc->name,
-                        LOCDWORD(r, PROCESS_ID),
-                        ptr,
-                        ptr[0]&0x7f,
-                        MN_PARAMS(*ptr)>0?ptr[1]:0,
-                        MN_PARAMS(*ptr)>0?ptr[1]:0,
-                        MN_PARAMS(*ptr)>1?ptr[2]:0,
-                        MN_PARAMS(*ptr)>1?ptr[2]:0
-                     );
-        fflush(stdout);
-*/
         if (debug_next && trace_sentence != -1) {
             force_debug = 1;
             debug_next = 0;

@@ -1972,6 +1972,7 @@ void gr_draw_frame ()
 
     if ( !show_console ) {
         /* Dibuja la pantalla */
+
         gr_draw_screen (scrbitmap, GLODWORD(RESTORETYPE), GLODWORD(DUMPTYPE));
 
         /* Fading */
@@ -1996,6 +1997,7 @@ void gr_draw_frame ()
     gr_unlock_screen() ;
 
     do_events() ;       /* Recoge teclas y demás     */
+
 }
 
 /* FUnción de inicialización de la librería gráfica */
