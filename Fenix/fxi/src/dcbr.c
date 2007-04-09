@@ -80,38 +80,55 @@ PROCDEF * procdef_get_by_name (char * name)
 
 DCB_HEADER dcb ;
 
+static char * trim(char * ptr)
+{
+    char * ostr = ptr;
+    char * bptr = ptr;
+
+    while (*ptr == ' ' || *ptr == '\n' || *ptr == '\r' || *ptr == '\t') ptr++;
+
+    while (*ptr) *bptr++ = *ptr++;
+
+    while (bptr > ostr && (bptr[-1] == ' ' || bptr[-1] == '\n' || bptr[-1] == '\r' || bptr[-1] == '\t')) bptr--;
+
+    *bptr = 0;
+
+    return (ostr);
+}
+
 static int load_file (const char * filename, int n)
 {
-        char line[2048] ;
-        int allocated = 16 ;
-        int count = 0 ;
-        char ** lines ;
-        file * fp ;
+    char line[2048] ;
+    int allocated = 16 ;
+    int count = 0 ;
+    char ** lines ;
+    file * fp ;
 
-        fp = file_open (filename, "r0") ;
-        if (!fp)
+    fp = file_open (filename, "r0") ;
+    if (!fp)
+    {
+        dcb.sourcelines[n] = 0 ;
+        dcb.sourcecount[n] = 0 ;
+        return 0 ;
+    }
+
+    lines = (char **) malloc(sizeof(char**) * 16) ;
+
+    while (!file_eof(fp))
+    {
+        file_gets (fp, line, 2048) ;
+        trim(line);
+        if (allocated == count)
         {
-                dcb.sourcelines[n] = 0 ;
-                dcb.sourcecount[n] = 0 ;
-                return 0 ;
+            allocated += 16 ;
+            lines = realloc (lines, sizeof(char**) * allocated) ;
         }
-
-        lines = (char **) malloc(sizeof(char**) * 16) ;
-
-        while (!file_eof(fp))
-        {
-                file_gets (fp, line, 2048) ;
-                if (allocated == count)
-                {
-                        allocated += 16 ;
-                        lines = realloc (lines, sizeof(char**) * allocated) ;
-                }
-                lines[count++] = strdup(line) ;
-        }
-        file_close (fp) ;
-        dcb.sourcelines[n] = lines ;
-        dcb.sourcecount[n] = count ;
-        return 1 ;
+        lines[count++] = strdup(line) ;
+    }
+    file_close (fp) ;
+    dcb.sourcelines[n] = lines ;
+    dcb.sourcecount[n] = count ;
+    return 1 ;
 }
 
 int dcb_load (const char * filename)
@@ -299,7 +316,7 @@ int dcb_load_from (file * fp, int offset)
 		procs[n].flags              = dcb.proc[n].data.Flags ;
 		procs[n].type               = n ;
 		procs[n].name               = getid(procs[n].id) ;
-        procs[n].breakpoint         = NULL;
+        procs[n].breakpoint         = 0;
 
 		if (dcb.proc[n].data.SPrivate)
 		{
