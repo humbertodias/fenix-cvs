@@ -3559,6 +3559,11 @@ static int fxi_memory_total (INSTANCE * my, int * params)
 #endif
 }
 
+static int fxi_memcmp (INSTANCE * my, int * params)
+{
+    return (memcmp ((void *)params[0], (void *)params[1], params[2])) ;
+}
+
 static int fxi_memcopy (INSTANCE * my, int * params)
 {
     memmove ((void *)params[0], (void *)params[1], params[2]) ;

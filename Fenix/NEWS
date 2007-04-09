@@ -35,6 +35,9 @@
 - Se reescribe y corrige funcion BLUR.
 - GRAYSCALE no aborta la ejecucion si se quiere usar un mapa
   diferente a 16 bits de profundidad de color.
+- Se agrega funcion MEMCMP(pointer addr1, pointer addr2, int size),
+  para comparar areas de memoria,
+  y retorna 0 si son iguales o distinto de 0 si son diferentes.
 
 0.91
 - Anuncia error de compilacion ante uso de operacion de modulo con datos flotantes
