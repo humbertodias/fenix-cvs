@@ -1091,73 +1091,85 @@ int instance_go (INSTANCE * r)
             /* Operaciones a nivel de bit */
 
             case MN_ROR:
-                (Sint32)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Sint32)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Sint32)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_ROR | MN_UNSIGNED:
-                (Uint32)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Uint32)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                stack_ptr[-2] = (Uint32)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_WORD | MN_ROR:
-                (Sint16)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Sint16)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                stack_ptr[-2] = (Sint16)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_WORD | MN_ROR | MN_UNSIGNED:
-                (Uint16)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Uint16)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                stack_ptr[-2] = (Uint16)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_BYTE | MN_ROR:
-                (Sint8)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Sint8)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                stack_ptr[-2] = (Sint8)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_BYTE | MN_ROR | MN_UNSIGNED:
-                (Uint8)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+//                (Uint8)(stack_ptr[-2]) >>= stack_ptr[-1] ;
+                stack_ptr[-2] = (Uint8)(stack_ptr[-2]) >> stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_ROL:
-                (Sint32)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Sint32)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Sint32)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
             /* Todos estos ROL siguientes no serian necesarios, pero bueno... */
             case MN_ROL | MN_UNSIGNED:
-                (Uint32)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Uint32)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Uint32)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_WORD | MN_ROL:
-                (Sint16)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Sint16)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Sint16)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_WORD | MN_ROL | MN_UNSIGNED:
-                (Uint16)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Uint16)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Uint16)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_BYTE | MN_ROL:
-                (Sint8)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Sint8)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Sint8)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
 
             case MN_BYTE | MN_ROL | MN_UNSIGNED:
-                (Uint8)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+//                (Uint8)(stack_ptr[-2]) <<= stack_ptr[-1] ;
+                (stack_ptr[-2]) = (Uint8)(stack_ptr[-2]) << stack_ptr[-1] ;
                 stack_ptr-- ;
                 ptr++ ;
                 break ;
