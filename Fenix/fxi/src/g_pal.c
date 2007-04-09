@@ -672,12 +672,9 @@ void gr_make_trans_table()
     int a=0, b=0, c1=0, c2=0, n=0 ;
     SDL_Color base, dest ;
 
-    if (trans_table_updated)
-        return;
+    if (trans_table_updated) return;
 
-    if (report_graphics) {
-        ticks1 = SDL_GetTicks() ;
-    }
+    if (report_graphics) ticks1 = SDL_GetTicks() ;
 
     memset (nearest_table, 0, sizeof(nearest_table)) ;
     for (n = 1 ; n < 256 ; n++)

@@ -89,8 +89,13 @@ Sint16 * blend_create ()
 {
 	Sint16 * blend ;
 
+    if (!scr_initialized) return NULL;
+
 	blend = malloc(65536*2*sizeof(Sint16)) ;
-	if (!blend) gr_error ("blend_create: sin memoria") ;
+	if (!blend) {
+	    gr_con_printf ("blend_create: sin memoria") ;
+	    return NULL;
+	}
 	blend_init (blend) ;
 
 	return blend ;
@@ -110,7 +115,7 @@ Sint16 * blend_create ()
 
 void blend_free (Sint16 * blend)
 {
-	free (blend) ;
+	if (blend) free (blend) ;
     background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
 }
 
@@ -134,12 +139,12 @@ void blend_init (Sint16 * blend)
 {
 	int i ;
 
-	for (i = 0 ; i < 65536 ; i++)
-		blend[i] = i ;
+    if (!blend) return;
+
+	for (i = 0 ; i < 65536 ; i++) blend[i] = i ;
 
 	blend += 65536 ;
-	for (i = 0 ; i < 65536 ; i++)
-		blend[i] = 0 ;
+	for (i = 0 ; i < 65536 ; i++) blend[i] = 0 ;
 
     background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
 
@@ -165,6 +170,8 @@ void blend_init (Sint16 * blend)
 void blend_intensity (Sint16 * blend, float ammount)
 {
 	int i, r, g, b ;
+
+    if (!blend) return;
 
 	if (ammount < 0.0f) ammount = 0.0f ;
 
@@ -199,6 +206,8 @@ void blend_intensity (Sint16 * blend, float ammount)
 void blend_translucency (Sint16 * blend, float ammount)
 {
 	int i, r, g, b ;
+
+    if (!blend) return;
 
 	if (ammount > 1.0f) ammount = 1.0f ;
 	if (ammount < 0.0f) ammount = 0.0f ;
@@ -251,6 +260,8 @@ void blend_tint (Sint16 * blend, float ammount, Uint8 cr, Uint8 cg, Uint8 cb)
 {
 	int i, r, g, b ;
 
+    if (!blend) return;
+
 	if (ammount > 1.0f) ammount = 1.0f ;
 	if (ammount < 0.0f) ammount = 0.0f ;
 
@@ -292,6 +303,8 @@ void blend_grayscale (Sint16 * blend, int method)
 {
 	int i, r, g, b, max, min ;
 
+    if (!blend) return;
+
 	if (method == 1)
 	{
 		for (i = 0 ; i < 65536 ; i++)
@@ -329,8 +342,7 @@ void blend_grayscale (Sint16 * blend, int method)
 	}
 
 	blend += 65536 ;
-	for (i = 0 ; i < 65536 ; i++)
-		blend[i] = 0 ;
+	for (i = 0 ; i < 65536 ; i++) blend[i] = 0 ;
 
     background_dirty = 1 ; // Temporal, hasta buscar una solucion mejor
 
@@ -352,6 +364,8 @@ void blend_grayscale (Sint16 * blend, int method)
 void blend_swap (Sint16 * blend)
 {
 	int i, j ;
+
+    if (!blend) return;
 
 	for (i = 0 ; i < 65536 ; i++)
 	{
@@ -403,6 +417,8 @@ void blend_apply (GRAPH * map, Sint16 * blend)
 	Uint16 * ptr ;
 	Uint32 x, y ;
 
+    if (!blend) return;
+
 	if (map->depth != 16) return ;
 
 	for (y = 0 ; y < map->height ; y++)
@@ -410,8 +426,7 @@ void blend_apply (GRAPH * map, Sint16 * blend)
 		ptr = (Uint16 *)map->data + map->pitch * y / 2 ;
 		for (x = 0 ; x < map->width ; x++, ptr++)
 		{
-			if (*ptr)
-				*ptr = blend[*ptr] + blend[65536+*ptr] ;
+			if (*ptr) *ptr = blend[*ptr] + blend[65536+*ptr] ;
 		}
 	}
 

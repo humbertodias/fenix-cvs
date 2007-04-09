@@ -1963,8 +1963,7 @@ void gr_draw_frame ()
 
     /* Actualiza la paleta */
 
-    if (palette_changed)
-        gr_refresh_palette() ;
+    if (palette_changed) gr_refresh_palette() ;
 
     /* Bloquea el bitmap de pantalla */
 
@@ -2183,8 +2182,7 @@ void gr_unlock_screen()
 
                     for (n = 0 ; n < screen->w-1 ; n++)
                     {
-                        *ptr = colorghost[orig[0]]
-                             + colorghost[orig[1]] ;
+                        *ptr = colorghost[orig[0]] + colorghost[orig[1]] ;
 
                         ptr++, orig++ ;
                     }
@@ -2276,8 +2274,7 @@ void gr_init(int width, int height)
         SDL_FreeSurface(ico) ;
     }
 
-    if (width <= 400 && (enable_scale || scale_mode != SCALE_NONE))
-    {
+    if (width <= 400 && (enable_scale || scale_mode != SCALE_NONE)) {
         width *= 2;
         height *= 2;
     } else {
@@ -2288,19 +2285,16 @@ void gr_init(int width, int height)
     /* Setup the SDL Video Mode */
 
     sdl_flags = SDL_HWPALETTE;
-    if (double_buffer)
-        sdl_flags |= SDL_DOUBLEBUF;
-    if (full_screen)
-        sdl_flags |= SDL_FULLSCREEN;
+    if (double_buffer)  sdl_flags |= SDL_DOUBLEBUF;
+    if (full_screen)    sdl_flags |= SDL_FULLSCREEN;
+    if (frameless)      sdl_flags |= SDL_NOFRAME;
+
     if (hardware_scr)
         sdl_flags |= SDL_HWSURFACE;
     else
         sdl_flags |= SDL_SWSURFACE;
-    if (frameless)
-        sdl_flags |= SDL_NOFRAME;
 
-    if (screen)
-        SDL_FreeSurface(screen) ;
+    if (screen) SDL_FreeSurface(screen) ;
 
     screen = SDL_SetVideoMode (width, height,((enable_16bits || (enable_scale || scale_mode != SCALE_NONE)) ? 16:8), sdl_flags);
 
@@ -2330,15 +2324,13 @@ void gr_init(int width, int height)
         }
         for (n = 0 ; n < 65536 ; n++)
         {
-            colorghost[n] =
-                 (((n & screen->format->Rmask) >> 1) & screen->format->Rmask)
-               + (((n & screen->format->Gmask) >> 1) & screen->format->Gmask)
-               + (((n & screen->format->Bmask) >> 1) & screen->format->Bmask) ;
+            colorghost[n] = (((n & screen->format->Rmask) >> 1) & screen->format->Rmask) +
+                            (((n & screen->format->Gmask) >> 1) & screen->format->Gmask) +
+                            (((n & screen->format->Bmask) >> 1) & screen->format->Bmask) ;
         }
 
         if (!scr_initialized)
         {
-            scr_initialized = 1;
             bitmap_16bits_conversion();
         }
 
@@ -2347,11 +2339,9 @@ void gr_init(int width, int height)
     for (n = 0 ; n < 256 ; n++)
         colorequiv[n] = SDL_MapRGB (screen->format,palette[n].r, palette[n].g, palette[n].b) ;
 
-    if (!scr_initialized)
-        scr_initialized = 1 ;
+    if (!scr_initialized)   scr_initialized = 1 ;
 
-    if (report_graphics)
-        gr_con_printf ("[GRAPH] Graphic mode started - %dx%d - %s\n", width, height, enable_16bits ? "16 bits":"8 bits") ;
+    if (report_graphics)    gr_con_printf ("[GRAPH] Graphic mode started - %dx%d - %s\n", width, height, enable_16bits ? "16 bits":"8 bits") ;
 
     if (enable_16bits)
     {
@@ -2369,6 +2359,7 @@ void gr_init(int width, int height)
                             screen->format->Gmask,
                             screen->format->Bmask) ;
     }
+
     if (report_graphics && (screen->flags & SDL_DOUBLEBUF))
         gr_con_printf ("[GRAPH] Doble buffer activo\n") ;
 
