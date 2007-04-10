@@ -826,9 +826,8 @@ static int check_collision (INSTANCE * proc1, INSTANCE * proc2)
     depth = (enable_16bits ? 16:8) ;
     bmp = bitmap_new (0, w, h, depth, 1) ;
     // Splinter (jj_arg@yahoo.com) 06/11/07 08:48pm
-    if (!bmp) {
-        return 0;
-    }
+    if (!bmp) return 0;
+
     bmp2 = bitmap_new (0, w, h, depth, 1) ;
     // Splinter (jj_arg@yahoo.com) 06/11/07 08:48pm
     if (!bmp2) {
@@ -940,17 +939,17 @@ static int fxi_collision (INSTANCE * my, int * params)
     if (LOCDWORD(my,TYPE_SCAN))
     {
         ptr = instance_get (LOCDWORD(my,TYPE_SCAN)) ;
-        if (ptr && LOCDWORD(ptr,PROCESS_TYPE) != params[0])
-            ptr = first_instance ;
+        if (ptr && LOCDWORD(ptr,PROCESS_TYPE) != params[0]) ptr = first_instance ;
         else if (ptr) ptr = ptr->next ;
     }
+
     while (ptr)
     {
         if (LOCDWORD(ptr,PROCESS_TYPE) == params[0] && ptr != my)
         {
             if (((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
-                 (LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN)
-                && check_collision (my, ptr))
+                 (LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN     ) &&
+                check_collision (my, ptr))
             {
                 LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;

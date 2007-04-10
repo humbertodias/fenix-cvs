@@ -122,6 +122,7 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	r->locdata      = (int *) malloc (local_size + 4) ;
 	r->code         = father->code ;
 	r->codeptr      = father->codeptr ;
+	r->exitcode     = father->exitcode ;
 	r->proc         = father->proc ;
 
 	r->inpridata    = NULL ;
@@ -131,6 +132,7 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 
 	r->private_size = father->private_size ;
 	r->public_size  = father->public_size ;
+	r->first_run    = 1 ;
 
 	if ( father->private_size > 0 ) {
 	    memcpy (r->pridata, father->pridata, father->private_size) ;
@@ -142,35 +144,36 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	    memcpy (r->locdata, father->locdata, local_size) ;
 	}
 
-	/* Actualiza las cuentas de uso de las cadenas */
-
-	for (n = 0 ; n < r->proc->string_count ; n++) {
-		string_use (PRIDWORD(r, r->proc->strings[n])) ;
-	}
-
-	for (n = 0 ; n < r->proc->pubstring_count ; n++) {
-		string_use (PUBDWORD(r, r->proc->pubstrings[n])) ;
-	}
-
-	for (n = 0 ; n < local_strings ; n++) {
-		string_use (LOCDWORD(r, localstr[n])) ;
-	}
-
 	/* Inicializa datos DIV */
 
 	/* Crea el proceso clónico como si lo hubiera llamado el padre */
 	/* No sé si es eso lo que hace DIV */
 
-	LOCDWORD(r, PROCESS_ID) = instance_getid() ;
-	LOCDWORD(r, FATHER)     = LOCDWORD(father,PROCESS_ID) ;
-	LOCDWORD(r, SON)        = 0 ;
-	LOCDWORD(r, SMALLBRO)   = 0 ;
-	LOCDWORD(r, BIGBRO)     = LOCDWORD(father,SON) ;
+	LOCDWORD(r, PROCESS_ID)   = instance_getid() ;
+    LOCDWORD(r, PROCESS_TYPE) = LOCDWORD(father, PROCESS_TYPE) ;
+	LOCDWORD(r, SON)          = 0 ;
+	LOCDWORD(r, SMALLBRO)     = 0 ;
 
-	brother = instance_get(LOCDWORD(father,SON)) ;
-	if (brother) LOCDWORD(brother, SMALLBRO) = LOCDWORD(r,PROCESS_ID) ;
-
+	LOCDWORD(r, FATHER)     = LOCDWORD(father, PROCESS_ID) ;
+	brother = instance_get(LOCDWORD(father, SON)) ;
+	if (brother) {
+	    LOCDWORD(r, BIGBRO)         = LOCDWORD(brother, PROCESS_ID) ;
+	    LOCDWORD(brother, SMALLBRO) = LOCDWORD(r, PROCESS_ID) ;
+	} else {
+	    LOCDWORD(r, BIGBRO)         = 0 ;
+	}
 	LOCDWORD(father,SON)    = LOCDWORD(r,PROCESS_ID) ;
+
+	/* Actualiza las cuentas de uso de las cadenas */
+
+	for (n = 0 ; n < r->proc->string_count ; n++)
+		string_use (PRIDWORD(r, r->proc->strings[n])) ;
+
+	for (n = 0 ; n < r->proc->pubstring_count ; n++)
+		string_use (PUBDWORD(r, r->proc->pubstrings[n])) ;
+
+	for (n = 0 ; n < local_strings ; n++)
+		string_use (LOCDWORD(r, localstr[n])) ;
 
 	/* Añade la instancia al final de la lista */
 
@@ -181,12 +184,23 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	r->next_by_priority = NULL;
 	r->prev_by_priority = NULL;
 
+	last_instance = r ;
+	if (!first_instance) {
+	    first_instance      = r ;
+		LOCDWORD(r, FATHER) = 0 ;
+	}
+
+	/* The called_by pointer should be set only when the caller
+	 * is waiting for this process to return */
+
+	r->called_by = NULL;
+	r->stack = NULL;
+
+	/* Initialize list pointers */
+
 	r->next_dirty = dirty_list;
 	dirty_list = r;
 	r->is_dirty = 1;
-
-	last_instance = r ;
-	if (!first_instance) first_instance = r ;
 
 	LOCDWORD(r, STATUS) = STATUS_RUNNING;
 
@@ -211,8 +225,7 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 
 INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 {
-	INSTANCE * r ;
-	INSTANCE * brother ;
+	INSTANCE * r, * brother ;
 	int n ;
 
 	r = (INSTANCE *) malloc (sizeof(INSTANCE)) ;
@@ -232,6 +245,7 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 	r->breakpoint   = 0 ;
 
 	r->private_size = proc->private_size ;
+	r->public_size  = proc->public_size ;
 	r->first_run    = 1 ;
 
     if ( proc->private_size > 0 ) {
@@ -248,25 +262,23 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 
 	LOCDWORD(r, PROCESS_ID)   = instance_getid() ;
 	LOCDWORD(r, PROCESS_TYPE) = proc->type ;
+	LOCDWORD(r, SON)          = 0 ;
+	LOCDWORD(r, SMALLBRO)     = 0 ;
 
 	if (father)
 	{
 		LOCDWORD(r, FATHER)     = LOCDWORD(father, PROCESS_ID) ;
-		brother = instance_get(LOCDWORD(father,SON)) ;
-		if (brother)
-		{
+		brother = instance_get(LOCDWORD(father, SON)) ;
+		if (brother) {
 			LOCDWORD(r, BIGBRO)         = LOCDWORD(brother, PROCESS_ID) ;
     		LOCDWORD(brother, SMALLBRO) = LOCDWORD(r, PROCESS_ID) ;
     	} else {
     		LOCDWORD(r, BIGBRO)         = 0 ;
     	}
-
-   		LOCDWORD(r, SMALLBRO)   = 0 ;
 		LOCDWORD(father,SON)    = LOCDWORD(r, PROCESS_ID) ;
 	} else {
 		LOCDWORD(r, FATHER)     = 0 ;
 		LOCDWORD(r, BIGBRO)     = 0 ;
-		LOCDWORD(r, SMALLBRO)   = 0 ;
 	}
 
 	/* Cuenta los usos de las variables tipo cadena */

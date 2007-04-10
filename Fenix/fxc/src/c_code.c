@@ -2013,7 +2013,6 @@ expresion_result compile_compseq ()
         codeblock_add (code, MN_AND, 0) ;
 
         codeblock_label_set (code, et1, code->current) ;
-
 /*
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
