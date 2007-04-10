@@ -78,6 +78,10 @@
             "¬04WEAKUP proc    ¬07  Weakup a process\n"                     \
             "¬04SLEEP proc     ¬07  Sleep a process\n"                      \
             "¬04FREEZE proc    ¬07  Freeze a process\n"                     \
+            "¬04KILLALL proc   ¬07  Kill all process with criteria\n"       \
+            "¬04WEAKUPALL proc ¬07  Weakup all process with criteria\n"     \
+            "¬04SLEEPALL proc  ¬07  Sleep all process with criteria\n"      \
+            "¬04FREEZEALL proc ¬07  Freeze all process with criteria\n"     \
             "\n"                                                            \
             "You can evaluate free expressions in the console,\n"           \
             "and you can see/change local, public and private vars\n"       \
@@ -1366,7 +1370,7 @@ static char * eval_expression(const char * here, int interactive)
 /* ---------------------------------------------------------------------- */
 extern void freestrings(PROCDEF * proc, int * data);
 
-INSTANCE * findproc(char * action, char * ptr)
+INSTANCE * findproc(INSTANCE * last, char * action, char * ptr)
 {
     INSTANCE * i = NULL;
     char * aptr;
@@ -1377,6 +1381,7 @@ INSTANCE * findproc(char * action, char * ptr)
     {
         if (*ptr >= '0' && *ptr <= '9')
         {
+            if (last) return NULL;
             procno = atoi(ptr);
             for (i = first_instance ; i ; i = i->next)
                 if (LOCDWORD(i, PROCESS_ID) == procno)
@@ -1404,10 +1409,10 @@ INSTANCE * findproc(char * action, char * ptr)
                 gr_con_printf ("Unknown process %s", action);
                 return NULL;
             }
-            for (i = first_instance ; i ; i = i->next)
+            for (i = last ? last->next : first_instance ; i ; i = i->next)
                 if (i->proc->type == procno)
                     break;
-            if (!i) {
+            if (!i && !last) {
                 gr_con_printf ("No instance of process %s created\n", action);
                 return NULL;
             }
@@ -1602,7 +1607,7 @@ void gr_con_do (const char * command)
         int show_locals = action[0] == 'L';
         int show_public = action[0] == 'P' && action[1] == 'U' ;
 
-        i = findproc(action, ptr);
+        i = findproc(NULL, action, ptr);
 
         if (show_locals) {
             for (var = 0 ; var < dcb.data.NLocVars ; var++)
@@ -1746,13 +1751,52 @@ void gr_con_do (const char * command)
         }
     }
 
+    if (strncmp (action, "KILLALL", 7) == 0 ||
+        strncmp (action, "SLEEPALL", 8) == 0 ||
+        strncmp (action, "WEAKUPALL", 9) == 0 ||
+        strncmp (action, "FREEZEALL", 9) == 0 )
+    {
+        char    act = *action;
+        int     found = 0;
+        char    * oaction = strdup(action);
+        char    * optr = ptr;
+
+        i = NULL;
+        while ((i = findproc(i, action, ptr))) {
+            found = 1;
+            switch (act) {
+                case 'K':
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_KILLED ;
+                    break;
+
+                case 'W':
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_RUNNING ;
+                    break ;
+
+                case 'S':
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_SLEEPING ;
+                    break ;
+
+                case 'F':
+                    LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_FROZEN ;
+                    break;
+            }
+            strcpy(action, oaction);
+            ptr = optr;
+        }
+
+        if(oaction) free(oaction);
+        if(found) gr_con_printf ("Ok\n");
+        return ;
+    }
+
     if (strncmp (action, "KILL", 4) == 0 ||
         strncmp (action, "SLEEP", 5) == 0 ||
         strncmp (action, "WEAKUP", 6) == 0 ||
         strncmp (action, "FREEZE", 6) == 0 )
     {
         char act=*action;
-        i = findproc(action, ptr);
+        i = findproc(NULL, action, ptr);
         if (!i) return;
 
         switch (act) {

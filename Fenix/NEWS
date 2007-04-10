@@ -41,6 +41,7 @@
 - Se trimean lineas de debug (trace de ejecucion o debug a archivo)
 - Se corrige inicializaciones en funcion instance_new y se corrige logica de instance_duplicate,
   esto afectaba al comando CLONE, y provocaba cuelgues aleatorios
+- Se agregan a la consola de debug los comandos KILLALL, WEAKUPALL, SLEEPALL, FREEZEALL.
 
 0.91
 - Anuncia error de compilacion ante uso de operacion de modulo con datos flotantes
