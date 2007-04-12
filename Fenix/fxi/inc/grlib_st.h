@@ -119,15 +119,15 @@ typedef struct _bitmap
 
 	FBM_SEQUENCE *	sequences;		/* Pointer to sequence array (from FBM file) */
 	FBM_KEYFRAME *	keyframes;		/* Pointer to keyframe array (from FBM file) */
-	Uint32			max_sequence;	/* Number of maximum sequence index */
-	Uint32			max_keyframe;	/* Number of maximum keyframe index */
+	Sint32			max_sequence;	/* Number of maximum sequence index */
+	Sint32			max_keyframe;	/* Number of maximum keyframe index */
 
 	/* Information about current animation sequence */
 
 	Uint32		last_frame;
 	Uint32		next_time;
-	Uint32		current_sequence;
-	Uint32		current_keyframe;
+	Sint32		current_sequence;
+	Sint32		current_keyframe;
 	int			end_of_sequence;	/* 1 if the map is at the end of the sequence */
 
 	/* Linked list of all bitmaps in memory */
@@ -248,6 +248,7 @@ typedef struct _drawing_object
 	int color8;
 	int color16;
 	int id;
+	struct _drawing_object * next;
 }
 DRAWING_OBJECT;
 

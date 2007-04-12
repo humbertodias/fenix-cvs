@@ -1339,8 +1339,10 @@ static int fxi_blendop_tint (INSTANCE * my, int * params)
 
 /* Primitivas */
 
-static GRAPH * drawing_graph ;
+static GRAPH * drawing_graph = NULL;
 static int     drawing_z = -512 ;
+
+/* Extern */
 extern int background_is_black ;
 
 static int fxi_drawing_map (INSTANCE * my, int * params)

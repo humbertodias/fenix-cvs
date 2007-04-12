@@ -104,21 +104,22 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 
 	memset (gr, 0, sizeof(GRAPH));
 
-	gr->width        = w ;
-	gr->widthb       = wb ;
-	gr->pitch        = bytesPerRow ;
-	gr->frames		 = frames;
-	gr->height       = h ;
-	gr->depth        = depth ;
-	gr->code         = code ;
-	gr->data_start   = (char *) malloc (h * gr->pitch * frames) ;
-	gr->data         = gr->data_start;
-	gr->cpoints      = NULL ;
-	gr->blend_table  = NULL ;
-	gr->keyframes    = (FBM_KEYFRAME *) malloc(sizeof(FBM_KEYFRAME));
-	gr->sequences	 = (FBM_SEQUENCE *) malloc(sizeof(FBM_SEQUENCE));
-	gr->next         = first;
-	gr->prev         = NULL;
+	gr->width            = w ;
+	gr->widthb           = wb ;
+	gr->pitch            = bytesPerRow ;
+	gr->frames		     = frames;
+	gr->height           = h ;
+	gr->depth            = depth ;
+	gr->code             = code ;
+	gr->data_start       = (char *) malloc (h * gr->pitch * frames) ;
+	gr->data             = gr->data_start;
+	gr->cpoints          = NULL ;
+	gr->blend_table      = NULL ;
+	gr->keyframes        = (FBM_KEYFRAME *) malloc(sizeof(FBM_KEYFRAME));
+	gr->sequences	     = (FBM_SEQUENCE *) malloc(sizeof(FBM_SEQUENCE));
+	gr->next             = first;
+	gr->prev             = NULL;
+	gr->current_keyframe = -1;
 
 	if (first)
 		first->prev = gr;
@@ -569,8 +570,8 @@ void bitmap_animate (GRAPH * map)
 
 	// Advance to the next keyframe
 
-	map->next_time += map->keyframes[map->current_keyframe].pause;
 	map->current_keyframe++;
+	map->next_time += map->keyframes[map->current_keyframe].pause;
 
 	// At end of sequence, move to the next sequence of mark the map
 	// as if it is at the end of the animation

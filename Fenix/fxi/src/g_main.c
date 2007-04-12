@@ -1249,8 +1249,7 @@ int gr_new_object (int z, int (*info)(void *, REGION *), void (*draw)(void *, RE
     DLL_OBJECT * object ;
 
     object = (DLL_OBJECT *) malloc(sizeof(DLL_OBJECT));
-    if (object == NULL)
-        return -1;
+    if (object == NULL) return -1;
 
     object_list_dirty = 1;
 

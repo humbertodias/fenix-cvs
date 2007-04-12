@@ -42,6 +42,8 @@
 - Se corrige inicializaciones en funcion instance_new y se corrige logica de instance_duplicate,
   esto afectaba al comando CLONE, y provocaba cuelgues aleatorios
 - Se agregan a la consola de debug los comandos KILLALL, WEAKUPALL, SLEEPALL, FREEZEALL.
+- Se corrige creacion, borrado y movimientos de primitivas draw, causado en un mal manejo de asignacion y borrado.
+  Provocaba que aparezcan draws eliminados o que se eliminen draws que no se deseaba.
 
 0.91
 - Anuncia error de compilacion ante uso de operacion de modulo con datos flotantes

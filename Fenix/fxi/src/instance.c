@@ -753,8 +753,7 @@ GRAPH * instance_graph (INSTANCE * i)
 		}
 	}
 
-	if (LOCDWORD(i,GRAPHID))
-		return bitmap_get(LOCDWORD(i,FILEID), LOCDWORD(i,GRAPHID)) ;
+	if (LOCDWORD(i,GRAPHID)) return bitmap_get(LOCDWORD(i,FILEID), LOCDWORD(i,GRAPHID)) ;
 
 	return 0 ;
 }
@@ -877,13 +876,7 @@ INSTANCE * instance_next_by_priority()
 				if (best_prev)
 				{
 					// But some instance was found with a lower priority
-/*
-					while (best_prev->next_by_priority &&
-						LOCDWORD(best_prev->next_by_priority, PRIORITY) < LOCDWORD(i, PRIORITY))
-					{
-						best_prev = best_prev->next_by_priority;
-					}
-*/
+
 					i->next_by_priority = best_prev->next_by_priority;
 					best_prev->next_by_priority = i;
 
@@ -895,13 +888,7 @@ INSTANCE * instance_next_by_priority()
 				else if (best_next)
 				{
 					// But some instance was found with a higher priority
-/*
-					while (best_next->prev_by_priority &&
-						LOCDWORD(best_next->prev_by_priority, PRIORITY) > LOCDWORD(i, PRIORITY))
-					{
-						best_next = best_next->prev_by_priority;
-					}
-*/
+
 					i->prev_by_priority = best_next->prev_by_priority;
 					best_next->prev_by_priority = i;
 
@@ -915,15 +902,8 @@ INSTANCE * instance_next_by_priority()
 				else
 				{
 					// There are no instances in the list
-/*
-					i->next_by_priority = first_by_priority;
-					i->prev_by_priority = NULL;
-*/
+
 					first_by_priority   = i;
-/*
-					if (i->next_by_priority)
-						i->next_by_priority->prev_by_priority = i;
-*/
 				}
 			}
 

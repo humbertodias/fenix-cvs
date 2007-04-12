@@ -953,8 +953,10 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
     /* Update the parameters if the graphic is animated */
 
-    angle += gr->keyframes[gr->current_keyframe].angle;
-    flags ^= gr->keyframes[gr->current_keyframe].flags;
+	if(gr->current_keyframe >= 0) {
+        angle += gr->keyframes[gr->current_keyframe].angle;
+        flags ^= gr->keyframes[gr->current_keyframe].flags;
+    }
 
     /* Calculate the coordinates of each corner in the graphic */
 
@@ -1315,7 +1317,9 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
     /* Update the parameters if the graphic is animated */
 
-    flags ^= gr->keyframes[gr->current_keyframe].flags;
+	if(gr->current_keyframe >= 0) {
+        flags ^= gr->keyframes[gr->current_keyframe].flags;
+    }
 
     /* Calculate the clipping coordinates */
 

@@ -50,8 +50,6 @@ Uint8  * drawing_alpha8;
 Uint32   drawing_stipple = 0xFFFFFFFF;
 
 static DRAWING_OBJECT * drawing_objects = NULL;
-static int drawing_object_count = 0;
-static int drawing_object_allocated = 0;
 
 #ifdef __GNUC__
 #define _inline inline
@@ -866,16 +864,14 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 
         if (w > h) while (w--)
         {
-            if (drawing_stipple & 1)
-                _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
+            if (drawing_stipple & 1) _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
             drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
             if (dd >= 0) ptr += hinc+vinc, dd += i2 ;
             else         ptr += hinc,      dd += i1 ;
         }
         else while (h--)
         {
-            if (drawing_stipple & 1)
-                _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
+            if (drawing_stipple & 1) _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
             drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
             if (dd >= 0) ptr += vinc+hinc, dd += i2 ;
             else         ptr += vinc,      dd += i1 ;
@@ -1081,25 +1077,20 @@ static void draw_object (DRAWING_OBJECT * dr, REGION * clip)
 
 int gr_drawing_new (DRAWING_OBJECT drawing, int z)
 {
-    DRAWING_OBJECT * dr;
-
-    if (drawing_object_allocated <= drawing_object_count)
-    {
-        drawing_object_allocated += 16;
-        drawing_objects = (DRAWING_OBJECT *) realloc (
-            drawing_objects, sizeof(DRAWING_OBJECT) * drawing_object_allocated);
-    }
-
-    if (drawing_objects == NULL)
-        return -1;
+    DRAWING_OBJECT * dr = malloc (sizeof(DRAWING_OBJECT));
+    if (!dr) return -1;
 
     /* Fill the struct and register the new object */
 
-    dr = &drawing_objects[drawing_object_count++];
     *dr = drawing;
+    dr->next = drawing_objects;
+
     dr->color8 = syscolor8;
     dr->color16 = syscolor16;
     dr->id = gr_new_object (z, info_object, draw_object, dr);
+
+    drawing_objects = dr;
+
     return dr->id;
 }
 
@@ -1119,27 +1110,24 @@ int gr_drawing_new (DRAWING_OBJECT drawing, int z)
 
 void gr_drawing_destroy (int id)
 {
-    int n;
+    DRAWING_OBJECT * dr=drawing_objects;
+    DRAWING_OBJECT * ldr=NULL;
+    DRAWING_OBJECT * ndr=NULL;
 
-    if (id == 0)
-    {
-        for (n = 0 ; n < drawing_object_count ; n++)
-            gr_destroy_object (drawing_objects[n].id);
-
-        drawing_object_count = 0;
-    }
-
-    for (n = 0 ; n < drawing_object_count ; n++)
-    {
-        if (drawing_objects[n].id == id)
-        {
-            gr_destroy_object (id);
-
-            for (; n < drawing_object_count-1 ; n++)
-                drawing_objects[n] = drawing_objects[n+1];
-            drawing_object_count = 0;
-            return;
+    while (dr) {
+        ndr = dr->next;
+        if(!id || dr->id == id){
+            gr_destroy_object (dr->id);
+            if(ldr) {
+                ldr->next = dr->next;
+            }
+            free(dr);
+            if (drawing_objects == dr) drawing_objects = ndr;
+            if(id) return;
+            dr = ldr;
         }
+        ldr = dr;
+        dr = ndr;
     }
 }
 
@@ -1160,13 +1148,9 @@ void gr_drawing_destroy (int id)
 
 void gr_drawing_move (int id, int x, int y)
 {
-    DRAWING_OBJECT * dr;
-    int n;
+    DRAWING_OBJECT * dr=drawing_objects;
 
-    for (n = 0 ; n < drawing_object_count ; n++)
-    {
-        dr = &drawing_objects[n];
-
+    while (dr) {
         if (dr->id == id)
         {
             int incx = x - dr->x1;
@@ -1184,6 +1168,8 @@ void gr_drawing_move (int id, int x, int y)
             dr->y4 += incy;
             return;
         }
+
+        dr = dr->next;
     }
 }
 

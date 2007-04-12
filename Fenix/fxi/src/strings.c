@@ -708,7 +708,7 @@ int string_substr (int code, int first, int len)
  *              code1                   Code of the string
  *              code2                   Code of the substring
  *              first                   Character to start the search
- *                                              (negative to search backwards)
+ *                                      (negative to search backwards)
  *
  *  RETURN VALUE:
  *      Result of the comparison
