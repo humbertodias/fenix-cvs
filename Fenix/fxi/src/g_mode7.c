@@ -166,7 +166,7 @@ void gr_mode7_draw (int n)
     int     x, y, z, height, width ;
     Uint8   * ptr, * baseline, c ;
 
-    MODE7  * mode7   = &current_mode7[n] ;
+    MODE7 * mode7   = &current_mode7[n] ;
     GRAPH * indoor  = mode7->indoor ;
     GRAPH * outdoor = mode7->outdoor ;
     GRAPH * dest    = scrbitmap ;
@@ -175,7 +175,7 @@ void gr_mode7_draw (int n)
     MODE7_INFO * dat  = &((MODE7_INFO *)&GLODWORD(M7STRUCTS))[n] ;
     INSTANCE   * camera ;
 
-    static INSTANCE * * proclist = 0  ;
+    static INSTANCE ** proclist = 0  ;
     static int proclist_reserved = 0 ;
     int proclist_count, nproc ;
 
@@ -407,8 +407,7 @@ void gr_mode7_draw (int n)
             if (proclist_count == proclist_reserved)
             {
                 proclist_reserved += 16 ;
-                proclist = (INSTANCE **) realloc (proclist,
-                    sizeof(INSTANCE *) * proclist_reserved) ;
+                proclist = (INSTANCE **) realloc (proclist, sizeof(INSTANCE *) * proclist_reserved) ;
             }
 
             /* Averigua la distancia a la cámara */
@@ -441,8 +440,8 @@ void gr_mode7_draw (int n)
 
         if (LOCDWORD (proclist[nproc], DISTANCE_1) <= 0) continue ;
 
-        base_x = LOCDWORD (proclist[nproc], COORDX) ;
-        base_y = LOCDWORD (proclist[nproc], COORDY) ;
+        base_x = LOCDWORD(proclist[nproc], COORDX) ;
+        base_y = LOCDWORD(proclist[nproc], COORDY) ;
         base_z = LOCDWORD(proclist[nproc], HEIGHT) ;
 
         RESOLXYZ(proclist[nproc], base_x, base_y, base_z);

@@ -319,8 +319,7 @@ REGION    regions[32] ;
 
 void region_define (int region, int x, int y, int width, int height)
 {
-    if (region < 1 || region > 31)
-        return ;
+    if (region < 1 || region > 31) return ;
 
     regions[region].x = MAX (x, 0) ;
     regions[region].y = MAX (y, 0) ;
@@ -430,8 +429,7 @@ REGION * region_new (int x, int y, int width, int height)
 
 REGION * region_get (int n)
 {
-    if (n < 0 || n > 31)
-        return 0 ;
+    if (n < 0 || n > 31) return 0 ;
 
     return &regions[n] ;
 }
@@ -461,16 +459,14 @@ void region_destroy (REGION * region)
 void add_key_equiv(int equiv, int keyconst)
 {
     key_equiv * curr = &key_table[keyconst] ;
-    if (curr->next != NULL)
-    {
-        while (curr->next!=NULL)
-            curr=curr->next ;
-    }
+
+    if (curr->next != NULL) while (curr->next!=NULL) curr=curr->next ;
+
     if (curr->sdlk_equiv!=0) {
         curr->next = malloc(sizeof(key_equiv)) ;
         curr = curr->next ;
         curr->next = NULL ;
-        }
+    }
     curr->sdlk_equiv = equiv ;
 }
 
@@ -568,7 +564,6 @@ static void do_events ()
     int k,asc ;
     int pressed ;
     key_equiv * curr ;
-
     int keypress ;
     static struct
     {
@@ -577,7 +572,6 @@ static void do_events ()
     }
     keyring [64] ;
     static int keyring_start = 0, keyring_tail = 0 ;
-
     static int last_mouse_x = -1, last_mouse_y = -1 ;
 
     if (!keytab_initialized) keytab_init() ;
@@ -589,9 +583,7 @@ static void do_events ()
 
     /* El cambio de mouse.x/y afecta directamente al ratón */
 
-    if (last_mouse_x != -1 &&
-        (GLODWORD(MOUSEX) != last_mouse_x ||
-         GLODWORD(MOUSEY) != last_mouse_y))
+    if (last_mouse_x != -1 && (GLODWORD(MOUSEX) != last_mouse_x || GLODWORD(MOUSEY) != last_mouse_y))
     {
         SDL_WarpMouse ((Uint16)GLODWORD(MOUSEX), (Uint16)GLODWORD(MOUSEY)) ;
     }
@@ -600,8 +592,7 @@ static void do_events ()
     /* Reset ascii and scancode if last key was released... */
     /* must check all the linked equivs */
 
-    if (show_console == 0)
-        memcpy (keystate, SDL_GetKeyState(NULL), keystate_size) ;
+    if (show_console == 0) memcpy (keystate, SDL_GetKeyState(NULL), keystate_size) ;
 
     GLODWORD(MOUSEWHEELUP)   = 0 ;
     GLODWORD(MOUSEWHEELDOWN) = 0 ;
@@ -839,8 +830,7 @@ static void do_events ()
 
                 GLODWORD(EXIT_STATUS) = 1 ;
 
-                if (dcb.data.NID > 0)
-                    do_exit (-1);
+                if (dcb.data.NID > 0) do_exit (-1);
                 break ;
 
             case SDL_ACTIVEEVENT:
@@ -867,8 +857,7 @@ static void do_events ()
     {
         GLODWORD(ASCII)    = keyring[keyring_start].ascii ;
         GLODWORD(SCANCODE) = keyring[keyring_start].scancode ;
-        if (++keyring_start == 64)
-            keyring_start = 0 ;
+        if (++keyring_start == 64) keyring_start = 0 ;
     }
 
     /* Now actualized every frame... */
@@ -926,8 +915,7 @@ void gr_advance_timers()
     int * timer, i ;
 
     timer = &GLODWORD(TIMER) ;
-    for (i = 0 ; i < 10 ; i++)
-        timer[i] += timer_advance/10 ;
+    for (i = 0 ; i < 10 ; i++) timer[i] += timer_advance/10 ;
 }
 
 /*
@@ -958,10 +946,8 @@ void gr_wait_frame()
     *(float *)&GLODWORD(FRAME_TIME) = (frame_ticks - last_frame_ticks)/1000.0f;
     last_frame_ticks = frame_ticks ;
 
-    if (!jump)
-        FPS_count++ ;
-    if (timer_advance > 9)
-        FPS_curr += (int)100.0/(timer_advance/10) ;
+    if (!jump) FPS_count++ ;
+    if (timer_advance > 9) FPS_curr += (int)100.0/(timer_advance/10) ;
     if (FPS_count && FPS_init < frame_ticks-1000)
     {
         GLODWORD(FPS) = FPS_count ;
@@ -1038,8 +1024,8 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 
     map = instance_graph (i) ;
     if (!map) return ;
-    if (map->frames > 1)
-        bitmap_animate(map) ;
+
+    if (map->frames > 1) bitmap_animate(map) ;
 
     flags = (LOCDWORD(i, FLAGS) ^ LOCDWORD(i, XGRAPH_FLAGS));
 
@@ -1053,8 +1039,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
 
     scalex = LOCDWORD(i,GRAPHSIZEX);
     scaley = LOCDWORD(i,GRAPHSIZEY);
-    if (scalex == 100 && scaley == 100)
-        scalex = scaley = LOCDWORD(i,GRAPHSIZE);
+    if (scalex == 100 && scaley == 100) scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
     if (LOCDWORD(i,BLENDOP) != 0)
     {
@@ -1077,8 +1062,7 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
         gr_blit (0, region, x, y, flags, map) ;
     }
 
-    if (LOCDWORD(i,BLENDOP) != 0)
-        map->blend_table = blend_table;
+    if (LOCDWORD(i,BLENDOP) != 0) map->blend_table = blend_table;
 }
 
 void draw_instance (INSTANCE * proc_ptr, REGION * clip)
@@ -1093,8 +1077,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 
     map = instance_graph (i) ;
     if (!map) return ;
-    if (map->frames > 1)
-        bitmap_animate(map) ;
+    if (map->frames > 1) bitmap_animate(map) ;
 
     r = LOCDWORD(i,REGIONID);
     if (r < 1 || r > 31) r = 0 ;
@@ -1116,8 +1099,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 
     scalex = LOCDWORD(i,GRAPHSIZEX);
     scaley = LOCDWORD(i,GRAPHSIZEY);
-    if (scalex == 100 && scaley == 100)
-        scalex = scaley = LOCDWORD(i,GRAPHSIZE);
+    if (scalex == 100 && scaley == 100) scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
     if (LOCDWORD(i,BLENDOP) != 0)
     {
@@ -1142,8 +1124,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
         gr_blit (0, &fclip, x, y, flags, map) ;
     }
 
-    if (LOCDWORD(i,BLENDOP) != 0)
-        map->blend_table = blend_table;
+    if (LOCDWORD(i,BLENDOP) != 0) map->blend_table = blend_table;
 }
 
 /*
@@ -1202,8 +1183,7 @@ void draw_mouse (void * ptr, REGION * clip)
     map = bitmap_get (GLODWORD(MOUSEFILE), GLODWORD(MOUSEGRAPH)) ;
 
     if (!map) return ;
-    if (map->frames > 1)
-        bitmap_animate(map) ;
+    if (map->frames > 1) bitmap_animate(map) ;
 
     r = GLODWORD(MOUSEREGION) ;
     if (r < 0 || r > 31) r = 0 ;
@@ -1213,12 +1193,11 @@ void draw_mouse (void * ptr, REGION * clip)
 
     if (GLODWORD(MOUSEANGLE) || GLODWORD(MOUSESIZE) != 100)
         gr_rotated_blit (0, &region, GLODWORD(MOUSEX),
-                 GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
-                 GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
-                 GLODWORD(MOUSESIZE), map) ;
+                         GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
+                         GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
+                         GLODWORD(MOUSESIZE), map) ;
     else
-        gr_blit (0, &region, GLODWORD(MOUSEX),
-             GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS), map) ;
+        gr_blit (0, &region, GLODWORD(MOUSEX), GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS), map) ;
 
 }
 
@@ -1739,8 +1718,7 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
 
         for (object = first_dll_object ; object != NULL ; object = object->next)
         {
-            if (object->hidden == 0)
-                object_list[object_count++] = object->x ;
+            if (object->hidden == 0) object_list[object_count++] = object->x ;
         }
 
         /* Añade las acciones fijas internas, como dibujar textos */

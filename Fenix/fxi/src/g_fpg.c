@@ -181,11 +181,9 @@ int grlib_unload_map (int libid, int mapcode)
 
 	if (lib == NULL) return 0;
 
-	if (lib->map_reserved <= mapcode)
-		return 0;
+	if (lib->map_reserved <= mapcode) return 0;
 
-	if (lib->maps[mapcode] == 0)
-		return 0;
+	if (lib->maps[mapcode] == 0) return 0;
 
 	bitmap_destroy (lib->maps[mapcode]) ;
 	lib->maps[mapcode] = 0 ;
@@ -221,8 +219,7 @@ int grlib_add_map (int libid, GRAPH * map)
 		int new_reserved = (map->code & ~0x001F) + 32;
 		lib->maps = (GRAPH **) realloc (lib->maps, sizeof(GRAPH*) * new_reserved) ;
 		if (!lib->maps) gr_error ("grlib_add_map: sin memoria\n") ;
-		memset (lib->maps + lib->map_reserved, 0,
-			(new_reserved - lib->map_reserved) * sizeof(GRAPH *));
+		memset (lib->maps + lib->map_reserved, 0, (new_reserved - lib->map_reserved) * sizeof(GRAPH *));
 		lib->map_reserved = new_reserved;
 	}
 	lib->maps[map->code] = map ;
@@ -278,15 +275,13 @@ GRAPH * bitmap_get (int libid, int mapcode)
 		 * (the only one that can have more than 1000 maps)
 		 */
 
-		if (syslib && syslib->map_reserved > mapcode && syslib->maps[mapcode])
-			return syslib->maps[mapcode] ;
+		if (syslib && syslib->map_reserved > mapcode && syslib->maps[mapcode]) return syslib->maps[mapcode] ;
 	}
 
 	/* Get the map from a FPG */
 
 	lib = grlib_get(libid) ;
-	if (lib && lib->map_reserved > mapcode)
-		return lib->maps[mapcode];
+	if (lib && lib->map_reserved > mapcode) return lib->maps[mapcode];
 	return 0 ;
 }
 
