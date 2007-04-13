@@ -221,15 +221,13 @@ static void init_conversion_tables()
 
 	convert565ToScreen = (Uint16 *) malloc(sizeof(Uint16) * 65536);
 	convertScreenTo565 = (Uint16 *) malloc(sizeof(Uint16) * 65536);
-
-	if (convert565ToScreen == NULL || convertScreenTo565 == NULL)
+	if (convert565ToScreen == NULL && convertScreenTo565 == NULL)
 	{
 		gr_error ("init_conversion_tables: sin memoria");
 		return;
 	}
 
-	if (!scr_initialized)
-		gr_init(320,200);
+	if (!scr_initialized) gr_init(320,200);
 	conversion_tables_ok = 1;
 
 	/* Special case if screen already in 565 format */
@@ -256,10 +254,9 @@ static void init_conversion_tables()
 		g = ((n >> 3) & 0xFC) >> screen->format->Gloss ;
 		b = ((n << 3) & 0xF8) >> screen->format->Bloss ;
 
-		convert565ToScreen[n] =
-			(r << screen->format->Rshift) |
-			(g << screen->format->Gshift) |
-			(b << screen->format->Bshift) ;
+		convert565ToScreen[n] = (r << screen->format->Rshift) |
+			                    (g << screen->format->Gshift) |
+			                    (b << screen->format->Bshift) ;
 
 		/* Calculate conversion from 565 to screen format */
 
@@ -270,10 +267,9 @@ static void init_conversion_tables()
 		b = (((n & screen->format->Bmask) >> screen->format->Bshift)
 			    << screen->format->Bloss);
 
-		convertScreenTo565[n] =
-			((r & 0xF8) << 8) |
-			((g & 0xFC) << 3) |
-			((b & 0xF8) >> 3) ;
+		convertScreenTo565[n] = ((r & 0xF8) << 8) |
+			                    ((g & 0xFC) << 3) |
+			                    ((b & 0xF8) >> 3) ;
 	}
 }
 
@@ -294,8 +290,7 @@ static void init_conversion_tables()
 
 void gr_convert16_565ToScreen (Uint16 * ptr, int len)
 {
-	if (!conversion_tables_ok)
-		init_conversion_tables();
+	if (!conversion_tables_ok) init_conversion_tables();
 
 	while (len--) {
 	    *ptr = convert565ToScreen[*ptr] ;
@@ -321,10 +316,9 @@ void gr_convert16_565ToScreen (Uint16 * ptr, int len)
 
 void gr_convert16_ScreenTo565 (Uint16 * ptr, int len)
 {
-	if (!conversion_tables_ok)
-		init_conversion_tables();
+	if (!conversion_tables_ok) init_conversion_tables();
 
-	while (len--){
+	while (len--) {
 	    *ptr = convertScreenTo565[*ptr] ;
 	    ptr++;
 	}

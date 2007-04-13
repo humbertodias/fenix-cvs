@@ -2308,6 +2308,7 @@ void gr_init(int width, int height)
 
         if (!scr_initialized)
         {
+            scr_initialized = 1; /* Para evitar reentradas dentro de la funcion bitmap_16bits_conversion */
             bitmap_16bits_conversion();
         }
 
