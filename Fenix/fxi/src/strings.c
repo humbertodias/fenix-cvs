@@ -670,22 +670,21 @@ int string_substr (int code, int first, int len)
     rlen = strlen(str) ;
 
     if (first < 0) first = rlen + first ;
-    if (first > rlen) return string_new("") ;
     if (first < 0) first = 0 ;
+    if (first > (rlen - 1)) return string_new("") ;
 
-    if (len   < 0) {
-        if (first > rlen+len) return string_new("") ;
-        len = rlen + len ;
+    if (len < 0) {
+        len = rlen + (len + 2) - first - 1 ;
+        if (len < 1) return string_new("") ;
     }
 
-    if ((first + len) > rlen) len = rlen - first ;
-
-    if (len < 1) return string_new("") ;
+    if ((first + len) > rlen) len = (rlen - first) ;
 
     ptr = (char *)malloc(len+1) ;
-    n   = string_getid() ;
-    memcpy (ptr, str+first, len) ;
+    memcpy (ptr, str + first, len) ;
     ptr[len]            = 0 ;
+
+    n                   = string_getid() ;
     string_ptr[n]       = ptr ;
     string_uct[n]       = 0 ;
     string_dontfree[n]  = 0 ;

@@ -3232,7 +3232,7 @@ static int fxi_strcasecmp (INSTANCE * my, int * params)
 
 static int fxi_substr (INSTANCE * my, int * params)
 {
-    int r = string_substr(params[0],params[1],params[2]) ;
+    int r = string_substr(params[0],params[1],(params[2]<0)?(params[2]-1):params[2]) ;
     string_discard (params[0]) ;
     string_use     (r) ;
     return r ;
