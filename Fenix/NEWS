@@ -1,3 +1,6 @@
+0.92a
+- Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)
+
 0.92
 - Fix en prototipo de funciones que devuelve punteros.
 - Se optimiza funcion unload_map.
