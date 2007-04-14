@@ -1052,8 +1052,7 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
         ghost8 = (Uint8 *)trans_table ;
     }
 /*
-    if ((flags & B_TRANSLUCENT) && !trans_table_updated)
-        gr_make_trans_table() ;
+    if ((flags & B_TRANSLUCENT) && !trans_table_updated) gr_make_trans_table() ;
 */
     #ifdef MMX_FUNCTIONS
     if (MMX_available) {
@@ -1373,8 +1372,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
         ghost8 = (Uint8 *)trans_table ;
     }
 /*
-    if ((flags & B_TRANSLUCENT) && !trans_table_updated)
-        gr_make_trans_table() ;
+    if ((flags & B_TRANSLUCENT) && !trans_table_updated) gr_make_trans_table() ;
 */
     #ifdef MMX_FUNCTIONS
     if (MMX_available) {

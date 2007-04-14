@@ -3045,7 +3045,8 @@ void compile_block (PROCDEF * p)
                 }
                 if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                     compile_error (MSG_EXPECTED, ";") ;
-                codeblock_loop_start (code, loop, code->current) ;
+
+                codeblock_label_set (code, et1, code->current) ;
 
                 if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, forline) ;
@@ -3069,7 +3070,7 @@ void compile_block (PROCDEF * p)
                 codeblock_add (code, MN_JUMP, et2) ;
 
                 /* Incrementos */
-                codeblock_label_set (code, et1, code->current) ;
+                codeblock_loop_start (code, loop, code->current) ;
 
                 if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, forline) ;
@@ -3089,7 +3090,8 @@ void compile_block (PROCDEF * p)
                 }
                 if (token.type != IDENTIFIER || token.code != identifier_rightp)    /* ")" */
                     compile_error (MSG_EXPECTED, ")") ;
-                codeblock_add (code, MN_REPEAT, loop) ;
+
+                codeblock_add (code, MN_JUMP, et1) ;
 
                 /* Bloque */
                 codeblock_label_set (code, et2, code->current) ;
@@ -3099,7 +3101,7 @@ void compile_block (PROCDEF * p)
                 compile_block(p) ;
                 code->loop_active = last_loop ;
 
-                codeblock_add (code, MN_JUMP, et1) ;
+                codeblock_add (code, MN_REPEAT, loop) ;
                 codeblock_loop_end (code, loop, code->current) ;
                 continue ;
             }
@@ -3240,6 +3242,8 @@ void compile_block (PROCDEF * p)
                 CODEBLOCK_POS var_pos;
                 CODEBLOCK_POS var_end;
 
+                et1 = codeblock_label_add (code) ;
+
                 // Compile the variable access
 
                 loop = codeblock_loop_add(code) ;
@@ -3249,10 +3253,8 @@ void compile_block (PROCDEF * p)
                 var_pos = codeblock_pos(code);
                 res = compile_value () ;
                 var_end = codeblock_pos(code);
-                if (!res.lvalue)
-                    compile_error (MSG_VARIABLE_REQUIRED) ;
-                if (!typedef_is_integer(res.type))
-                    compile_error (MSG_INTEGER_REQUIRED);
+                if (!res.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
+                if (!typedef_is_integer(res.type)) compile_error (MSG_INTEGER_REQUIRED);
 
                 // Compile the assignation of first value
 
@@ -3264,7 +3266,8 @@ void compile_block (PROCDEF * p)
 
                 // Compile the loop termination check
 
-                codeblock_loop_start (code, loop, code->current) ;
+                codeblock_label_set (code, et1, code->current) ;
+
                 codeblock_add_block (code, var_pos, var_end);
                 codeblock_add (code, MN_PTR | mntype(res.type, 0), 0);
                 token_next() ;
@@ -3277,10 +3280,8 @@ void compile_block (PROCDEF * p)
                 {
                     CODEBLOCK_POS p = codeblock_pos(code);
                     expresion_result r = compile_expresion(1, 0, typedef_base(res.type)) ;
-                    if (!r.constant)
-                        compile_error (MSG_CONSTANT_EXP);
-                    if (!typedef_is_integer(r.type))
-                        compile_error (MSG_INTEGER_REQUIRED);
+                    if (!r.constant) compile_error (MSG_CONSTANT_EXP);
+                    if (!typedef_is_integer(r.type)) compile_error (MSG_INTEGER_REQUIRED);
                     inc = r.value;
 
                     codeblock_setpos(code, p);
@@ -3288,8 +3289,7 @@ void compile_block (PROCDEF * p)
                         codeblock_add (code, MN_LTE, 0) ;
                     else
                     {
-                        if (inc == 0)
-                            compile_error (MSG_INVALID_STEP) ;
+                        if (inc == 0) compile_error (MSG_INVALID_STEP) ;
                         codeblock_add (code, MN_GTE, 0) ;
                     }
                 }
@@ -3318,6 +3318,8 @@ void compile_block (PROCDEF * p)
 
                 // Compile the increment and looping code
 
+                codeblock_loop_start (code, loop, code->current) ;
+
                 codeblock_add_block (code, var_pos, var_end);
                 if (inc == 1)
                     codeblock_add (code, MN_INC | mntype(res.type, 0), 1) ;
@@ -3329,7 +3331,8 @@ void compile_block (PROCDEF * p)
                     codeblock_add (code, MN_VARADD | mntype(res.type, 0), 0) ;
                 }
                 codeblock_add (code, MN_POP, 0) ;
-                codeblock_add (code, MN_REPEAT, loop) ;
+                codeblock_add (code, MN_JUMP, et1) ;
+
                 codeblock_loop_end (code, loop, code->current) ;
                 continue ;
             }
@@ -3338,8 +3341,18 @@ void compile_block (PROCDEF * p)
 
             if (token.code == identifier_repeat) /* "REPEAT" */
             {
+                et1 = codeblock_label_add (code) ;
+                et2 = codeblock_label_add (code) ;
+
                 loop = codeblock_loop_add (code) ;
+
+                codeblock_add (code, MN_JUMP, et1) ;
+
                 codeblock_loop_start (code, loop, code->current) ;
+
+                codeblock_add (code, MN_JUMP, et2) ;
+                codeblock_label_set (code, et1, code->current) ;
+
                 if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 }
@@ -3348,10 +3361,12 @@ void compile_block (PROCDEF * p)
                 code->loop_active = loop ;
                 compile_block(p) ;
                 code->loop_active = last_loop ;
+
+                codeblock_label_set (code, et2, code->current) ;
+
                 if (dcb_options & DCB_DEBUG) {
                     codeblock_add (code, MN_SENTENCE, line_count + (current_file << 24)) ;
                 }
-
                 if (token.type != IDENTIFIER || token.code != identifier_until) /* "UNTIL" */
                     compile_error (MSG_EXPECTED, "UNTIL") ;
                 token_next() ;
@@ -3370,7 +3385,7 @@ void compile_block (PROCDEF * p)
                     if (token.type != IDENTIFIER || token.code != identifier_semicolon) /* ";" */
                         compile_error (MSG_EXPECTED, ";") ;
                 }
-                codeblock_add (code, MN_REFALSE, loop) ;
+                codeblock_add (code, MN_JFALSE, et1) ;
                 codeblock_loop_end (code, loop, code->current) ;
                 continue ;
             }

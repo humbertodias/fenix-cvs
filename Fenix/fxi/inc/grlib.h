@@ -204,6 +204,7 @@ extern GRAPH * bitmap_clone      (GRAPH * t) ;
 extern GRAPH * bitmap_new_syslib (int w, int h, int depth, int frames) ;
 extern GRAPH * bitmap_get        (int libid, int mapcode) ;
 extern void    bitmap_destroy    (GRAPH * map) ;
+extern void    bitmap_destroy_fake (GRAPH * map) ;
 extern void    bitmap_add_cpoint (GRAPH *map, int x, int y) ;
 extern void    bitmap_set_cpoint (GRAPH * map, Uint32 point, int x, int y);
 extern void    bitmap_analize    (GRAPH * bitmap) ;

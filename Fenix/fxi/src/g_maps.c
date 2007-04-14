@@ -80,18 +80,16 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 		gr_con_printf ("Profundidad de color no soportada (new bitmap)\n") ;
 		return NULL;
 	}
-	if (frames < 1)
-		frames = 1;
+
+	if (frames < 1) frames = 1;
 
 	/* Calculate the row size (dword-aligned) */
 
 	wb = w * depth / 8;
-	if (wb*8/depth < w)
-		wb++;
+	if (wb*8/depth < w) wb++;
 
 	bytesPerRow = wb;
-	if (bytesPerRow & 0x03)
-		bytesPerRow = (bytesPerRow & ~3) + 4;
+	if (bytesPerRow & 0x03) bytesPerRow = (bytesPerRow & ~3) + 4;
 
 	/* Create and fill the struct */
 
@@ -121,18 +119,14 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
 	gr->prev             = NULL;
 	gr->current_keyframe = -1;
 
-	if (first)
-		first->prev = gr;
+	if (first) first->prev = gr;
 	first = gr;
 
 	if (!gr->data || !gr->keyframes || !gr->sequences)
 	{
-		if (gr->data)
-			free(gr->data);
-		if (gr->keyframes)
-			free(gr->keyframes);
-		if (gr->sequences)
-			free(gr->sequences);
+		if (gr->data) free(gr->data);
+		if (gr->keyframes) free(gr->keyframes);
+		if (gr->sequences) free(gr->sequences);
 		free (gr);
 
 		gr_con_printf ("bitmap_new: sin memoria en calloc(%d, %d)", h, gr->pitch) ; ;
@@ -230,20 +224,12 @@ void bitmap_set_cpoint (GRAPH * map, Uint32 point, int x, int y)
 
 void bitmap_destroy (GRAPH * map)
 {
-    if (!map)
-        return;
+    if (!map) return;
 
-	if (map->prev)
-		map->prev->next = map->next;
-
-	if (map->next)
-		map->next->prev = map->prev;
-/*
-	if (map->next_time)
-		map->next->prev = map->next;
-*/
-	if (first == map)
-		first = map->next;
+	if (map->prev) map->prev->next = map->next;
+	if (map->next) map->next->prev = map->prev;
+/*	if (map->next_time) map->next->prev = map->next; */
+	if (first == map) first = map->next;
 
 	if (map->cpoints) free(map->cpoints) ;
 	if (map->keyframes) free(map->keyframes);
@@ -253,6 +239,21 @@ void bitmap_destroy (GRAPH * map)
 	free (map) ;
 }
 
+void bitmap_destroy_fake (GRAPH * map)
+{
+    if (!map) return;
+
+	if (map->prev) map->prev->next = map->next;
+	if (map->next) map->next->prev = map->prev;
+/*	if (map->next_time) map->next->prev = map->next; */
+	if (first == map) first = map->next;
+
+	if (map->cpoints) free(map->cpoints) ;
+	if (map->keyframes) free(map->keyframes);
+	if (map->sequences) free(map->sequences);
+
+	free (map) ;
+}
 
 static GRAPH * gr_read_map (file * fp)
 {

@@ -2086,19 +2086,18 @@ static int fxi_get_glyph (INSTANCE * my, int * params)
     GRAPH * map ;
     unsigned char c = params[1];
 
-    if (font->charset == CHARSET_CP850)
-        c = win_to_dos[c];
+    if (font->charset == CHARSET_CP850) c = win_to_dos[c];
 
     if (!scr_initialized) gr_init (320, 200) ;
     if (!font) return 0;
-    if(!font->glyph[c].bitmap) return 0;
+    if (!font->glyph[c].bitmap) return 0;
 
     map = bitmap_clone (font->glyph[c].bitmap);
     if (!map) return 0;
     if (!map->ncpoints) bitmap_add_cpoint (map, map->width/2, map->height/2);
     bitmap_add_cpoint (map, font->glyph[c].xoffset, font->glyph[c].yoffset);
     bitmap_add_cpoint (map, font->glyph[c].xadvance, font->glyph[c].yadvance);
-    return map->code;
+   return map->code;
 }
 
 /** SET_GLYPH (FONT, GLYPH, LIBRARY, GRAPHIC)
@@ -2111,13 +2110,11 @@ static int fxi_set_glyph (INSTANCE * my, int * params)
     GRAPH * map  = bitmap_get(params[2], params[3]);
     unsigned char c = params[1];
 
-    if (font->charset == CHARSET_CP850)
-        c = win_to_dos[c];
+    if (font->charset == CHARSET_CP850) c = win_to_dos[c];
 
     if (font && map)
     {
-        if (font->glyph[c].bitmap)
-            bitmap_destroy (font->glyph[c].bitmap);
+        if (font->glyph[c].bitmap) bitmap_destroy (font->glyph[c].bitmap);
         font->glyph[c].bitmap = bitmap_clone(map);
         if (map->ncpoints >= 3 && map->cpoints)
         {

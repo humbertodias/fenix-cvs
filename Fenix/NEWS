@@ -1,3 +1,8 @@
+- Fix en uso de scrbitmap_is_fake que provocaba cuelgues aleatoreos tras muchos set_mode.
+  (viejo bug que me estaba volviendo loco y no podia detectar)
+- Correccion de estructuras de bloque, con uso de break y continue, para los casos
+REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
+
 0.92a
 - Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)
 - Correccion substr, por incorrecto calculo con negativos.
