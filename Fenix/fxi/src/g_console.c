@@ -75,11 +75,11 @@
             "¬02Process Interaction¬07\n"                                   \
             "¬04RUN proc [args]¬07  Run a process\n"                        \
             "¬04KILL proc      ¬07  Kill a process\n"                       \
-            "¬04WEAKUP proc    ¬07  Weakup a process\n"                     \
+            "¬04WAKEUP proc    ¬07  Wakeup a process\n"                     \
             "¬04SLEEP proc     ¬07  Sleep a process\n"                      \
             "¬04FREEZE proc    ¬07  Freeze a process\n"                     \
             "¬04KILLALL proc   ¬07  Kill all process with criteria\n"       \
-            "¬04WEAKUPALL proc ¬07  Weakup all process with criteria\n"     \
+            "¬04WAKEUPALL proc ¬07  Wakeup all process with criteria\n"     \
             "¬04SLEEPALL proc  ¬07  Sleep all process with criteria\n"      \
             "¬04FREEZEALL proc ¬07  Freeze all process with criteria\n"     \
             "\n"                                                            \
@@ -1753,7 +1753,7 @@ void gr_con_do (const char * command)
 
     if (strncmp (action, "KILLALL", 7) == 0 ||
         strncmp (action, "SLEEPALL", 8) == 0 ||
-        strncmp (action, "WEAKUPALL", 9) == 0 ||
+        strncmp (action, "WAKEUPALL", 9) == 0 ||
         strncmp (action, "FREEZEALL", 9) == 0 )
     {
         char    act = *action;
@@ -1792,7 +1792,7 @@ void gr_con_do (const char * command)
 
     if (strncmp (action, "KILL", 4) == 0 ||
         strncmp (action, "SLEEP", 5) == 0 ||
-        strncmp (action, "WEAKUP", 6) == 0 ||
+        strncmp (action, "WAKEUP", 6) == 0 ||
         strncmp (action, "FREEZE", 6) == 0 )
     {
         char act=*action;

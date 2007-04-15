@@ -2,6 +2,7 @@
   (viejo bug que me estaba volviendo loco y no podia detectar)
 - Correccion de estructuras de bloque, con uso de break y continue, para los casos
 REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
+- Se corrige error de tipeo en comando de consola WEAKUP* por WAKEUP*
 
 0.92a
 - Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)
@@ -50,7 +51,7 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 - Se trimean lineas de debug (trace de ejecucion o debug a archivo)
 - Se corrige inicializaciones en funcion instance_new y se corrige logica de instance_duplicate,
   esto afectaba al comando CLONE, y provocaba cuelgues aleatorios
-- Se agregan a la consola de debug los comandos KILLALL, WEAKUPALL, SLEEPALL, FREEZEALL.
+- Se agregan a la consola de debug los comandos KILLALL, WAKEUPALL, SLEEPALL, FREEZEALL.
 - Se corrige creacion, borrado y movimientos de primitivas draw, causado en un mal manejo de asignacion y borrado.
   Provocaba que aparezcan draws eliminados o que se eliminen draws que no se deseaba.
 
@@ -71,7 +72,7 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 
     RUN proc [args]     Ejecuta un proceso
     KILL proc           Elimina un proceso
-    WEAKUP proc         Despierta un proceso
+    WAKEUP proc         Despierta un proceso
     SLEEP proc          Duerme un proceso
     FREEZE proc         Congela un proceso
 
