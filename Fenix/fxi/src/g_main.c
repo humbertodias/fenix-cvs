@@ -103,8 +103,8 @@ int joy_y[8] = { 0, 0, 0, 0, 0, 0, 0, 0 } ;
 int joy_b[8] = { 0, 0, 0, 0, 0, 0, 0, 0 } ;
 
 static int sdl_equiv[SDLK_LAST+1] ;
-key_equiv key_table[127] ;  /* Now we have a search table with equivs */
-unsigned char * keystate ;        /* Pointer to key states */
+key_equiv key_table[127] ;              /* Now we have a search table with equivs */
+unsigned char * keystate = NULL;        /* Pointer to key states */
 int keystate_size = 0 ;
 
 static int equivs[] =
@@ -592,7 +592,7 @@ static void do_events ()
     /* Reset ascii and scancode if last key was released... */
     /* must check all the linked equivs */
 
-    if (show_console == 0) memcpy (keystate, SDL_GetKeyState(NULL), keystate_size) ;
+    if (show_console == 0 && keystate) memcpy (keystate, SDL_GetKeyState(NULL), keystate_size) ;
 
     GLODWORD(MOUSEWHEELUP)   = 0 ;
     GLODWORD(MOUSEWHEELDOWN) = 0 ;
@@ -607,10 +607,12 @@ static void do_events ()
             curr=curr->next ;
         }
     }
+
     if (pressed==0) {
         GLODWORD(ASCII) = 0 ;
         GLODWORD(SCANCODE) = 0 ;
     }
+
     while (SDL_PollEvent (&e))
     {
         switch (e.type)
@@ -870,6 +872,7 @@ static void do_events ()
     last_mouse_y = GLODWORD(MOUSEY) ;
     /* ALLOW DLL EXPORT */
     exit_status  = GLODWORD(EXIT_STATUS) ;
+
 }
 
 
@@ -1965,8 +1968,7 @@ void gr_draw_frame ()
     gr_con_show(show_console) ;
     gr_con_draw() ;
 
-    if (show_profile)
-        gprof_draw (scrbitmap);
+    if (show_profile) gprof_draw (scrbitmap);
 
     /* Actualiza la paleta y la pantalla */
 

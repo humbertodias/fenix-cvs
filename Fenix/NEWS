@@ -3,6 +3,7 @@
 - Correccion de estructuras de bloque, con uso de break y continue, para los casos
 REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 - Se corrige error de tipeo en comando de consola WEAKUP* por WAKEUP*
+- Se corrigen problemas de liberacion de stack cuando muere un proceso.
 
 0.92a
 - Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)
