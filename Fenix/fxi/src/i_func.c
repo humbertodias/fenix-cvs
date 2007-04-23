@@ -154,7 +154,9 @@ static int fxi_rand (INSTANCE * my, int * params)
     int num1 = params[0] ;
     int num2 = params[1] ;
 
-    return num1 + (int)(((double)(num2-num1+1) * rand()) / (RAND_MAX+1.0)) ;
+//    return num1 + (int)(((double)(num2-num1+1) * rand()) / (RAND_MAX+1.0)) ;
+    return num1 + (int)((num2-num1+1) * ((double)(rand() / (double)RAND_MAX))) ;
+
 }
 
 static int fxi_rand_seed (INSTANCE * my, int * params)
@@ -687,13 +689,14 @@ static void draw_at (GRAPH * dest, int x, int y, REGION * r, INSTANCE * i)
 
     scalex = LOCDWORD(i,GRAPHSIZEX);
     scaley = LOCDWORD(i,GRAPHSIZEY);
-    if (scalex == 100 && scaley == 100)
-        scalex = scaley = LOCDWORD(i,GRAPHSIZE);
+    if (scalex == 100 && scaley == 100) scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
     map = instance_graph (i) ;
     if (!map) return ;
+
     // PATCH - XGRAPH DOES NOT ROTATE DESTINATION GRAPHIC
-    if (LOCDWORD(i,ANGLE) || scaley != 100 || scalex != 100) {
+    if ((map->current_keyframe >= 0 && map->keyframes[map->current_keyframe].angle) ||
+        LOCDWORD(i,ANGLE) || scaley != 100 || scalex != 100) {
         if (LOCDWORD(i,XGRAPH) && scalex == 100 && scaley == 100) {
             gr_blit (dest, r, x, y, LOCDWORD(i,FLAGS), map) ;
         } else {
@@ -1011,7 +1014,7 @@ fxi_set_mode_3 (INSTANCE * my, int * params)
     if (params[0]>1600 || params[1]>1400)
         gr_error ("Modo gráfico no soportado");
 
-    GLODWORD(GRAPH_MODE) = ((GLODWORD(GRAPH_MODE) & 0xFF) | params[2]);
+    GLODWORD(GRAPH_MODE) = ((GLODWORD(GRAPH_MODE) & 0xFF00) | params[2]);
     gr_init(params[0], params[1]) ;
     return 1 ;
 }
@@ -1143,6 +1146,87 @@ static int fxi_out_region (INSTANCE * my, int * params)
 
 /* Paleta de colores */
 
+
+static int fxi_pal_create (INSTANCE * my, int * params)
+{
+    return (int) pal_new((PALETTE *)NULL) ;
+}
+
+static int fxi_pal_clone (INSTANCE * my, int * params)
+{
+    return (int) pal_new((PALETTE *)(params[0])) ;
+}
+
+static int fxi_pal_unload (INSTANCE * my, int * params)
+{
+    pal_destroy((PALETTE *)(params[0])) ;
+    return 1;
+}
+
+static int fxi_pal_refresh (INSTANCE * my, int * params)
+{
+    pal_refresh(NULL) ;
+    return 1;
+}
+
+static int fxi_pal_refresh_2 (INSTANCE * my, int * params)
+{
+    pal_refresh((PALETTE *)(params[0]));
+    return 1;
+}
+
+static int fxi_pal_map_assign (INSTANCE * my, int * params)
+{
+    GRAPH * bmp = bitmap_get (params[0], params[1]) ;
+    PALETTE * oldpal ;
+    if (!bmp || bmp->depth != 8 || !params[2]) return 0 ;
+    oldpal = bmp->palette ;
+    bmp->palette = (PALETTE *)(params[2]) ;
+    bmp->palette->use++ ;
+    if (oldpal) pal_destroy(oldpal) ;
+    return 1 ;
+}
+
+static int fxi_pal_map_remove (INSTANCE * my, int * params)
+{
+    GRAPH * bmp = bitmap_get (params[0], params[1]) ;
+    if (!bmp || bmp->depth != 8) return 0 ;
+    if (bmp->palette) pal_destroy (bmp->palette) ;
+    bmp->palette = NULL ;
+    return 1 ;
+}
+
+static int fxi_pal_map_getid (INSTANCE * my, int * params)
+{
+    GRAPH * bmp = bitmap_get (params[0], params[1]) ;
+    if (!bmp || bmp->depth != 8) return 0 ;
+    return (int) bmp->palette ;
+}
+
+static int fxi_pal_set (INSTANCE * my, int * params)
+{
+    return (pal_set ((PALETTE *)(params[0]), params[1], params[2], (Uint8 *)params[3])) ;
+}
+
+static int fxi_pal_get (INSTANCE * my, int * params)
+{
+    return (pal_get ((PALETTE *)(params[0]), params[1], params[2], (Uint8 *)params[3])) ;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int fxi_load_fpl (INSTANCE * my, int * params)
 {
     const char * palname = string_get (params[0]) ;
@@ -1265,7 +1349,7 @@ static int fxi_rgb (INSTANCE * my, int * params)
 {
     if (!scr_initialized) gr_init (320, 200) ;
     return enable_16bits ? gr_rgb (params[0], params[1], params[2]) :
-        gr_find_nearest_color (params[0], params[1], params[2]) ;
+                           gr_find_nearest_color (params[0], params[1], params[2]) ;
 }
 
 extern int fade_step ;
@@ -1641,7 +1725,7 @@ static int fxi_xput (INSTANCE * my, int * params)
         background_8bits_used = 0;
     }
 
-    if (params[4] == 0 && params[5] == 100)
+    if (params[4] == 0 && params[5] == 100 && !(map->current_keyframe >= 0 && map->keyframes[map->current_keyframe].angle))
     {
         gr_blit (background, &regions[r], params[2], params[3], params[6], map) ;
         return 0 ;
@@ -1819,7 +1903,7 @@ static int fxi_map_xput (INSTANCE * my, int * params)
     GRAPH * dest = bitmap_get (params[0], params[1]) ;
     GRAPH * orig = bitmap_get (params[0], params[2]) ;
 
-    if (params[5] == 0 && params[6] == 100)
+    if (params[5] == 0 && params[6] == 100 && !(orig->current_keyframe >= 0 && orig->keyframes[orig->current_keyframe].angle))
         gr_blit (dest, 0, params[3], params[4], params[7], orig) ;
     else
         gr_rotated_blit (dest, 0, params[3], params[4], params[7], params[5], params[6], params[6], orig) ;
@@ -1835,7 +1919,7 @@ static int fxi_map_xputnp (INSTANCE * my, int * params)
     GRAPH * dest = bitmap_get (params[0], params[1]) ;
     GRAPH * orig = bitmap_get (params[2], params[3]) ;
 
-    if (params[6] == 0 && params[7] == 100 && params[8] == 100)
+    if (params[6] == 0 && params[7] == 100 && params[8] == 100 && !(orig->current_keyframe >= 0 && orig->keyframes[orig->current_keyframe].angle))
         gr_blit (dest, 0, params[4], params[5], params[9], orig) ;
     else
         gr_rotated_blit (dest, 0, params[4], params[5], params[9], params[6], params[7], params[8], orig) ;
@@ -1908,8 +1992,7 @@ static int fxi_map_block_copy (INSTANCE * my, int * params)
                 orig = background_8bits ;
         }
         else
-            gr_error ("Mapa %d no disponible en el fichero %d",
-            params[4], params[0]) ;
+            gr_error ("Mapa %d no disponible en el fichero %d", params[4], params[0]) ;
     }
 
     x  = params[5] ;

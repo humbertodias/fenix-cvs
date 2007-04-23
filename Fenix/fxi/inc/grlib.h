@@ -42,6 +42,8 @@ extern int              audio_initialized ;
 extern int				enable_16bits ;      /* 1 = 16bpp MODE on                */
 extern int				enable_filtering ;   /* 1 = 16bpp filter MODE on         */
 
+extern DRAWING_OBJECT * drawing_objects ;
+
 extern Uint16			syscolor16 ;
 extern int				syscolor8 ;			 /* Color for drawing primitives	 */
 extern Uint16           fntcolor16 ;
@@ -132,7 +134,13 @@ extern void         gr_fill_nearest_table() ;
 extern int          palette_loaded ;        /* ¿Se ha cargado ya la paleta inicial ? */
 extern int          palette_changed ;       /* Poner a 1 cuando se cambien colores   */
 extern int          fade_on ;               /* ¿Hay un fade activo?                  */
+extern int          fade_set ;              /* ¿Hay un fade seteado pero inactivo?   */
 extern int          fade_step ;             /* Si lo hay, posición (0=off)           */
+
+
+extern PALETTE * pal_new(PALETTE * basepal);
+extern void pal_destroy(PALETTE * pal);
+extern void pal_refresh(PALETTE * pal);
 
 extern int          gr_read_pal           (file * file) ;
 extern void         gr_refresh_palette    () ;
@@ -310,6 +318,9 @@ extern void gr_bezier    (GRAPH * dest, REGION * clip, int * params) ;
 extern int  gr_drawing_new     (DRAWING_OBJECT drawing, int z) ;
 extern void gr_drawing_destroy (int id) ;
 extern void gr_drawing_move    (int id, int x, int y) ;
+
+extern void draw_object (DRAWING_OBJECT * dr, REGION * clip) ;
+extern int info_object (DRAWING_OBJECT * dr, REGION * clip) ;
 
 /* Bitmaps */
 

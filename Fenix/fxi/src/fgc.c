@@ -48,12 +48,12 @@ const char * fgc_error = "";
 /*
  *  FUNCTION : fgc_load
  *
- *  Loads an FGC file, given its name. 
+ *  Loads an FGC file, given its name.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		filename		Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *      Number (identifier) of the new library
  *		-1 if error (fgc_error will have a description in this case)
  *
@@ -61,7 +61,7 @@ const char * fgc_error = "";
 
 int fgc_load (const char * filename)
 {
-	file *		fp; 
+	file *		fp;
 	int			id;
 	GRLIB *		lib;
 	GRAPH *     graph;
@@ -138,8 +138,8 @@ int fgc_load (const char * filename)
 			return -1;
 		}
 
-		if (!palette_loaded)
-		{
+/*		if (!palette_loaded)
+		{ */
 			for (i = 0 ; i < 256 ; i++)
 			{
 				palette[i].r = color_palette[3*i + 0];
@@ -148,7 +148,7 @@ int fgc_load (const char * filename)
 			}
 			palette_loaded = 1 ;
 			palette_changed = 1 ;
-		}
+/*		} */
 	}
 
 	// Load the individual graphics
@@ -156,7 +156,7 @@ int fgc_load (const char * filename)
 	for (i = 0 ; i < header.count ; i++)
 	{
 		file_seek(fp, offsets[i], SEEK_SET);
-		
+
 		graph = fbm_load_from(fp, header.depth);
 		if (graph == NULL)
 		{
@@ -174,13 +174,13 @@ int fgc_load (const char * filename)
 /*
  *  FUNCTION : fgc_save
  *
- *  Save a FGC file, given its name. 
+ *  Save a FGC file, given its name.
  *
- *  PARAMS : 
+ *  PARAMS :
  *		id				ID of the library (must be > 0)
  *		filename		Name of the file
  *
- *  RETURN VALUE : 
+ *  RETURN VALUE :
  *		1 if error, 0 otherwise (fgc_error will have a description in this case)
  *
  */
@@ -193,8 +193,8 @@ int fgc_save (int id, const char * filename)
 	int			i, n;
 	Uint32 *    offsets;
 
-	// Check the parameters 
-	
+	// Check the parameters
+
 	lib = grlib_get(id);
 	if (lib == NULL || !lib->maps)
 	{
@@ -269,7 +269,7 @@ int fgc_save (int id, const char * filename)
 			if (header.depth == 8)
 				offsets[n] += 768;
 		}
-		
+
 		offsets[n+1] = offsets[n] + fbm_size(lib->maps[i], 0, 0);
 
 		n++;
@@ -288,18 +288,18 @@ int fgc_save (int id, const char * filename)
 		fgc_error = "Error escribiendo en fichero FGC";
 		file_close (fp);
 		return 0;
-	} 
+	}
 
 	ARRANGE_DWORD(&header.count);
 	ARRANGE_DWORD(&header.depth);
-	
+
 	if (file_write(fp, offsets, 4*header.count) != 4*(int)header.count)
 	{
 		fgc_error = "Error escribiendo en fichero FGC";
 		file_close (fp);
 		return 0;
-	} 
-	
+	}
+
 	// Write the graphic palette
 
 	if (header.depth == 8)
@@ -318,7 +318,7 @@ int fgc_save (int id, const char * filename)
 			free(offsets);
 			file_close(fp);
 			return -1;
-		} 
+		}
 	}
 
 	// Write each graphic
@@ -339,7 +339,7 @@ int fgc_save (int id, const char * filename)
 			free(offsets);
 			file_close(fp);
 			return 0;
-		} 
+		}
 		n++;
 	}
 

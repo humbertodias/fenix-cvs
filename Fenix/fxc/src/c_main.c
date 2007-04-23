@@ -458,7 +458,7 @@ void compile_constants ()
             compile_error (MSG_INVALID_TYPE);
         }
 
-        constants_add (code, res.type, typedef_base(res.type) == TYPE_FLOAT ? *(int *)&res.fvalue : res.value) ;
+        constants_add (code, res.type, (typedef_base(res.type) == TYPE_FLOAT) ? *(int *)&res.fvalue : res.value) ;
 
         token_next() ;
         if (token.type == IDENTIFIER && token.code == identifier_semicolon) {
@@ -515,7 +515,7 @@ void compile_process ()
     }
 
     if (identifier_is_basic_type(token.code)) { /* Salto identificador de tipo basico */
-        tcode = token.code;
+        tcode = token.code ;
         token_next();
     }
 
@@ -546,7 +546,7 @@ void compile_process ()
         compile_error (MSG_EXPECTED, "(") ;
     }
 
-    if ( !is_declare )
+    if (!is_declare)
         proc->defined = 1 ;
 
     if (is_function) {
@@ -571,37 +571,37 @@ void compile_process ()
     }
 
     if (tcode == identifier_word){
-        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_SHORT : TYPE_WORD)
+        if (is_declare && proc->declared && proc->type != (signed_prefix ? TYPE_SHORT : TYPE_WORD))
             compile_error (MSG_PROTO_ERROR) ;
-        proc->type = signed_prefix ? TYPE_SHORT : TYPE_WORD;
+        proc->type = (signed_prefix ? TYPE_SHORT : TYPE_WORD);
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_dword){
-        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_INT : TYPE_DWORD)
+        if (is_declare && proc->declared && proc->type != (signed_prefix ? TYPE_INT : TYPE_DWORD))
             compile_error (MSG_PROTO_ERROR) ;
-        proc->type = signed_prefix ? TYPE_INT : TYPE_DWORD;
+        proc->type = (signed_prefix ? TYPE_INT : TYPE_DWORD);
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_byte){
-        if (is_declare && proc->declared && proc->type != signed_prefix ? TYPE_SBYTE : TYPE_BYTE)
+        if (is_declare && proc->declared && proc->type != (signed_prefix ? TYPE_SBYTE : TYPE_BYTE))
             compile_error (MSG_PROTO_ERROR) ;
-        proc->type = signed_prefix ? TYPE_SBYTE : TYPE_BYTE;
+        proc->type = (signed_prefix ? TYPE_SBYTE : TYPE_BYTE);
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_int){
-        if (is_declare && proc->declared && proc->type != unsigned_prefix ? TYPE_DWORD : TYPE_INT)
+        if (is_declare && proc->declared && proc->type != (unsigned_prefix ? TYPE_DWORD : TYPE_INT))
             compile_error (MSG_PROTO_ERROR) ;
-        proc->type = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
+        proc->type = (unsigned_prefix ? TYPE_DWORD : TYPE_INT);
         signed_prefix = unsigned_prefix = 0;
     }
 
     if (tcode == identifier_short){
-        if (is_declare && proc->declared && proc->type != unsigned_prefix ? TYPE_WORD : TYPE_SHORT)
+        if (is_declare && proc->declared && proc->type != (unsigned_prefix ? TYPE_WORD : TYPE_SHORT))
             compile_error (MSG_PROTO_ERROR) ;
-        proc->type = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
+        proc->type = (unsigned_prefix ? TYPE_WORD : TYPE_SHORT);
         signed_prefix = unsigned_prefix = 0;
     }
 
@@ -649,31 +649,31 @@ void compile_process ()
         /* Recogo tipo del parametro */
         if (token.type == IDENTIFIER && token.code == identifier_dword) {
             type_implicit = 0;
-            type = signed_prefix ? TYPE_INT : TYPE_DWORD;
+            type = (signed_prefix ? TYPE_INT : TYPE_DWORD);
             unsigned_prefix = signed_prefix = 0;
             ctype = typedef_new(type) ;
             token_next() ;
         } else if (token.type == IDENTIFIER && token.code == identifier_int) {
             type_implicit = 0;
-            type = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
+            type = (unsigned_prefix ? TYPE_DWORD : TYPE_INT);
             unsigned_prefix = signed_prefix = 0;
             ctype = typedef_new(type) ;
             token_next() ;
         } else if (token.type == IDENTIFIER && token.code == identifier_word) {
             type_implicit = 0;
-            type = signed_prefix ? TYPE_SHORT : TYPE_WORD ;
+            type = (signed_prefix ? TYPE_SHORT : TYPE_WORD);
             unsigned_prefix = signed_prefix = 0;
             ctype = typedef_new(type) ;
             token_next() ;
         } else if (token.type == IDENTIFIER && token.code == identifier_short) {
             type_implicit = 0;
-            type = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
+            type = (unsigned_prefix ? TYPE_WORD : TYPE_SHORT);
             unsigned_prefix = signed_prefix = 0;
             ctype = typedef_new(type) ;
             token_next() ;
         } else if (token.type == IDENTIFIER && token.code == identifier_byte) {
             type_implicit = 0;
-            type = signed_prefix ? TYPE_SBYTE : TYPE_BYTE ;
+            type = (signed_prefix ? TYPE_SBYTE : TYPE_BYTE) ;
             unsigned_prefix = signed_prefix = 0;
             ctype = typedef_new(type) ;
             token_next() ;

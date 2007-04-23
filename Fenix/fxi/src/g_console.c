@@ -360,6 +360,7 @@ void gr_con_show(int doit)
     }
 }
 
+extern int * stack_gptr;
 
 void gr_con_draw()
 {
@@ -1478,7 +1479,7 @@ void gr_con_do (const char * command)
         return ;
     }
 
-    if (strncmp (action, "BREAK", 5) == 0)
+    if (strcmp (action, "BREAK") == 0)
     {
         if (*ptr) {
             if (*ptr >= '0' && *ptr <= '9')
@@ -1542,7 +1543,7 @@ void gr_con_do (const char * command)
         return ;
     }
 
-    if (strncmp (action, "DELETE", 6) == 0)
+    if (strcmp (action, "DELETE") == 0)
     {
         if (*ptr) {
             if (*ptr >= '0' && *ptr <= '9')
@@ -1600,9 +1601,9 @@ void gr_con_do (const char * command)
         return ;
     }
 
-    if (strncmp (action, "LOCAL", 5) == 0 ||
-        strncmp (action, "PRIVATE", 7) == 0 ||
-        strncmp (action, "PUBLIC", 6) == 0)
+    if (strcmp (action, "LOCALS") == 0 ||
+        strcmp (action, "PRIVATES") == 0 ||
+        strcmp (action, "PUBLICS") == 0)
     {
         int show_locals = action[0] == 'L';
         int show_public = action[0] == 'P' && action[1] == 'U' ;
@@ -1675,7 +1676,7 @@ void gr_con_do (const char * command)
         return ;
     }
 
-    if (strncmp (action, "RUN", 3) == 0)
+    if (strcmp (action, "RUN") == 0)
     {
         if (*ptr) {
             aptr = action;
@@ -1751,10 +1752,10 @@ void gr_con_do (const char * command)
         }
     }
 
-    if (strncmp (action, "KILLALL", 7) == 0 ||
-        strncmp (action, "SLEEPALL", 8) == 0 ||
-        strncmp (action, "WAKEUPALL", 9) == 0 ||
-        strncmp (action, "FREEZEALL", 9) == 0 )
+    if (strcmp (action, "KILLALL") == 0 ||
+        strcmp (action, "SLEEPALL") == 0 ||
+        strcmp (action, "WAKEUPALL") == 0 ||
+        strcmp (action, "FREEZEALL") == 0 )
     {
         char    act = *action;
         int     found = 0;
@@ -1790,10 +1791,10 @@ void gr_con_do (const char * command)
         return ;
     }
 
-    if (strncmp (action, "KILL", 4) == 0 ||
-        strncmp (action, "SLEEP", 5) == 0 ||
-        strncmp (action, "WAKEUP", 6) == 0 ||
-        strncmp (action, "FREEZE", 6) == 0 )
+    if (strcmp (action, "KILL") == 0 ||
+        strcmp (action, "SLEEP") == 0 ||
+        strcmp (action, "WAKEUP") == 0 ||
+        strcmp (action, "FREEZE") == 0 )
     {
         char act=*action;
         i = findproc(NULL, action, ptr);

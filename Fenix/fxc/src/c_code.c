@@ -402,8 +402,8 @@ expresion_result compile_sublvalue (VARSPACE * from, int base_offset, VARSPACE *
 {
     VARIABLE           * var = NULL ;
     VARSPACE           * here = from ;
-    VARSPACE           * privars = proc ? proc->privars : 0 ;
-    VARSPACE           * pubvars = proc ? proc->pubvars : 0 ;
+    VARSPACE           * privars = (proc ? proc->privars : NULL) ;
+    VARSPACE           * pubvars = (proc ? proc->pubvars : NULL) ;
     expresion_result    res, ind ;
 
     if (here) token_next() ;
@@ -710,12 +710,14 @@ SYSPROC * compile_bestproc (SYSPROC ** procs)
                     else
                         strdelchars (validtypes, "P") ;
                     break ;
+                case TYPE_POINTER:
+                    strdelchars (validtypes, "SFIWB") ;
+                    break ;
                 default:
                     break ;
             }
 
-            if (strlen(validtypes) != 1)
-                compile_error (MSG_INVALID_PARAMT) ;
+            if (strlen(validtypes) != 1) compile_error (MSG_INVALID_PARAMT) ;
 
             /* Eliminate all functions that are not selected */
 
@@ -764,11 +766,10 @@ SYSPROC * compile_bestproc (SYSPROC ** procs)
         }
     }
 
-    if (proc_count > 1)
-        compile_error (MSG_MULTIPLE_PROCS_FOUND, proc_name);
-    if (proc_count == 0)
-        compile_error (MSG_INCORRECT_PARAMC, proc_name, min_params) ;
+    if (proc_count > 1) compile_error (MSG_MULTIPLE_PROCS_FOUND, proc_name);
+    if (proc_count == 0) compile_error (MSG_INCORRECT_PARAMC, proc_name, min_params) ;
     codeblock_add (code, MN_SYSCALL, procs[0]->code) ;
+
     return procs[0] ;
 }
 
@@ -792,7 +793,7 @@ int compile_paramlist (BASETYPE * types, const char * paramtypes)
 
     for (;;)
     {
-        type = types ? *types : TYPE_UNDEFINED ;
+        type = (types ? *types : TYPE_UNDEFINED) ;
         if (paramtypes)
         {
             switch (*paramtypes++)
@@ -874,35 +875,35 @@ expresion_result compile_cast ()
     {
         if (token.code == identifier_dword)
         {
-            basetype = signed_prefix ? TYPE_INT : TYPE_DWORD;
+            basetype = (signed_prefix ? TYPE_INT : TYPE_DWORD);
             signed_prefix = unsigned_prefix = 0;
             tokens++;
             token_next() ;
         }
         else if (token.code == identifier_word)
         {
-            basetype = signed_prefix ? TYPE_SHORT : TYPE_WORD;
+            basetype = (signed_prefix ? TYPE_SHORT : TYPE_WORD);
             signed_prefix = unsigned_prefix = 0;
             tokens++;
             token_next() ;
         }
         else if (token.code == identifier_byte)
         {
-            basetype = signed_prefix ? TYPE_SBYTE : TYPE_BYTE;
+            basetype = (signed_prefix ? TYPE_SBYTE : TYPE_BYTE);
             signed_prefix = unsigned_prefix = 0;
             tokens++;
             token_next() ;
         }
         else if (token.code == identifier_int)
         {
-            basetype = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
+            basetype = (unsigned_prefix ? TYPE_DWORD : TYPE_INT);
             signed_prefix = unsigned_prefix = 0;
             tokens++;
             token_next() ;
         }
         else if (token.code == identifier_short)
         {
-            basetype = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
+            basetype = (unsigned_prefix ? TYPE_WORD : TYPE_SHORT);
             signed_prefix = unsigned_prefix = 0;
             tokens++;
             token_next() ;
@@ -1671,7 +1672,7 @@ expresion_result compile_operand ()
         }
         else if (token.type == IDENTIFIER && (token.code == identifier_divide || token.code == identifier_mod)) /* "/" or "%" */
         {
-            op = token.code == identifier_mod ? MN_MOD : MN_DIV ;
+            op = token.code == (identifier_mod ? MN_MOD : MN_DIV) ;
             if (op == MN_MOD && typedef_base(left.type) == TYPE_FLOAT) {
                 compile_error (MSG_INTEGER_REQUIRED) ;
             }
@@ -1686,7 +1687,7 @@ expresion_result compile_operand ()
             res.lvalue     = 0 ;
             res.asignation = 0 ;
             res.call       = 0 ;
-            res.type       = typedef_new(t == MN_FLOAT ? TYPE_FLOAT:TYPE_INT) ;
+            res.type       = typedef_new((t == MN_FLOAT) ? TYPE_FLOAT:TYPE_INT) ;
 
             if (res.constant)
             {
@@ -1703,7 +1704,7 @@ expresion_result compile_operand ()
                 {
                     if (right.value == 0)
                         compile_error (MSG_DIVIDE_BY_ZERO) ;
-                    res.value = op == MN_MOD ? left.value % right.value : left.value / right.value ;
+                    res.value = (op == MN_MOD) ? left.value % right.value : left.value / right.value ;
                     res.type = typedef_new(TYPE_INT) ;
                 }
             }
@@ -1735,7 +1736,7 @@ expresion_result compile_operation ()
         {
             TYPEDEF ptr_t = typedef_reduce(left.type) ;
 
-            op = token.code == identifier_plus ? MN_ADD:MN_SUB ;
+            op = (token.code == identifier_plus) ? MN_ADD : MN_SUB ;
             if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
             right = compile_operand() ;
             if (right.lvalue)
@@ -1745,7 +1746,7 @@ expresion_result compile_operation ()
             if (typedef_size(ptr_t) > 1)
             {
                 codeblock_add (code, MN_ARRAY,
-                    (op == MN_ADD ? 1:-1) * typedef_size(ptr_t)) ;
+                    ((op == MN_ADD) ? 1:-1) * typedef_size(ptr_t)) ;
             }
             else
                 codeblock_add (code, op, 0) ;
@@ -1772,7 +1773,7 @@ expresion_result compile_operation ()
 
         if (token.type == IDENTIFIER && (token.code == identifier_plus || token.code == identifier_minus)) /* "+" or "-" */
         {
-            op = token.code == identifier_plus ? MN_ADD : MN_SUB ;
+            op = (token.code == identifier_plus) ? MN_ADD : MN_SUB ;
             if (left.lvalue) codeblock_add (code, mntype(left.type, 0) | MN_PTR, 0) ;
             right = compile_operand() ;
 
@@ -1832,14 +1833,14 @@ expresion_result compile_operation ()
             if (t == MN_FLOAT)
             {
                 res.type   = typedef_new (TYPE_FLOAT) ;
-                res.fvalue = op == MN_ADD ? left.fvalue + right.fvalue
-                                          : left.fvalue - right.fvalue ;
+                res.fvalue = (op == MN_ADD) ? left.fvalue + right.fvalue
+                                            : left.fvalue - right.fvalue ;
             }
             else
             {
                 res.type   = typedef_new (TYPE_DWORD) ;
-                res.value  = op == MN_ADD ? left.value + right.value
-                                          : left.value - right.value ;
+                res.value  = (op == MN_ADD) ? left.value + right.value
+                                            : left.value - right.value ;
             }
             left = res ;
             continue ;
@@ -1861,7 +1862,7 @@ expresion_result compile_rotation ()
     token_next() ;
     if (token.type == IDENTIFIER && (token.code == identifier_ror || token.code == identifier_rol)) /* ">>" or "<<" */
     {
-        op = token.code == identifier_ror ? MN_ROR : MN_ROL ;
+        op = (token.code == identifier_ror) ? MN_ROR : MN_ROL ;
         if (left.lvalue) codeblock_add (code, mntype(left.type, 0) | MN_PTR, 0) ;
         right = compile_operand() ;
         if (right.lvalue) codeblock_add (code, mntype(right.type, 0) | MN_PTR, 0) ;
@@ -1875,7 +1876,7 @@ expresion_result compile_rotation ()
         else
         {
             res.type   = typedef_new (TYPE_DWORD) ;
-            res.value  = (op == MN_ROR ? (left.value >> right.value) : (left.value << right.value)) ;
+            res.value  = ((op == MN_ROR) ? (left.value >> right.value) : (left.value << right.value)) ;
         }
         res.lvalue     = 0 ;
         res.asignation = 0 ;
@@ -2261,7 +2262,7 @@ expresion_result compile_subexpresion ()
         {
             TYPEDEF pointer_type ;
 
-            op = (token.code == identifier_plusequal ? MN_VARADD:MN_VARSUB) ;
+            op = ((token.code == identifier_plusequal) ? MN_VARADD:MN_VARSUB) ;
             pointer_type = typedef_reduce (base.type) ;
             if (!base.lvalue) compile_error (MSG_VARIABLE_REQUIRED) ;
 
@@ -2272,8 +2273,7 @@ expresion_result compile_subexpresion ()
             }
 
             if (typedef_size(pointer_type) > 1) {
-                codeblock_add (code, MN_ARRAY,
-                    (op == MN_VARADD ? 1:-1) * typedef_size(pointer_type)) ;
+                codeblock_add (code, MN_ARRAY, ((op == MN_VARADD) ? 1:-1) * typedef_size(pointer_type)) ;
             } else {
                 codeblock_add (code, op, 0) ;
             }
@@ -3298,7 +3298,7 @@ void compile_block (PROCDEF * p)
                     if (from.constant && to.constant)
                     {
                         if (from.value > to.value) inc = -1 ;
-                        codeblock_add (code, (from.value > to.value ? MN_GTE : MN_LTE), 0) ;
+                        codeblock_add (code, ((from.value > to.value) ? MN_GTE : MN_LTE), 0) ;
                     }
                     else
                         codeblock_add (code, MN_LTE, 0) ;

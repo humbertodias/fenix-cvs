@@ -1051,7 +1051,8 @@ void draw_instance_at (INSTANCE * proc_ptr, REGION * region, int x, int y)
     }
 
     // PATCH - XGRAPH DOES NOT ROTATE DESTINATION GRAPHIC
-    if (LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {
+    if ((map->current_keyframe >= 0 && map->keyframes[map->current_keyframe].angle) ||
+        LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {
         if (LOCDWORD(i,XGRAPH) && scalex == 100 && scaley == 100) {
             gr_blit (0, region, x, y, flags, map) ;
         } else {
@@ -1113,7 +1114,8 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
     fclip = regions[r];
     if (clip) region_union (&fclip, clip);
 
-    if (LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {
+    if ((map->current_keyframe >= 0 && map->keyframes[map->current_keyframe].angle) ||
+        LOCDWORD(i,ANGLE) || scalex != 100 || scaley != 100) {
         if (LOCDWORD(i,XGRAPH) && scalex == 100 && scaley == 100) {
             gr_blit (0, &regions[r], x, y, flags, map) ;
         } else {
@@ -1194,7 +1196,8 @@ void draw_mouse (void * ptr, REGION * clip)
     region = regions[r];
     if (clip) region_union (&region, clip);
 
-    if (GLODWORD(MOUSEANGLE) || GLODWORD(MOUSESIZE) != 100)
+    if ((map->current_keyframe >= 0 && map->keyframes[map->current_keyframe].angle) ||
+        GLODWORD(MOUSEANGLE) || GLODWORD(MOUSESIZE) != 100)
         gr_rotated_blit (0, &region, GLODWORD(MOUSEX),
                          GLODWORD(MOUSEY), GLODWORD(MOUSEFLAGS),
                          GLODWORD(MOUSEANGLE), GLODWORD(MOUSESIZE),
@@ -1956,7 +1959,7 @@ void gr_draw_frame ()
 
         /* Fading */
 
-        if (fade_on != 0)
+        if (fade_on || fade_set)
         {
             gr_fade_step() ;
             background_dirty = 1;
@@ -2124,17 +2127,14 @@ void gr_unlock_screen()
     }
     else if (scrbitmap_is_fake)
     {
-        SDL_UnlockSurface (screen) ;
-
         scrbitmap->data = 0 ;
-        if (double_buffer)
+        if (double_buffer) {
+            SDL_UnlockSurface (screen) ;
             SDL_Flip(screen) ;
+        }
         else
         {
-            if (updaterects_count == 0)
-                /* Nothing to update! */ ;
-            else
-            {
+            if (updaterects_count) {
                 SDL_Rect rects[128];
                 int i;
 
@@ -2322,7 +2322,6 @@ void gr_init(int width, int height)
             scr_initialized = 1; /* Para evitar reentradas dentro de la funcion bitmap_16bits_conversion */
             bitmap_16bits_conversion();
         }
-
     }
 
     for (n = 0 ; n < 256 ; n++)
@@ -2359,6 +2358,8 @@ void gr_init(int width, int height)
     regions[0].x2 = width-1 ;
     regions[0].y2 = height-1 ;
 
+    if (enable_16bits) pal_refresh(NULL) ;
+
     /* Bitmaps de fondo */
 
     if (!background || scr_width != width || scr_height != height)
@@ -2390,8 +2391,7 @@ void gr_init(int width, int height)
 
     /* Paleta de colores por defecto */
 
-    if (!palette_loaded)
-    {
+    if (!palette_loaded) {
         for (n = 0 ; n < 256 ; n++)
             gr_set_rgb (n, default_palette[n*3]/4, default_palette[n*3+1]/4, default_palette[n*3+2]/4) ;
     }

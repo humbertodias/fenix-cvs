@@ -320,7 +320,7 @@ int compile_struct_data (VARSPACE * n, segment * data, int size, int sub)
                 if (!res.constant) {
                     compile_error (MSG_CONSTANT_EXP);
                 }
-                segment_add_as (data, typedef_base(next_type) == TYPE_FLOAT ? *(int*)&res.fvalue : res.value, typedef_base(next_type)) ;
+                segment_add_as (data, (typedef_base(next_type) == TYPE_FLOAT) ? *(int*)&res.fvalue : res.value, typedef_base(next_type)) ;
             }
 
             position++ ;
@@ -489,23 +489,23 @@ int compile_varspace (VARSPACE * n, segment * data, int additive, int copies, in
         /* Tipos de datos básicos */
 
         if (token.code == identifier_dword) {
-            basetype = signed_prefix ? TYPE_INT : TYPE_DWORD ;
+            basetype = (signed_prefix ? TYPE_INT : TYPE_DWORD);
             signed_prefix = unsigned_prefix = 0;
             token_next() ;
         } else if (token.code == identifier_word) {
-            basetype = signed_prefix ? TYPE_SHORT : TYPE_WORD ;
+            basetype = (signed_prefix ? TYPE_SHORT : TYPE_WORD);
             signed_prefix = unsigned_prefix = 0;
             token_next() ;
         } else if (token.code == identifier_byte) {
-            basetype = signed_prefix ? TYPE_SBYTE : TYPE_BYTE ;
+            basetype = (signed_prefix ? TYPE_SBYTE : TYPE_BYTE);
             signed_prefix = unsigned_prefix = 0;
             token_next() ;
         } else if (token.code == identifier_int) {
-            basetype = unsigned_prefix ? TYPE_DWORD : TYPE_INT;
+            basetype = (unsigned_prefix ? TYPE_DWORD : TYPE_INT);
             signed_prefix = unsigned_prefix = 0;
             token_next() ;
         } else if (token.code == identifier_short) {
-            basetype = unsigned_prefix ? TYPE_WORD : TYPE_SHORT;
+            basetype = (unsigned_prefix ? TYPE_WORD : TYPE_SHORT);
             signed_prefix = unsigned_prefix = 0;
             token_next() ;
         } else if (token.code == identifier_char) {

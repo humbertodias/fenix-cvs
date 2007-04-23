@@ -304,18 +304,7 @@ int gr_load_fpg (const char * libname)
 {
 	int libid ;
 	file * fp = file_open (libname, "rb") ;
-
-	if (!fp)
-	{
-#ifdef WIN32
-		char buffer[2048];
-		GetCurrentDirectory(2048, buffer);
-		gr_error ("Libreria %s no encontrada en %s\n", libname, buffer) ;
-#else
-		gr_error ("Libreria %s no encontrada\n", libname) ;
-#endif
-		return -1 ;
-	}
+	if (!fp) return -1 ;
 	libid = gr_read_lib (fp) ;
 	file_close (fp) ;
 	return libid ;
@@ -361,10 +350,10 @@ static int gr_read_lib (file * fp)
 
 	if (bpp == 8)
 	{
-		if (palette_loaded)
+/*		if (palette_loaded)
 			file_seek (fp, 576 + 768, SEEK_CUR) ;
-		else if (!gr_read_pal (fp))
-			return 0 ;
+		else*/
+		    if (!gr_read_pal (fp)) return 0 ;
 	}
 
 	while (!file_eof(fp))
@@ -425,8 +414,7 @@ static int gr_read_lib (file * fp)
 			if (bpp == 16)
 			{
 				ARRANGE_WORDS (ptr, len/2);
-				if (scr_initialized)
-					gr_convert16_565ToScreen ((Uint16 *)ptr, len/2);
+				if (scr_initialized) gr_convert16_565ToScreen ((Uint16 *)ptr, len/2);
 			}
 		}
 

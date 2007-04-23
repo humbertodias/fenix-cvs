@@ -225,21 +225,14 @@ GRAPH * fbm_load_from (file * fp, int fgc_depth)
 					}
 					else
 					{
-						if (!palette_loaded) {
-							for (n = 0 ; n < 256 ; n++)
-							{
-								palette[n].r = color_palette[3*n + 0];
-								palette[n].g = color_palette[3*n + 1];
-								palette[n].b = color_palette[3*n + 2];
-							}
-
-
-							// bug 62 : initialization of palette vars
-
-							palette_loaded = 1 ;
-							palette_changed = 1 ;
+						for (n = 0 ; n < 256 ; n++)
+						{
+							palette[n].r = color_palette[3*n + 0];
+							palette[n].g = color_palette[3*n + 1];
+							palette[n].b = color_palette[3*n + 2];
 						}
 
+						palette_changed = 1 ;
 					}
 				}
 				break;

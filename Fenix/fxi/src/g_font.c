@@ -372,9 +372,9 @@ static int gr_font_loadfrom (file * fp)
 
 	if (bpp == 8)
 	{
-		if (palette_loaded)
+/*		if (palette_loaded)
 			file_seek (fp, 576 + 768, SEEK_CUR) ;
-		else
+		else */
 			if (!gr_read_pal (fp)) return -1 ;
 	}
 

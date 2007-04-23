@@ -49,7 +49,7 @@ Uint16 * drawing_alpha16;
 Uint8  * drawing_alpha8;
 Uint32   drawing_stipple = 0xFFFFFFFF;
 
-static DRAWING_OBJECT * drawing_objects = NULL;
+DRAWING_OBJECT * drawing_objects = NULL;
 
 #ifdef __GNUC__
 #define _inline inline
@@ -1027,7 +1027,7 @@ int info_object (DRAWING_OBJECT * dr, REGION * clip)
  *
  */
 
-static void draw_object (DRAWING_OBJECT * dr, REGION * clip)
+void draw_object (DRAWING_OBJECT * dr, REGION * clip)
 {
     int b8 = syscolor8;
     int b16 = syscolor16;

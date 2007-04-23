@@ -128,6 +128,10 @@ INSTANCE * instance_duplicate (INSTANCE * father)
 	r->inpridata    = NULL ;
 	r->inproc       = NULL ;
 
+    r->switchval        = 0;
+    r->switchval_string = 0;
+    r->cased            = 0;
+
 	r->breakpoint   = 0 ;
 
 	r->private_size = father->private_size ;
@@ -241,6 +245,10 @@ INSTANCE * instance_new (PROCDEF * proc, INSTANCE * father)
 
 	r->inpridata    = NULL ;
 	r->inproc       = NULL ;
+
+    r->switchval        = 0;
+    r->switchval_string = 0;
+    r->cased            = 0;
 
 	r->breakpoint   = 0 ;
 
@@ -783,7 +791,6 @@ INSTANCE * instance_next_by_priority()
 	INSTANCE * j = NULL ;
 	INSTANCE * best_prev = NULL ;
 	INSTANCE * best_next = NULL ;
-
 	if (!iterator_by_priority) {
 		// NULL will be returned once and then the list will be reset
 
@@ -865,7 +872,6 @@ INSTANCE * instance_next_by_priority()
 					first_by_priority   = i;
 				}
 			}
-
 			i->is_dirty = 0;
 			i = i->next_dirty;
 		}
