@@ -39,7 +39,7 @@
 #include "files.h"
 #include "grlib.h"
 
-#define ABS(x) ((x) < 0 ? -(x):(x))
+#define ABS(x) (((x) < 0) ? -(x):(x))
 
 int      syscolor8 = 15 ;
 Uint16   syscolor16 = 0xFFFF ;
@@ -80,7 +80,7 @@ _inline void _HLine8_stipple (Uint8 * ptr, Uint32 length)
         {
             if (drawing_stipple & 1)
                 *ptr = syscolor8;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
     else
@@ -89,7 +89,7 @@ _inline void _HLine8_stipple (Uint8 * ptr, Uint32 length)
         {
             if (drawing_stipple & 1)
                 *ptr = drawing_alpha8[(syscolor8 << 8) + *ptr];
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
 }
@@ -120,7 +120,7 @@ _inline void _HLine16_stipple (Uint16 * ptr, Uint32 length)
         {
             if (drawing_stipple & 1)
                 *ptr = syscolor16 ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
     else
@@ -129,7 +129,7 @@ _inline void _HLine16_stipple (Uint16 * ptr, Uint32 length)
         {
             if (drawing_stipple & 1)
                 *ptr = drawing_alpha16[*ptr] + syscolor16_alpha ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
 }
@@ -366,7 +366,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
             {
                 if (drawing_stipple & 1)
                     _Pixel8 (ptr, syscolor8) ;
-                drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+                drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
                 ptr += dest->pitch ;
             }
         }
@@ -389,7 +389,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
             {
                 if (drawing_stipple & 1)
                     _Pixel16 (ptr, syscolor16, syscolor16_alpha) ;
-                drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+                drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
                 ptr += dest->pitch / 2 ;
             }
         }
@@ -654,7 +654,7 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
                 }
             }
         }
-        drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+        drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
 
         lcx = cx; lcy = cy;
         cx++ ;
@@ -815,8 +815,8 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         if (h == 0) return;
     }
 
-    hinc = w > 0 ? 1:-1 ;
-    vinc = h > 0 ? dest->pitch:-(int)dest->pitch ;
+    hinc = (w > 0) ? 1:-1 ;
+    vinc = (h > 0) ? dest->pitch:-(int)dest->pitch ;
     if (dest->depth == 16) vinc /= 2;
 
     /* Aquí va una implementación deprisa y corriendo de Bresenham */
@@ -845,7 +845,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         {
             if (drawing_stipple & 1)
                 _Pixel8(ptr, syscolor8) ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += hinc+vinc, dd += i2 ;
             else         ptr += hinc,      dd += i1 ;
         }
@@ -853,7 +853,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         {
             if (drawing_stipple & 1)
                 _Pixel8(ptr, syscolor8 ) ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += vinc+hinc, dd += i2 ;
             else         ptr += vinc,      dd += i1 ;
         }
@@ -865,14 +865,14 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         if (w > h) while (w--)
         {
             if (drawing_stipple & 1) _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += hinc+vinc, dd += i2 ;
             else         ptr += hinc,      dd += i1 ;
         }
         else while (h--)
         {
             if (drawing_stipple & 1) _Pixel16(ptr, syscolor16, syscolor16_alpha) ;
-            drawing_stipple = ((drawing_stipple << 1) | (drawing_stipple & 0x80000000 ? 1:0));
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += vinc+hinc, dd += i2 ;
             else         ptr += vinc,      dd += i1 ;
         }

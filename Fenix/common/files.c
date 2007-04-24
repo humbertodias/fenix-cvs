@@ -336,7 +336,7 @@ int file_write (file * fp, void * buffer, int len)
 		int result = gzwrite (fp->gz, buffer, len) ;
 		if ((fp->error = (result < 0)) != 0)
             result = 0 ;
-		return ( result < len ) ? 0 : len ;
+		return (result < len) ? 0 : len ;
 	}
 
 

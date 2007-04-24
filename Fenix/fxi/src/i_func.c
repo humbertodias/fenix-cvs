@@ -168,7 +168,7 @@ static int fxi_rand_seed (INSTANCE * my, int * params)
 static int fxi_abs (INSTANCE * my, int * params)
 {
     float num = *(float *)&params[0] ;
-    float res = num < 0 ? -num:num ;
+    float res = (num < 0) ? -num:num ;
     return *(int *)&res ;
 }
 
@@ -184,11 +184,11 @@ static int fxi_fget_angle (INSTANCE * my, int * params)
     double dy = params[3] - params[1] ;
     int angle ;
 
-    if (dx == 0) return dy > 0 ? 270000 : 90000 ;
+    if (dx == 0) return (dy > 0) ? 270000 : 90000 ;
 
     angle = (int) (atan(dy / dx) * 180000.0 / M_PI) ;
 
-    return dx > 0 ? -angle:-angle+180000 ;
+    return (dx > 0) ? -angle:-angle+180000 ;
 }
 
 static int fxi_fget_dist (INSTANCE * my, int * params)
@@ -377,7 +377,7 @@ static int fxi_signal (INSTANCE * my, int * params)
             if (instance_visible(i))
                 gr_mark_instance(i);
 
-            switch (params[1] >= 100 ? params[1]-100 : params[1])
+            switch ((params[1] >= 100) ? params[1]-100 : params[1])
             {
                 case 0:     /* S_KILL */
                     LOCDWORD(i, STATUS) = (LOCDWORD(i, STATUS) & STATUS_WAITING_MASK) | STATUS_KILLED ;
@@ -837,8 +837,8 @@ static int check_collision (INSTANCE * proc1, INSTANCE * proc2)
         bitmap_destroy (bmp) ;
         return 0;
     }
-    memset (bmp->data, 0, w*h*(depth == 16?2:1)) ;
-    memset (bmp2->data, 0, w*h*(depth == 16?2:1)) ;
+    memset (bmp->data, 0, w*h*((depth == 16)?2:1)) ;
+    memset (bmp2->data, 0, w*h*((depth == 16)?2:1)) ;
 
     get_pos (proc1, &x, &y) ;
     x -= bbox1.x ;
@@ -901,7 +901,7 @@ static int fxi_collision (INSTANCE * my, int * params)
     INSTANCE * ptr = instance_get(params[0]) ;
 
     if (params[0] == -1)
-        return check_collision_with_mouse(my) ? 1:0 ;
+        return (check_collision_with_mouse(my)) ? 1:0 ;
 
     /* ADDED IN 0.74 - Checks only for a single instance */
     /*DEBUG*/
@@ -1212,19 +1212,6 @@ static int fxi_pal_get (INSTANCE * my, int * params)
 {
     return (pal_get ((PALETTE *)(params[0]), params[1], params[2], (Uint8 *)params[3])) ;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 static int fxi_load_fpl (INSTANCE * my, int * params)
@@ -4050,9 +4037,9 @@ static int fxi_filter (INSTANCE *my, int *params)
                 }
             }
             r1/=tabla[9];g1/=tabla[9];b1/=tabla[9];
-            r=((int)r1)>255?255:(int)r1;
-            g=((int)g1)>255?255:(int)g1;
-            b=((int)b1)>255?255:(int)b1;
+            r=(((int)r1)>255)?255:(int)r1;
+            g=(((int)g1)>255)?255:(int)g1;
+            b=(((int)b1)>255)?255:(int)b1;
 
             if(r<0)r=0;
             if(g<0)g=0;
@@ -4889,7 +4876,7 @@ static int fxi_glob (INSTANCE * my, int * params)
     }
 
     stat (globd.gl_pathv[currentFile], &s);
-    gr_con_printf ("%s (size %d) es un %s", globd.gl_pathv[currentFile], s.st_size, S_ISDIR(s.st_mode) ? "directorio":"fichero");
+    gr_con_printf ("%s (size %d) es un %s", globd.gl_pathv[currentFile], s.st_size, (S_ISDIR(s.st_mode)) ? "directorio":"fichero");
 
     /* Store the file name and path */
     if (GLODWORD(FILE_NAME))
@@ -4920,7 +4907,7 @@ static int fxi_glob (INSTANCE * my, int * params)
     }
 
     /* Store integer and boolean variables */
-    GLODWORD(FILE_DIRECTORY) = (S_ISDIR(s.st_mode) ? 1:0);
+    GLODWORD(FILE_DIRECTORY) = ((S_ISDIR(s.st_mode)) ? 1:0);
     GLODWORD(FILE_HIDDEN)    = (*ptr == '.');
     GLODWORD(FILE_READONLY)  = !(s.st_mode & 0444);
     GLODWORD(FILE_SIZE)      = s.st_size;

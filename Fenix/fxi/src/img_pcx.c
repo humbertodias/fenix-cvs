@@ -121,7 +121,7 @@ gr_read_pcx (const char * filename)
 
 	width  = header.Xmax - header.Xmin + 1 ;
 	height = header.Ymax - header.Ymin + 1 ;
-	bitmap = bitmap_new (0, width, height, header.BitsPerPixel == 8 ? 8:16, 1) ;
+	bitmap = bitmap_new (0, width, height, (header.BitsPerPixel == 8) ? 8:16, 1) ;
 	if (!bitmap) gr_error ("%s: Could not allocate required memory\n", filename) ;
 
 	assert (width <= header.BytesPerLine) ;

@@ -277,8 +277,8 @@ void gr_mode7_draw (int n)
         outdoor_vmask = ~outdoor_vmask ;
     }
 
-    jump = camera_z < 0 ? -1 : 1 ;
-    ptr += (jump > 0 ? dest->pitch : -(int)dest->pitch) ;
+    jump = (camera_z < 0) ? -1 : 1 ;
+    ptr += ((jump > 0) ? dest->pitch : -(int)dest->pitch) ;
     y   += jump ;
 
     if (dest->depth != 8) gr_error ("Profundidad de color no soportada\n(mode7, dest)") ;
@@ -331,7 +331,7 @@ void gr_mode7_draw (int n)
                 bmp_y += vinc ;
             }
 
-            ptr = baseline + (jump > 0 ? dest->pitch : -(int)dest->pitch) ;
+            ptr = baseline + ((jump > 0) ? dest->pitch : -(int)dest->pitch) ;
         }
         else
             for ( ; y < height && y >= 0 ; y += jump)
@@ -375,7 +375,7 @@ void gr_mode7_draw (int n)
                     bmp_y += vinc ;
                 }
 
-                ptr = baseline + (jump > 0 ? dest->pitch : -(int)dest->pitch) ;
+                ptr = baseline + ((jump > 0) ? dest->pitch : -(int)dest->pitch) ;
             }
 
     /* Crea una lista ordenada de instancias a dibujar */

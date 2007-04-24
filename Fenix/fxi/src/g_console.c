@@ -415,8 +415,8 @@ void gr_con_draw()
             gr_sys_color (console_showcolor, 0) ;
             gr_sys_puts (scrbitmap,
                          (scrbitmap->width - strlen(result)*CHARWIDTH)/2,
-                         con_y <= 0 ? 2:con_y+CHARHEIGHT, result, strlen(result));
-            gr_mark_rect (0, con_y <= 0 ? 2:con_y+CHARHEIGHT, scr_width, CHARHEIGHT);
+                         (con_y <= 0) ? 2:con_y+CHARHEIGHT, result, strlen(result));
+            gr_mark_rect (0, (con_y <= 0) ? 2:con_y+CHARHEIGHT, scr_width, CHARHEIGHT);
         }
     }
 
@@ -1222,7 +1222,7 @@ void eval_factor()
             _snprintf (result.name, sizeof(result.name), "%g", base) ;
             return ;
         }
-        op = token.name[0] == '*' ? 1: token.name[0] == '/' ? 2:3 ;
+        op = (token.name[0] == '*') ? 1: (token.name[0] == '/') ? 2:3 ;
         get_token() ;
     }
 }
@@ -1253,7 +1253,7 @@ static void eval_subexpression()
             _snprintf (result.name, sizeof(result.name), "%g", base) ;
             return ;
         }
-        op = token.name[0] == '+' ? 1:-1 ;
+        op = (token.name[0] == '+') ? 1:-1 ;
         get_token() ;
     }
 }
@@ -1280,7 +1280,7 @@ static char * eval_expression(const char * here, int interactive)
     }
 
     memset (part, 0, sizeof(buffer));
-    strncpy (part, here, token_ptr - here - (token.type != NOTOKEN ? 1:0));
+    strncpy (part, here, token_ptr - here - ((token.type != NOTOKEN) ? 1:0));
 
     if (result.type == T_CONSTANT)
     {

@@ -568,7 +568,7 @@ int gr_font_save (int fontid, const char * filename)
 	/* Write the character information */
 
 	memset (chardata, 0, sizeof(chardata));
-	offset = 8 + 4 + (font->bpp == 8 ? 576+768:0) + sizeof(chardata);
+	offset = 8 + 4 + ((font->bpp == 8) ? 576+768:0) + sizeof(chardata);
 
 	for (n = 0 ; n < 256 ; n++)
 	{
