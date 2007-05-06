@@ -320,6 +320,7 @@ static int gr_read_lib (file * fp)
 	unsigned c;
 	GRLIB * lib ;
 	GRAPH * gr ;
+	PALETTE * pal = NULL ;
 
 	struct
 	{
@@ -349,12 +350,7 @@ static int gr_read_lib (file * fp)
 		return 0 ;
 
 	if (bpp == 8)
-	{
-/*		if (palette_loaded)
-			file_seek (fp, 576 + 768, SEEK_CUR) ;
-		else*/
-		    if (!gr_read_pal (fp)) return 0 ;
-	}
+        if (!(pal=gr_read_pal2 (fp))) return 0 ;
 
 	while (!file_eof(fp))
 	{
@@ -369,7 +365,11 @@ static int gr_read_lib (file * fp)
 		/* Cabecera del gráfico */
 
 		gr = bitmap_new (chunk.code, chunk.width, chunk.height, bpp, 1);
-		if (!gr) return 0 ;
+		if (!gr) {
+		    grlib_destroy (libid);
+            pal_destroy (pal); // Elimino la instancia inicial
+		    return 0 ;
+		}
 		memcpy (gr->name, chunk.name, 32) ;
 		gr->name[31] = 0 ;
 		gr->ncpoints = chunk.flags ;
@@ -380,7 +380,11 @@ static int gr_read_lib (file * fp)
 		if (gr->ncpoints)
 		{
 			gr->cpoints = (CPOINT *) malloc(gr->ncpoints * sizeof(CPOINT)) ;
-			if (!gr->cpoints) { free(gr) ; return 0 ; }
+			if (!gr->cpoints) {
+                bitmap_destroy(gr);
+                pal_destroy(pal);
+			    return 0 ;
+			}
 			for (c = 0 ; c < gr->ncpoints ; c++)
 			{
 				file_readSint16 (fp, &px) ;
@@ -408,7 +412,8 @@ static int gr_read_lib (file * fp)
 			Uint8 * ptr = (Uint8 *)gr->data + gr->pitch*y;
 			if (!file_read (fp, ptr, len))
 			{
-				free (gr) ;
+				bitmap_destroy (gr) ;
+    		    grlib_destroy (libid);
 				break ;
 			}
 			if (bpp == 16)
@@ -418,9 +423,12 @@ static int gr_read_lib (file * fp)
 			}
 		}
 
-
 		grlib_add_map (libid, gr) ;
+        pal_map_assign (libid, gr, pal);
 	}
+
+    pal_destroy(pal); // Elimino la instancia inicial
+
 	return libid ;
 }
 

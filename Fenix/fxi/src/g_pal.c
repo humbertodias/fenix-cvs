@@ -195,6 +195,38 @@ PALETTE * pal_new(PALETTE * basepal)
     return pal;
 }
 
+PALETTE * pal_new2(unsigned char * datapal)
+{
+    PALETTE * pal = malloc(sizeof(PALETTE));
+    int n;
+
+    if (!pal) return NULL ;
+
+    if (datapal) {
+		for (n = 0 ; n < 256 ; n++)
+		{
+			pal->rgb[n].r = datapal[3*n    ];
+			pal->rgb[n].g = datapal[3*n + 1];
+			pal->rgb[n].b = datapal[3*n + 2];
+		}
+    } else {
+        /* Default */
+        memmove(pal->rgb, palette, sizeof(pal->rgb)) ;
+    }
+
+    if (enable_16bits) {
+        for (n = 0 ; n < 256 ; n++)
+            pal->colorequiv[n] = SDL_MapRGB (screen->format, pal->rgb[n].r, pal->rgb[n].g, pal->rgb[n].b) ;
+    }
+
+    pal->use        = 1 ;
+    pal->next       = first_palette ;
+    pal->prev       = NULL ;
+    first_palette   = pal ;
+
+    return pal;
+}
+
 void pal_destroy(PALETTE * pal)
 {
     if (!pal) return ;
@@ -237,6 +269,28 @@ int pal_set (PALETTE * spal, int color, int num, Uint8 * pal)
     }
     return num;
 }
+
+int pal_map_assign (int libid, int mapcode, PALETTE * palid)
+{
+    GRAPH * bmp = bitmap_get (libid, mapcode) ;
+    PALETTE * oldpal ;
+    if (!bmp || bmp->depth != 8 || !palid) return 0 ;
+    oldpal = bmp->palette ;
+    bmp->palette = palid ;
+    bmp->palette->use++ ;
+    if (oldpal) pal_destroy(oldpal) ;
+    return 1 ;
+}
+
+int pal_map_remove (int libid, int mapcode)
+{
+    GRAPH * bmp = bitmap_get (libid, mapcode) ;
+    if (!bmp || bmp->depth != 8) return 0 ;
+    if (bmp->palette) pal_destroy (bmp->palette) ;
+    bmp->palette = NULL ;
+    return 1 ;
+}
+
 
 /* ---------------------------- */
 
@@ -391,6 +445,37 @@ int gr_read_pal (file * fp)
 
     return 1 ;
 }
+
+PALETTE * gr_read_pal2 (file * fp)
+{
+    int i ;
+    PALETTE * pal;
+
+    if (!file_read (fp, colors, 3 * 256)) return NULL ;
+
+    /* Ignora definiciones de gama */
+    file_seek (fp, 576, SEEK_CUR) ;
+
+    for (i = 0 ; i < 256 ; i++)
+    {
+        colors[i][0] = colors[i][0] << 2 ;
+        colors[i][1] = colors[i][1] << 2 ;
+        colors[i][2] = colors[i][2] << 2 ;
+        if (!palette_loaded) {
+            palette[i].r = colors[i][0] ;
+            palette[i].g = colors[i][1] ;
+            palette[i].b = colors[i][2] ;
+        }
+    }
+
+    pal = pal_new2(colors);
+
+    palette_loaded = 1 ;
+    palette_changed = 1 ;
+
+    return pal ;
+}
+
 
 /*
  *  FUNCTION : gr_save_pal

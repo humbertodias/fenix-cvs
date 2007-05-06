@@ -91,8 +91,7 @@ static unsigned char colors[256][3] ;
  *
  */
 
-GRAPH *
-gr_read_pcx (const char * filename)
+GRAPH * gr_read_pcx (const char * filename)
 {
 	PCXheader header ;
 	file *    file ;
@@ -150,12 +149,17 @@ gr_read_pcx (const char * filename)
         if(file_read(file, &ch, 1)==1 && ch == 0x0c) {
             if (file_read (file, colors, 3 * 256)) {
                 int i ;
-                for (i = 0 ; i < 256 ; i++)
-                {
-                    palette[i].r = colors[i][0] ;
-                    palette[i].g = colors[i][1] ;
-                    palette[i].b = colors[i][2] ;
+
+                if (!palette_loaded) {
+                    for (i = 0 ; i < 256 ; i++) {
+                        palette[i].r = colors[i][0] ;
+                        palette[i].g = colors[i][1] ;
+                        palette[i].b = colors[i][2] ;
+                    }
                 }
+
+                bitmap->palette = pal_new2(colors);
+
                 palette_loaded = 1 ;
                 palette_changed = 1 ;
             }

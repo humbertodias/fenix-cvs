@@ -139,10 +139,14 @@ extern int          fade_step ;             /* Si lo hay, posición (0=off)      
 
 
 extern PALETTE * pal_new(PALETTE * basepal);
+extern PALETTE * pal_new2(unsigned char * datapal);
+
 extern void pal_destroy(PALETTE * pal);
 extern void pal_refresh(PALETTE * pal);
 
-extern int          gr_read_pal           (file * file) ;
+extern int          gr_read_pal           (file * fp) ;
+extern PALETTE    * gr_read_pal2          (file * fp);
+
 extern void         gr_refresh_palette    () ;
 extern void         gr_fade_init          (int pr, int pg, int pb, int speed) ;
 extern void         gr_fade_step          () ;

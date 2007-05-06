@@ -68,6 +68,7 @@ int fgc_load (const char * filename)
 	FGC_HEADER	header;
 	Uint32 *	offsets;
 	Uint32		i;
+	PALETTE *   pal = NULL;
 
 	// Open the file and check the header and version
 
@@ -138,8 +139,10 @@ int fgc_load (const char * filename)
 			return -1;
 		}
 
-/*		if (!palette_loaded)
-		{ */
+        pal = pal_new2(color_palette);
+
+		if (!palette_loaded)
+		{
 			for (i = 0 ; i < 256 ; i++)
 			{
 				palette[i].r = color_palette[3*i + 0];
@@ -148,7 +151,7 @@ int fgc_load (const char * filename)
 			}
 			palette_loaded = 1 ;
 			palette_changed = 1 ;
-/*		} */
+		}
 	}
 
 	// Load the individual graphics
@@ -164,10 +167,14 @@ int fgc_load (const char * filename)
 			break;
 		}
 		grlib_add_map (id, graph);
+		if (graph->depth == 8 && !graph->palette) pal_map_assign(id, graph, pal);
 	}
 
 	free(offsets);
 	file_close(fp);
+
+    pal_destroy(pal); // Elimino la instancia inicial
+
 	return (i == header.count ? id : -1);
 }
 
@@ -192,6 +199,7 @@ int fgc_save (int id, const char * filename)
 	file *		fp;
 	int			i, n;
 	Uint32 *    offsets;
+	int         palette_saved = 0;
 
 	// Check the parameters
 
@@ -212,12 +220,10 @@ int fgc_save (int id, const char * filename)
 
 	for (i = 0 ; i < lib->map_reserved ; i++)
 	{
-		if (lib->maps[i] == NULL)
-			continue;
+		if (lib->maps[i] == NULL) continue;
 
 		// Maps with code > 999 are not inside a collection
-		if (lib->maps[i]->code > 999)
-			continue;
+		if (lib->maps[i]->code > 999) continue;
 
 		header.count++;
 		if (header.depth == 0)
@@ -257,17 +263,14 @@ int fgc_save (int id, const char * filename)
 
 	for (i = n = 0 ; i < lib->map_reserved ; i++)
 	{
-		if (lib->maps[i] == NULL)
-			continue;
+		if (lib->maps[i] == NULL) continue;
 		// Maps with code > 999 are not inside a collection
-		if (lib->maps[i]->code > 999)
-			continue;
+		if (lib->maps[i]->code > 999) continue;
 
 		if (n == 0)
 		{
 			offsets[n] = sizeof(FGC_HEADER) + 4*header.count;
-			if (header.depth == 8)
-				offsets[n] += 768;
+			if (header.depth == 8) offsets[n] += 768;
 		}
 
 		offsets[n+1] = offsets[n] + fbm_size(lib->maps[i], 0, 0);
@@ -300,36 +303,38 @@ int fgc_save (int id, const char * filename)
 		return 0;
 	}
 
-	// Write the graphic palette
-
-	if (header.depth == 8)
-	{
-		static char color_palette[768];
-
-		for (i = 0 ; i < 256 ; i++)
-		{
-			color_palette[3*i + 0] = palette[i].r;
-			color_palette[3*i + 1] = palette[i].g;
-			color_palette[3*i + 2] = palette[i].b;
-		}
-		if (file_write(fp, color_palette, 768) != 768)
-		{
-			fgc_error = "Error al escribir, FGC truncado";
-			free(offsets);
-			file_close(fp);
-			return -1;
-		}
-	}
-
 	// Write each graphic
 
 	for (i = n = 0 ; i < lib->map_reserved ; i++)
 	{
-		if (lib->maps[i] == NULL)
-			continue;
+		if (lib->maps[i] == NULL) continue;
 		// Maps with code > 999 are not inside a collection
-		if (lib->maps[i]->code > 999)
-			continue;
+		if (lib->maps[i]->code > 999) continue;
+
+    	// Write the graphic palette
+
+    	if (!palette_saved && header.depth == 8)
+    	{
+    		static char color_palette[768];
+		    SDL_Color * gpal = palette ;
+
+            if (lib->maps[i]->palette) gpal = lib->maps[i]->palette->rgb; else gpal = palette;
+
+    		for (i = 0 ; i < 256 ; i++)
+    		{
+    			color_palette[3*i    ] = gpal[i].r;
+    			color_palette[3*i + 1] = gpal[i].g;
+    			color_palette[3*i + 2] = gpal[i].b;
+    		}
+    		if (file_write(fp, color_palette, 768) != 768)
+    		{
+    			fgc_error = "Error al escribir, FGC truncado";
+    			free(offsets);
+    			file_close(fp);
+    			return -1;
+    		}
+    		palette_saved = 1;
+    	}
 
 		assert (file_pos(fp) == (int)offsets[n]);
 

@@ -1,8 +1,18 @@
 0.93
-- Se corrige FADE en 16 bits
-- Se corrige soporte de angle en mapas animados
+- Se corrige y normaliza comportamiento e implementacion de dirtyrects.
+- Soporte completo de primitivas de dibujo con profundidad de 1bbp.
+- Se corrige comportamiento circular en funciones GET_ID y COLLISION.
+- Se reescribe RAND para mejor funcionalidad.
+- Se corrige carga de paleta en todos los graficos.
+- Se corrige liberacion de memoria ante errores en cargas de graficos.
+- Se corrige informacion del track dentro de la estructura cdinfo
+- Se eliminan las siguientes funciones, por ser imnecesarias:
+    CD_NUMTRACKS(cdnumber)
+    CD_CURRTRACK(cdnumber)
+- Se corrige FADE en 16 bits.
+- Se corrige soporte de angle en mapas animados.
 - Se corrigen problemas de liberacion de stack cuando muere un proceso.
-- Se corrige error de tipeo en comando de consola WEAKUP* por WAKEUP*
+- Se corrige error de tipeo en comando de consola WEAKUP* por WAKEUP*.
 - Correccion de estructuras de bloque, con uso de break y continue, para los casos
 REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 - Fix en uso de scrbitmap_is_fake que provocaba cuelgues aleatoreos tras muchos set_mode.
@@ -10,8 +20,8 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 - Se corrige compilador en uso de sysprocs con igual nombre y distintos tipos de parametros.
 - Se corrige error "Conflicto con declaracion previa",
   al compilar con tipos de datos numeros con posibilidad de signos.
-- Se mejora la operatoria de debug
-- Ahora una llamada a un proceso/funcion, siempre crea una nueva instancia
+- Se mejora la operatoria de debug.
+- Ahora una llamada a un proceso/funcion, siempre crea una nueva instancia.
 - Se mejora la ejecucion de procesos (estabilidad)
 - Se da soporte a carga de paletas en pcx (8 bits)
 - Ahora cada grafico de 8 bits puede tener su paleta individual,
@@ -53,8 +63,8 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
         Similar a la existente GET_COLORS, salvo que ahora se le agrega identificador de paleta.
         Esta no reemplaza a la ya existente, sino que se agrega.
 
-NOTA: Las funciones de carga de mapas(map, pcx, fbm, fgc, png, etc) crean paleta,
-que no es necesario liberar al liberar el mapa, pero si se puede manipular o eliminar.
+NOTA: Las funciones de carga de mapas(map, pcx, fbm, fgc, png, etc) crean paleta/s,
+que no son necesarias eliminar al eliminar el mapa, pero si se puede manipular o eliminar del mapa.
 
 0.92a
 - Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)

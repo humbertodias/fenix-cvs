@@ -140,25 +140,32 @@ GRAPH * gr_read_png (const char * filename)
         free ( row ) ;
         return 0 ;
     }
+
     if (color == PNG_COLOR_TYPE_PALETTE) {
         /* Read the color palette */
 
         png_colorp png_palette = (png_colorp) png_malloc (png_ptr, 256*sizeof(png_color)) ;
-        if (!png_palette)
-            gr_error ("Sin memoria") ;
-        else {
-            png_get_PLTE (png_ptr, info_ptr, &png_palette, &n) ;
+        if (!png_palette) gr_error ("Sin memoria") ;
 
-            for (n-- ; n <= 255 ; n--) {
+        png_get_PLTE (png_ptr, info_ptr, &png_palette, &n) ;
+
+        bitmap->palette = pal_new(NULL);
+
+        for (n = 0; n < 256 ; n++) {
+            bitmap->palette->rgb[n].r = png_palette[n].red;
+            bitmap->palette->rgb[n].g = png_palette[n].green;
+            bitmap->palette->rgb[n].b = png_palette[n].blue;
+            if (!palette_loaded) {
                 palette[n].r = png_palette[n].red;
                 palette[n].g = png_palette[n].green;
                 palette[n].b = png_palette[n].blue;
             }
         }
 
+        pal_refresh(bitmap->palette);
+
         palette_loaded = 1 ;
         palette_changed = 1 ;
-
 
         for (n = 0 ; n < height ; n++) rowpointers[n] = ((Uint8*)bitmap->data) + n*bitmap->pitch ;
         png_read_image (png_ptr, rowpointers) ;
@@ -297,6 +304,7 @@ int gr_save_png (GRAPH * gr, const char * filename)
     png_colorp pal ;
     Uint32 * data, * ptr ;
     Uint16 * orig ;
+    SDL_Color * gpal = NULL;
 
     if (!file) return(0) ;
 
@@ -343,11 +351,13 @@ int gr_save_png (GRAPH * gr, const char * filename)
             return(0) ;
         }
 
+        if (gr->palette) gpal = gr->palette->rgb; else gpal = palette;
+
         /* Generate palette info */
         for (k = 0 ; k < 256 ; k++) {
-            pal[k].red   = palette[k].r ;
-            pal[k].green = palette[k].g ;
-            pal[k].blue  = palette[k].b ;
+            pal[k].red   = gpal[k].r ;
+            pal[k].green = gpal[k].g ;
+            pal[k].blue  = gpal[k].b ;
         }
         png_set_PLTE (png_ptr, info_ptr, pal, 256) ;
         png_write_info (png_ptr, info_ptr) ;

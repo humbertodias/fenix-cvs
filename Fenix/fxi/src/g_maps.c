@@ -271,6 +271,7 @@ static GRAPH * gr_read_map (file * fp)
     int depth, code ;
     GRAPH * gr ;
     int len;
+    PALETTE * pal = NULL;
 
     /* Carga los datos de cabecera */
 
@@ -295,9 +296,11 @@ static GRAPH * gr_read_map (file * fp)
 
     /* Datos de paleta */
 
-    if (gr->depth == 8) {
-        if (!gr_read_pal (fp)) return 0 ;
-    }
+    if (gr->depth == 8)
+        if (!(pal=gr_read_pal2 (fp))) {
+            bitmap_destroy(gr);
+            return 0 ;
+        }
 
     /* Puntos de control */
 
@@ -308,7 +311,8 @@ static GRAPH * gr_read_map (file * fp)
     {
         gr->cpoints = (CPOINT *) malloc (c * sizeof(CPOINT)) ;
         if (!gr->cpoints) {
-            free(gr) ;
+            bitmap_destroy(gr);
+            pal_destroy(pal);
             return 0 ;
         }
 
@@ -337,8 +341,8 @@ static GRAPH * gr_read_map (file * fp)
         Uint8 * line = (Uint8 *)gr->data + gr->pitch*y;
         if (!file_read (fp, line, len))
         {
-            free (gr->data) ;
-            free (gr) ;
+            bitmap_destroy(gr);
+            pal_destroy(pal);
             return 0 ;
         }
         if (gr->depth == 16)
@@ -348,7 +352,10 @@ static GRAPH * gr_read_map (file * fp)
         }
     }
 
+	if (gr->depth == 8 && !gr->palette) gr->palette = pal;
+
     gr->modified = 1 ;
+
     return gr ;
 }
 
@@ -360,7 +367,6 @@ int gr_load_png (const char * mapname)
 
     gr = gr_read_png (mapname) ;
     if (!gr) return -1 ;
-    if (gr->depth == 8) gr->palette = pal_new(NULL);
     gr->code = bitmap_next_code() ;
     assert (syslib) ;
     grlib_add_map (0, gr) ;
@@ -373,7 +379,6 @@ int gr_load_pcx (const char * mapname)
 
     gr = gr_read_pcx (mapname) ;
     if (!gr) return -1 ;
-    if (gr->depth == 8) gr->palette = pal_new(NULL);
     gr->code = bitmap_next_code() ;
     assert (syslib) ;
     grlib_add_map (0, gr) ;
@@ -401,7 +406,7 @@ int gr_load_map (const char * mapname)
     file_close (fp) ;
 
     if (!gr) return -1 ;
-    if (gr->depth == 8) gr->palette = pal_new(NULL);
+
     gr->code = bitmap_next_code() ;
     assert (syslib) ;
     grlib_add_map (0, gr) ;

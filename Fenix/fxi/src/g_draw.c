@@ -43,10 +43,10 @@
 
 int      syscolor8 = 15 ;
 Uint16   syscolor16 = 0xFFFF ;
-Uint16   syscolor16_alpha;
+Uint16   syscolor16_alpha = 0xFFFF ;
 int      drawing_alpha = 255;
-Uint16 * drawing_alpha16;
-Uint8  * drawing_alpha8;
+Uint16 * drawing_alpha16 = NULL ;
+Uint8  * drawing_alpha8 = NULL ;
 Uint32   drawing_stipple = 0xFFFFFFFF;
 
 DRAWING_OBJECT * drawing_objects = NULL;
@@ -166,8 +166,7 @@ _inline void _Pixel16 (Uint16 * ptr, Uint16 color, Uint16 color_alpha)
 
 int gr_get_pixel (GRAPH * dest, int x, int y)
 {
-    if (x < 0 || y < 0 || x >= (int)dest->width || y >= (int)dest->height)
-        return -1 ;
+    if (x < 0 || y < 0 || x >= (int)dest->width || y >= (int)dest->height) return -1 ;
 
     switch (dest->depth)
     {
@@ -201,8 +200,7 @@ int gr_get_pixel (GRAPH * dest, int x, int y)
 
 void gr_put_pixel (GRAPH * dest, int x, int y, int color)
 {
-    if (x < 0 || y < 0 || x >= (int)dest->width || y >= (int)dest->height)
-        return ;
+    if (x < 0 || y < 0 || x >= (int)dest->width || y >= (int)dest->height) return ;
 
     dest->modified = 1 ;
 
@@ -216,9 +214,10 @@ void gr_put_pixel (GRAPH * dest, int x, int y, int color)
             break;
         case 1:
             if (color)
-                ((Uint8 *)dest->data)[x/8 + dest->pitch*y] |= (0x80 >> (x & 7)) ;
+                (((Uint8 *)dest->data)[x/8 + dest->pitch*y]) |= (0x80 >> (x&7)) ;
             else
-                ((Uint8 *)dest->data)[x/8 + dest->pitch*y] &= ~(0x80 >> (x & 7)) ;
+                (((Uint8 *)dest->data)[x/8 + dest->pitch*y]) &= ~(0x80 >> (x&7)) ;
+
             break;
         default:
             gr_error ("gr_put_pixel: Profundidad de color no soportada");
@@ -245,6 +244,8 @@ void gr_put_pixelc (GRAPH * dest, REGION * clip, int x, int y, int color)
 {
     if (clip && x >= clip->x && x <= clip->x2 && y >= clip->y && y <= clip->y2)
         gr_put_pixel (dest, x, y, color);
+
+    dest->modified = 1;
 }
 
 /*
@@ -266,8 +267,7 @@ void gr_clear (GRAPH * dest)
 
     memset (dest->data, 0, dest->pitch * dest->height) ;
 
-    if (dest == background)
-        background_is_black = 1;
+    if (dest == background) background_is_black = 1;
 }
 
 /*
@@ -402,6 +402,36 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
             }
         }
     }
+    else if (dest->depth == 1)
+    {
+        Uint8 * ptr = dest->data;
+        int mask ;
+        ptr += dest->pitch * y + x/8;
+        mask = (1 << (7-(x & 7)));
+        if (drawing_stipple != 0xFFFFFFFF)
+        {
+            while (h--)
+            {
+                if (drawing_stipple & 1) {
+                    if (!syscolor8)
+                        *ptr &= ~mask;
+                    else
+                        *ptr |= mask;
+                }
+                drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
+                ptr += dest->pitch ;
+            }
+        } else {
+            while (h--)
+            {
+                if (!syscolor8)
+                    *ptr &= ~mask;
+                else
+                    *ptr |= mask;
+                ptr += dest->pitch ;
+            }
+        }
+    }
 }
 
 /*
@@ -468,17 +498,38 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
         int mask ;
         ptr += dest->pitch * y + x/8;
         mask = (1 << (7-(x & 7)));
-        while (w--)
+
+        if (drawing_stipple != 0xFFFFFFFF)
         {
-            if (!syscolor8)
-                *ptr &= ~mask;
-            else
-                *ptr |= mask;
-            mask >>= 1;
-            if (!mask)
+            while (w--)
             {
-                mask = 0x80;
-                ptr++;
+                if (drawing_stipple & 1) {
+                    if (!syscolor8)
+                        *ptr &= ~mask;
+                    else
+                        *ptr |= mask;
+                }
+                mask >>= 1;
+                if (!mask)
+                {
+                    mask = 0x80;
+                    ptr++;
+                }
+                drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
+            }
+        } else {
+            while (w--)
+            {
+                if (!syscolor8)
+                    *ptr &= ~mask;
+                else
+                    *ptr |= mask;
+                mask >>= 1;
+                if (!mask)
+                {
+                    mask = 0x80;
+                    ptr++;
+                }
             }
         }
     }
@@ -504,6 +555,7 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
 void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 {
     REGION base_clip ;
+    int old_stipple = drawing_stipple;
 
     if (!dest) dest = scrbitmap ;
     if (!clip)
@@ -526,6 +578,8 @@ void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     if (y+h > clip->y2) h = clip->y2+1-y ;
 
     if (w < 1 || h < 1) return ;
+
+    drawing_stipple = 0xFFFFFFFF;
 
     if (dest->depth == 8)
     {
@@ -552,6 +606,9 @@ void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         while (h--)
             gr_hline (dest, clip, x, y+h, w);
     }
+
+    drawing_stipple = old_stipple;
+
 }
 
 /*
@@ -575,12 +632,13 @@ void gr_rectangle (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
 {
     int stipple = drawing_stipple;
 
+    dest->modified = 1;
+
     if (w < 0) w = -w, x -= w ;
     if (h < 0) h = -h, y -= h ;
 
     gr_hline (dest, clip, x, y, w) ;
-    if (h > 1)
-        gr_vline (dest, clip, x+w-1, y, h) ;
+    if (h > 1) gr_vline (dest, clip, x+w-1, y, h) ;
     drawing_stipple = stipple;
     if (w > 1 && h > 1)
     {
@@ -624,7 +682,8 @@ void gr_circle (GRAPH * dest, REGION * clip, int x, int y, int r)
     }
 
     dest->modified = 1 ;
-    if (dest->depth == 8) {
+
+    if (dest->depth == 8 || dest->depth == 1) {
         color = syscolor8;
     } else if (dest->depth == 16) {
         color = syscolor16;
@@ -689,6 +748,7 @@ void gr_fcircle (GRAPH * dest, REGION * clip, int x, int y, int r)
     int old_stipple = drawing_stipple;
     drawing_stipple = 0xFFFFFFFF;
 
+    dest->modified = 1;
     do
     {
         if (lcy != cy) {
@@ -737,11 +797,11 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     if (!w) {
         gr_vline (dest, clip, x, y, h) ;
         return ;
-        }
+    }
     if (!h) {
         gr_hline (dest, clip, x, y, w) ;
         return ;
-        }
+    }
 
     if (!dest) dest = scrbitmap ;
     if (!clip)
@@ -754,6 +814,15 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     }
 
     dest->modified = 1 ;
+
+    /* Parche, para corregir error en 1bpp, habria que analizar bien toda la funcion,
+       pero bueno, es funcional */
+    if (w<0 && dest->depth == 1) {
+        x = x + w;
+        y = y + h;
+        w = -w;
+        h = -h;
+    }
 
     /* Clipping de la línea - INCORRECTO pero funcional */
 
@@ -837,22 +906,84 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
         i2 = dd - h ;
     }
 
-    if (dest->depth == 8)
+    if(dest->depth == 1)
+    {
+        Uint8 * ptr = dest->data;
+        int mask ;
+        ptr += dest->pitch * y + x/8;
+        mask = (1 << (7-(x & 7)));
+
+        if (w > h) while (w--)
+        {
+            if (drawing_stipple & 1) {
+               if (!syscolor8)
+                    *ptr &= ~mask;
+                else
+                    *ptr |= mask;
+            }
+
+            mask >>= 1;
+
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
+
+            if (dd >= 0) {
+                if(!mask){
+                    mask = 0x80;
+                    ptr += hinc;
+                }
+                ptr += vinc;
+                dd += i2 ;
+            }
+            else
+            {
+                if(!mask){
+                    mask = 0x80;
+                    ptr += hinc;
+                }
+                dd += i1 ;
+            }
+        }
+        else while (h--)
+        {
+            if (drawing_stipple & 1) {
+                if (!syscolor8)
+                    *ptr &= ~mask;
+                else
+                    *ptr |= mask;
+            }
+
+            drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
+
+            if (dd >= 0) {
+                mask >>= 1;
+                if(!mask){
+                    mask = 0x80;
+                    ptr += hinc;
+                }
+                ptr += vinc;
+                dd += i2 ;
+            }
+            else
+            {
+                ptr += vinc;
+                dd += i1 ;
+            }
+        }
+    }
+    else if (dest->depth == 8)
     {
         Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
 
         if (w > h) while (w--)
         {
-            if (drawing_stipple & 1)
-                _Pixel8(ptr, syscolor8) ;
+            if (drawing_stipple & 1) _Pixel8(ptr, syscolor8) ;
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += hinc+vinc, dd += i2 ;
             else         ptr += hinc,      dd += i1 ;
         }
         else while (h--)
         {
-            if (drawing_stipple & 1)
-                _Pixel8(ptr, syscolor8 ) ;
+            if (drawing_stipple & 1) _Pixel8(ptr, syscolor8 ) ;
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
             if (dd >= 0) ptr += vinc+hinc, dd += i2 ;
             else         ptr += vinc,      dd += i1 ;
@@ -922,14 +1053,13 @@ void gr_bezier (GRAPH * dest, REGION * clip, int * params)
     int i;
     int n = 1;
 
+    dest->modified = 1;
+
     /* Compute number of iterations */
 
-    if(level < 1)
-        level=1;
-    if(level >= 15)
-        level=15;
-    while (level-- > 0)
-        n*= 2;
+    if(level < 1) level=1;
+    if(level >= 15) level=15;
+    while (level-- > 0) n*= 2;
     delta = 1.0f / (float)n;
 
     /* Compute finite differences */
@@ -1005,7 +1135,7 @@ int info_object (DRAWING_OBJECT * dr, REGION * clip)
             break;
     }
 
-    if (newclip.x != clip->x || newclip.y != clip->y ||
+    if (newclip.x  != clip->x  || newclip.y  != clip->y ||
         newclip.x2 != clip->x2 || newclip.y2 != clip->y2)
     {
         *clip = newclip;
@@ -1158,8 +1288,7 @@ void gr_drawing_move (int id, int x, int y)
 
             dr->x1 += incx;
             dr->y1 += incy;
-            if (dr->type == DRAWOBJ_CIRCLE || dr->type == DRAWOBJ_FCIRCLE)
-                return;
+            if (dr->type == DRAWOBJ_CIRCLE || dr->type == DRAWOBJ_FCIRCLE) return;
             dr->x2 += incx;
             dr->y2 += incy;
             dr->x3 += incx;
@@ -1243,7 +1372,6 @@ void gr_setcolor (int c)
         syscolor16 = c ;
     }
 
-    if (drawing_alpha != 255)
-        syscolor16_alpha = gr_alpha16(drawing_alpha)[syscolor16];
+    if (drawing_alpha != 255) syscolor16_alpha = gr_alpha16(drawing_alpha)[syscolor16];
 }
 

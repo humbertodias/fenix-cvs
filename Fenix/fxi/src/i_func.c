@@ -154,9 +154,7 @@ static int fxi_rand (INSTANCE * my, int * params)
     int num1 = params[0] ;
     int num2 = params[1] ;
 
-//    return num1 + (int)(((double)(num2-num1+1) * rand()) / (RAND_MAX+1.0)) ;
-    return num1 + (int)((num2-num1+1) * ((double)(rand() / (double)RAND_MAX))) ;
-
+    return num1 + (rand()%(num2-num1+1)) ;
 }
 
 static int fxi_rand_seed (INSTANCE * my, int * params)
@@ -184,11 +182,11 @@ static int fxi_fget_angle (INSTANCE * my, int * params)
     double dy = params[3] - params[1] ;
     int angle ;
 
-    if (dx == 0) return (dy > 0) ? 270000 : 90000 ;
+    if (dx == 0) return (dy > 0) ? 270000L : 90000L ;
 
     angle = (int) (atan(dy / dx) * 180000.0 / M_PI) ;
 
-    return (dx > 0) ? -angle:-angle+180000 ;
+    return (dx > 0) ? -angle:-angle+180000L ;
 }
 
 static int fxi_fget_dist (INSTANCE * my, int * params)
@@ -205,11 +203,11 @@ static int fxi_near_angle (INSTANCE * my, int * params)
     int dest  = params[1] ;
     int incr  = params[2] ;
 
-    if (angle < dest && dest-angle > 180000)
-        angle += 360000 ;
+    if (angle < dest && dest-angle > 180000L)
+        angle += 360000L ;
 
-    if (angle > dest && angle-dest > 180000)
-        angle -= 360000 ;
+    if (angle > dest && angle-dest > 180000L)
+        angle -= 360000L ;
 
     if (angle < dest)
     {
@@ -222,8 +220,8 @@ static int fxi_near_angle (INSTANCE * my, int * params)
         if (angle < dest) angle = dest ;
     }
 
-    if (angle < 0) return angle + 360000 ;
-    if (angle >= 360000) return angle - 360000 ;
+    if (angle < 0) return angle + 360000L ;
+    if (angle >= 360000L) return angle - 360000L ;
     return angle ;
 }
 
@@ -496,45 +494,45 @@ static int fxi_get_id (INSTANCE * my, int * params)
 
     if (!params[0])
     {
+        LOCDWORD(my, TYPE_SCAN) = 0 ;
         if (LOCDWORD(my, ID_SCAN))
         {
-            ptr = instance_get (LOCDWORD(my,ID_SCAN)) ;
+            ptr = instance_get (LOCDWORD(my, ID_SCAN)) ;
             if (ptr) ptr = ptr->next ;
         }
         while (ptr)
         {
             if ((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             {
-                LOCDWORD(my,ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
+                LOCDWORD(my, ID_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;
             }
             ptr = ptr->next ;
         }
-        LOCDWORD(my,ID_SCAN) = 0 ;
         return 0 ;
     }
 
-    if (LOCDWORD(my,TYPE_SCAN))
+    LOCDWORD(my, ID_SCAN) = 0 ;
+    if (LOCDWORD(my, TYPE_SCAN))
     {
-        ptr = instance_get (LOCDWORD(my,TYPE_SCAN)) ;
-        if (LOCDWORD(ptr,PROCESS_TYPE) != params[0])
+        ptr = instance_get (LOCDWORD(my, TYPE_SCAN)) ;
+        if (LOCDWORD(ptr, PROCESS_TYPE) != params[0])
             ptr = first_instance ;
         else if (ptr)
             ptr = ptr->next ;
     }
     while (ptr)
     {
-        if (LOCDWORD(ptr,PROCESS_TYPE) == params[0])
+        if (LOCDWORD(ptr, PROCESS_TYPE) == params[0])
         {
             if ((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) >= STATUS_RUNNING)
             {
-                LOCDWORD(my,TYPE_SCAN) = LOCDWORD(ptr,PROCESS_ID);
-                return LOCDWORD(ptr,PROCESS_ID) ;
+                LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID);
+                return LOCDWORD(ptr, PROCESS_ID) ;
             }
         }
         ptr = ptr->next ;
     }
-    LOCDWORD(my,TYPE_SCAN) = 0 ;
     return 0 ;
 }
 
@@ -766,10 +764,8 @@ static int check_collision_with_mouse (INSTANCE * proc1)
 
     /* Creates a temporary bitmap (only once) */
 
-    if (!bmp)
-        bmp = bitmap_new (0, 2, 2, enable_16bits ? 16:8, 1) ;
-    if (!bmp)
-        return 0 ;
+    if (!bmp) bmp = bitmap_new (0, 2, 2, enable_16bits ? 16:8, 1) ;
+    if (!bmp) return 0 ;
     memset (bmp->data, 0, 2) ;
 
     /* Retrieves process information */
@@ -791,11 +787,9 @@ static int check_collision_with_mouse (INSTANCE * proc1)
             {
                 REGION * r = scrolls[i].region;
 
-                if (r->x > mx || r->x2 < mx || r->y > my || r->y2 < my)
-                    continue;
+                if (r->x > mx || r->x2 < mx || r->y > my || r->y2 < my) continue;
                 draw_at (bmp, x+r->x-mx-scrolls[i].posx0, y+r->y-my-scrolls[i].posy0, &bbox1, proc1);
-                if (enable_16bits ? *(Uint16 *)bmp->data : *(Uint8 *)bmp->data)
-                    return 1;
+                if (enable_16bits ? *(Uint16 *)bmp->data : *(Uint8 *)bmp->data) return 1;
             }
         }
         return 0;
@@ -900,20 +894,18 @@ static int fxi_collision (INSTANCE * my, int * params)
 {
     INSTANCE * ptr = instance_get(params[0]) ;
 
-    if (params[0] == -1)
-        return (check_collision_with_mouse(my)) ? 1:0 ;
+    if (params[0] == -1) return (check_collision_with_mouse(my)) ? 1 : 0 ;
 
     /* ADDED IN 0.74 - Checks only for a single instance */
-    /*DEBUG*/
 
-    if (params[0] >= FIRST_INSTANCE_ID && ptr)
-        return check_collision(my,ptr) ;
+    if (params[0] >= FIRST_INSTANCE_ID && ptr) return check_collision(my,ptr) ;
 
     /* we must use full list of instances or get types from it */
     ptr = first_instance ;
 
     if (!params[0])
     {
+        LOCDWORD(my, TYPE_SCAN) = 0 ;
         if (LOCDWORD(my, ID_SCAN))
         {
             ptr = instance_get (LOCDWORD(my, ID_SCAN)) ;
@@ -935,24 +927,25 @@ static int fxi_collision (INSTANCE * my, int * params)
             }
             ptr = ptr->next ;
         }
-        LOCDWORD (my, ID_SCAN) = 0 ;
         return 0 ;
     }
 
-    if (LOCDWORD(my,TYPE_SCAN))
+    LOCDWORD (my, ID_SCAN) = 0 ;
+    if (LOCDWORD(my, TYPE_SCAN))
     {
-        ptr = instance_get (LOCDWORD(my,TYPE_SCAN)) ;
-        if (ptr && LOCDWORD(ptr,PROCESS_TYPE) != params[0]) ptr = first_instance ;
-        else if (ptr) ptr = ptr->next ;
+        ptr = instance_get (LOCDWORD(my, TYPE_SCAN)) ;
+        if (ptr && LOCDWORD(ptr, PROCESS_TYPE) != params[0])
+            ptr = first_instance ;
+        else if (ptr)
+            ptr = ptr->next ;
     }
-
     while (ptr)
     {
-        if (LOCDWORD(ptr,PROCESS_TYPE) == params[0] && ptr != my)
+        if (LOCDWORD(ptr, PROCESS_TYPE) == params[0] && ptr != my)
         {
             if (((LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING ||
                  (LOCDWORD(ptr, STATUS) & ~STATUS_WAITING_MASK) == STATUS_FROZEN     ) &&
-                check_collision (my, ptr))
+                check_collision(my, ptr))
             {
                 LOCDWORD(my, TYPE_SCAN) = LOCDWORD(ptr, PROCESS_ID) ;
                 return LOCDWORD(ptr, PROCESS_ID) ;
@@ -960,7 +953,6 @@ static int fxi_collision (INSTANCE * my, int * params)
         }
         ptr = ptr->next ;
     }
-    LOCDWORD(my,TYPE_SCAN) = 0 ;
     return 0 ;
 }
 
@@ -1177,23 +1169,12 @@ static int fxi_pal_refresh_2 (INSTANCE * my, int * params)
 
 static int fxi_pal_map_assign (INSTANCE * my, int * params)
 {
-    GRAPH * bmp = bitmap_get (params[0], params[1]) ;
-    PALETTE * oldpal ;
-    if (!bmp || bmp->depth != 8 || !params[2]) return 0 ;
-    oldpal = bmp->palette ;
-    bmp->palette = (PALETTE *)(params[2]) ;
-    bmp->palette->use++ ;
-    if (oldpal) pal_destroy(oldpal) ;
-    return 1 ;
+    return pal_map_assign (params[0], params[1], (PALETTE *)(params[2]));
 }
 
 static int fxi_pal_map_remove (INSTANCE * my, int * params)
 {
-    GRAPH * bmp = bitmap_get (params[0], params[1]) ;
-    if (!bmp || bmp->depth != 8) return 0 ;
-    if (bmp->palette) pal_destroy (bmp->palette) ;
-    bmp->palette = NULL ;
-    return 1 ;
+    return pal_map_remove (params[0], params[1]);
 }
 
 static int fxi_pal_map_getid (INSTANCE * my, int * params)

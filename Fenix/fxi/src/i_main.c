@@ -218,23 +218,22 @@ void instance_go_all ()
 
             while (i)
             {
-                if (LOCDWORD(i, STATUS) == STATUS_KILLED ||
-                    LOCDWORD(i, STATUS) == STATUS_DEAD ||
+                if (LOCDWORD(i, STATUS) == STATUS_KILLED || LOCDWORD(i, STATUS) == STATUS_DEAD ||
                     last_instance_run)
                 {
                     // Run instance
-                } else if (LOCDWORD(i, STATUS) == STATUS_RUNNING &&
-                           LOCDWORD(i, FRAME_PERCENT) < 100) {
+                } else if (LOCDWORD(i, STATUS) == STATUS_RUNNING && LOCDWORD(i, FRAME_PERCENT) < 100) {
                     LOCDWORD(i, TYPE_SCAN) = 0;
                     LOCDWORD(i, ID_SCAN) = 0;
                 } else {
                     i = instance_next_by_priority();
+                    last_instance_run = NULL;
                     continue;
                 }
 
-                last_instance_run = NULL;
-
                 i_count++;
+
+                last_instance_run = NULL;
 
                 instance_go (i);
 

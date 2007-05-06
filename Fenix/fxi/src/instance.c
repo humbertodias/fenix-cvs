@@ -586,9 +586,9 @@ void instance_update_bbox (INSTANCE * i)
 		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
 	gr_get_bbox (&dest, r, x, y,
-		LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS),
-		(LOCDWORD(i,XGRAPH)) ? 0 : LOCDWORD(i,ANGLE),
-		scalex, scaley, gr) ;
+                        		LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS),
+                        		(LOCDWORD(i,XGRAPH)) ? 0 : LOCDWORD(i,ANGLE),
+                        		scalex, scaley, gr) ;
 
 	if (LOCDWORD(i, CTYPE) == 1)	/* c_scroll */
 	{
