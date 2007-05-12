@@ -338,7 +338,7 @@ static int gr_font_loadfrom (file * fp)
 		int	yoffset ;
 		int	fileoffset ;
 	}
-oldchardata[256];
+    oldchardata[256];
 
 	struct
 	{
@@ -371,7 +371,7 @@ oldchardata[256];
 	/* Read or ignore the palette */
 
 	if (bpp == 8)
-	    if (!(pal = gr_read_pal2 (fp))) return -1 ;
+	    if (!(pal = gr_read_pal_with_gamma (fp))) return -1 ;
 
 	/* Read the character data (detect old format) */
 
@@ -465,7 +465,7 @@ oldchardata[256];
 		assert (gr) ;
 		bitmap_add_cpoint (gr, 0, 0) ;
 		gr->palette = pal;
-		pal->use++;
+		pal_use(pal);
 
 		for (y = 0, ptr = gr->data ; y < gr->height ; y++, ptr += gr->pitch)
 		{

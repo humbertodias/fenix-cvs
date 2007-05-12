@@ -39,8 +39,6 @@
 #include "files.h"
 #include "grlib.h"
 
-#define ABS(x) (((x) < 0) ? -(x):(x))
-
 int      syscolor8 = 15 ;
 Uint16   syscolor16 = 0xFFFF ;
 Uint16   syscolor16_alpha = 0xFFFF ;
@@ -65,8 +63,7 @@ _inline void _HLine8_nostipple (Uint8 * ptr, Uint32 length)
     {
         register int n;
 
-        for (n = length ; n ; n--, ptr++)
-            *ptr = drawing_alpha8[(syscolor8 << 8) + *ptr];
+        for (n = length; n; n--, ptr++) *ptr = drawing_alpha8[(syscolor8 << 8) + *ptr];
     }
 }
 
@@ -76,19 +73,17 @@ _inline void _HLine8_stipple (Uint8 * ptr, Uint32 length)
 
     if (drawing_alpha == 255)
     {
-        for (n = length ; n ; n--, ptr++)
+        for (n = length; n; n--, ptr++)
         {
-            if (drawing_stipple & 1)
-                *ptr = syscolor8;
+            if (drawing_stipple & 1) *ptr = syscolor8;
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
     else
     {
-        for (n = length ; n ; n--, ptr++)
+        for (n = length; n; n--, ptr++)
         {
-            if (drawing_stipple & 1)
-                *ptr = drawing_alpha8[(syscolor8 << 8) + *ptr];
+            if (drawing_stipple & 1) *ptr = drawing_alpha8[(syscolor8 << 8) + *ptr];
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
@@ -100,13 +95,11 @@ _inline void _HLine16_nostipple (Uint16 * ptr, Uint32 length)
 
     if (drawing_alpha == 255)
     {
-        for (n = length ; n ; n--)
-            *ptr++ = syscolor16 ;
+        for (n = length; n; n--) *ptr++ = syscolor16 ;
     }
     else
     {
-        for (n = length ; n ; n--, ptr++)
-            *ptr = drawing_alpha16[*ptr] + syscolor16_alpha ;
+        for (n = length; n; n--, ptr++) *ptr = drawing_alpha16[*ptr] + syscolor16_alpha ;
     }
 }
 
@@ -116,19 +109,17 @@ _inline void _HLine16_stipple (Uint16 * ptr, Uint32 length)
 
     if (drawing_alpha == 255)
     {
-        for (n = length ; n ; n--, ptr++)
+        for (n = length; n; n--, ptr++)
         {
-            if (drawing_stipple & 1)
-                *ptr = syscolor16 ;
+            if (drawing_stipple & 1) *ptr = syscolor16 ;
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
     else
     {
-        for (n = length ; n ; n--, ptr++)
+        for (n = length; n; n--, ptr++)
         {
-            if (drawing_stipple & 1)
-                *ptr = drawing_alpha16[*ptr] + syscolor16_alpha ;
+            if (drawing_stipple & 1) *ptr = drawing_alpha16[*ptr] + syscolor16_alpha ;
             drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
         }
     }
@@ -171,11 +162,11 @@ int gr_get_pixel (GRAPH * dest, int x, int y)
     switch (dest->depth)
     {
         case 8:
-            return ((Uint8 *)dest->data) [x + dest->pitch*y] ;
+            return ((Uint8 *)dest->data) [x + dest->pitch * y] ;
         case 16:
-            return ((Uint16 *)dest->data)[x + dest->pitch*y/2] ;
+            return ((Uint16 *)dest->data)[x + dest->pitch * y / 2] ;
         case 1:
-            return (((Uint8 *)dest->data)[x/8 + dest->pitch*y] & (0x80 >> (x & 7))) ? 1:0;
+            return (((Uint8 *)dest->data)[x / 8 + dest->pitch * y] & (0x80 >> (x & 7))) ? 1:0;
         default:
             gr_error ("gr_get_pixel: Profundidad de color no soportada");
             return 0;
@@ -207,18 +198,20 @@ void gr_put_pixel (GRAPH * dest, int x, int y, int color)
     switch (dest->depth)
     {
         case 8:
-            _Pixel8(((Uint8 *)dest->data)+ x + dest->pitch*y, color);
+            _Pixel8(((Uint8 *)dest->data)+ x + dest->pitch * y, color);
             break;
+
         case 16:
-            _Pixel16(((Uint16 *)dest->data) + x + dest->pitch*y/2, color, gr_alpha16(drawing_alpha)[color]) ;
+            _Pixel16(((Uint16 *)dest->data) + x + dest->pitch * y / 2, color, gr_alpha16(drawing_alpha)[color]) ;
             break;
+
         case 1:
             if (color)
-                (((Uint8 *)dest->data)[x/8 + dest->pitch*y]) |= (0x80 >> (x&7)) ;
+                (((Uint8 *)dest->data)[x / 8 + dest->pitch * y]) |= (0x80 >> (x & 7)) ;
             else
-                (((Uint8 *)dest->data)[x/8 + dest->pitch*y]) &= ~(0x80 >> (x&7)) ;
-
+                (((Uint8 *)dest->data)[x / 8 + dest->pitch * y]) &= ~(0x80 >> (x & 7)) ;
             break;
+
         default:
             gr_error ("gr_put_pixel: Profundidad de color no soportada");
     }
@@ -287,33 +280,130 @@ void gr_clear (GRAPH * dest)
 void gr_clear_as (GRAPH * dest, int color)
 {
     Uint32 y;
-
     dest->modified = 1 ;
 
     switch (dest->depth)
     {
         case 8:
-            for (y = 0 ; y < dest->height ; y++)
-                memset ((Uint8 *)dest->data + dest->pitch * y, color, dest->width) ;
-            break;
-        case 16:
-            for (y = 0 ; y < dest->height ; y++)
-            {
-                Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2;
-                int n, m = dest->width ;
-                for (n = 0 ; n < m ; n++) *ptr++ = color ;
+        {
+            Uint8 * data = dest->data ;
+            for (y = 0; y < dest->height; y++) {
+                memset (data, color, dest->width) ;
+                data += dest->pitch ;
             }
             break;
-        case 1:
-            for (y = 0 ; y < dest->height ; y++)
-                memset ((Uint8 *)dest->data + dest->pitch * y, color ? 0xFF:0, dest->width/8) ;
+        }
+
+        case 16:
+        {
+            Uint8 * data = dest->data ;
+            for (y = 0; y < dest->height; y++)
+            {
+                Uint16 * ptr = (Uint16 *)data ;
+                int n ;
+                for (n = 0; n < dest->width; n++) *ptr++ = color ;
+                data += dest->pitch ;
+            }
             break;
+        }
+
+        case 1:
+        {
+            Uint8 * data = dest->data ;
+            int c = color ? 0xFF : 0 ;
+            int l = dest->width / 8 ;
+            for (y = 0; y < dest->height; y++) {
+                memset (data, c, l) ;
+                data += dest->pitch ;
+            }
+            break;
+        }
+
         default:
             gr_error ("gr_clear_as: Profundidad de color no soportada");
     }
 
-    if (dest == background && !color)
-        background_is_black = 1;
+    if (dest == background && !color) background_is_black = 1;
+}
+
+/*
+ *  FUNCTION : gr_clear_region
+ *
+ *  Clear a region bitmap (paint all pixels as 0 [transparent])
+ *
+ *  PARAMS :
+ *      dest            Bitmap to clear
+ *      region          Region to clear or NULL for the whole screen
+ *
+ *  RETURN VALUE :
+ *      None
+ *
+ */
+
+void gr_clear_region (GRAPH * dest, REGION * region)
+{
+    REGION base_region ;
+    int y, n, l ;
+
+    if (!region)
+    {
+        region = &base_region ;
+        region->x = 0 ;
+        region->y = 0 ;
+        region->x2 = dest->width - 1 ;
+        region->y2 = dest->height - 1 ;
+    }
+    else
+    {
+        base_region = *region ;
+        region = &base_region ;
+        region->x = MAX(MIN(region->x, region->x2), 0) ;
+        region->y = MAX(MIN(region->y, region->y2), 0) ;
+        region->x2 = MIN(MAX(region->x, region->x2), dest->width - 1) ;
+        region->y2 = MIN(MAX(region->y, region->y2), dest->height - 1) ;
+    }
+
+    switch (dest->depth)
+    {
+        case 8:
+        {
+            Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x ;
+            l = region->x2 - region->x ;
+            for (y = region->y; y <= region->y2; y++) {
+                memset (data, 0, l) ;
+                data += dest->pitch ;
+            }
+
+            break ;
+        }
+
+        case 16:
+        {
+            Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x * 2;
+            l = region->x2 - region->x ;
+            for (y = region->y; y <= region->y2; y++) {
+                Uint16 * ptr = (Uint16 *)data ;
+                for (n = 0; n < l; n++) *ptr++ = 0 ;
+                data += dest->pitch ;
+            }
+            break ;
+        }
+
+        case 1:
+        {
+            Uint8 * data = ((Uint8 *)data) + region->x / 8 ;
+            l = (region->x2 - region->x - 1) / 8 + 1 ;
+            for (y = region->y; y <= region->y2; y++) {
+                /* Esta debe ser cambiada, por bits */
+                memset (data, 0, l) ;
+                data += dest->pitch ;
+            }
+            break ;
+        }
+    }
+
+    dest->modified = 1 ;
+
 }
 
 /*
@@ -364,8 +454,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
         {
             while (h--)
             {
-                if (drawing_stipple & 1)
-                    _Pixel8 (ptr, syscolor8) ;
+                if (drawing_stipple & 1) _Pixel8 (ptr, syscolor8) ;
                 drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
                 ptr += dest->pitch ;
             }
@@ -382,15 +471,15 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
     else if (dest->depth == 16)
     {
         Uint16 * ptr = dest->data ;
-        ptr += dest->pitch * y / 2 + x ;
+        int inc = dest->pitch / 2 ;
+        ptr += inc * y + x ;
         if (drawing_stipple != 0xFFFFFFFF)
         {
             while (h--)
             {
-                if (drawing_stipple & 1)
-                    _Pixel16 (ptr, syscolor16, syscolor16_alpha) ;
+                if (drawing_stipple & 1) _Pixel16 (ptr, syscolor16, syscolor16_alpha) ;
                 drawing_stipple = ((drawing_stipple << 1) | ((drawing_stipple & 0x80000000) ? 1:0));
-                ptr += dest->pitch / 2 ;
+                ptr += inc ;
             }
         }
         else
@@ -398,7 +487,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
             while (h--)
             {
                 _Pixel16 (ptr, syscolor16, syscolor16_alpha) ;
-                ptr += dest->pitch / 2 ;
+                ptr += inc ;
             }
         }
     }
@@ -406,7 +495,7 @@ void gr_vline (GRAPH * dest, REGION * clip, int x, int y, int h)
     {
         Uint8 * ptr = dest->data;
         int mask ;
-        ptr += dest->pitch * y + x/8;
+        ptr += dest->pitch * y + x / 8;
         mask = (1 << (7-(x & 7)));
         if (drawing_stipple != 0xFFFFFFFF)
         {
@@ -460,8 +549,8 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
         clip = &base_clip ;
         clip->x = 0 ;
         clip->y = 0 ;
-        clip->x2 = dest->width-1 ;
-        clip->y2 = dest->height-1 ;
+        clip->x2 = dest->width - 1 ;
+        clip->y2 = dest->height - 1 ;
     }
 
     dest->modified = 1 ;
@@ -470,7 +559,7 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
     if (y < clip->y || y > clip->y2) return ;
 
     if (x < clip->x) w += x-clip->x, x = clip->x ;
-    if (x+w > clip->x2) w = clip->x2+1-x ;
+    if (x+w > clip->x2) w = clip->x2 + 1 - x ;
 
     if (w < 1) return ;
 
@@ -496,7 +585,7 @@ void gr_hline (GRAPH * dest, REGION * clip, int x, int y, int w)
     {
         Uint8 * ptr = dest->data;
         int mask ;
-        ptr += dest->pitch * y + x/8;
+        ptr += dest->pitch * y + x / 8;
         mask = (1 << (7-(x & 7)));
 
         if (drawing_stipple != 0xFFFFFFFF)
@@ -594,17 +683,18 @@ void gr_box (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     else if (dest->depth == 16)
     {
         Uint16 * ptr = dest->data ;
+        int inc = dest->pitch / 2 ;
         ptr += dest->pitch * y / 2 + x ;
         while (h--)
         {
             _HLine16_nostipple (ptr, w) ;
-            ptr += dest->pitch/2 ;
+            ptr += inc ;
         }
     }
     else if (dest->depth == 1)
     {
         while (h--)
-            gr_hline (dest, clip, x, y+h, w);
+            gr_hline (dest, clip, x, y + h, w);
     }
 
     drawing_stipple = old_stipple;
@@ -638,12 +728,12 @@ void gr_rectangle (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     if (h < 0) h = -h, y -= h ;
 
     gr_hline (dest, clip, x, y, w) ;
-    if (h > 1) gr_vline (dest, clip, x+w-1, y, h) ;
+    if (h > 1) gr_vline (dest, clip, x + w - 1, y, h) ;
     drawing_stipple = stipple;
     if (w > 1 && h > 1)
     {
         gr_vline (dest, clip, x, y, h) ;
-        gr_hline (dest, clip, x, y+h-1, w) ;
+        gr_hline (dest, clip, x, y + h - 1, w) ;
     }
 }
 
@@ -910,7 +1000,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     {
         Uint8 * ptr = dest->data;
         int mask ;
-        ptr += dest->pitch * y + x/8;
+        ptr += dest->pitch * y + x / 8;
         mask = (1 << (7-(x & 7)));
 
         if (w > h) while (w--)
@@ -972,7 +1062,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     }
     else if (dest->depth == 8)
     {
-        Uint8 * ptr = (Uint8 *)dest->data + dest->pitch*y + x;
+        Uint8 * ptr = (Uint8 *)dest->data + dest->pitch * y + x;
 
         if (w > h) while (w--)
         {
@@ -991,7 +1081,7 @@ void gr_line (GRAPH * dest, REGION * clip, int x, int y, int w, int h)
     }
     else if (dest->depth == 16)
     {
-        Uint16 * ptr = (Uint16 *)dest->data + dest->pitch*y/2 + x;
+        Uint16 * ptr = (Uint16 *)dest->data + dest->pitch * y / 2 + x;
 
         if (w > h) while (w--)
         {

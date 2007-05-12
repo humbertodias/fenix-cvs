@@ -399,19 +399,21 @@ FXEXTERN int          * _palette_changed ;       /* Poner a 1 cuando se cambien 
 FXEXTERN int          * _fade_on ;               /* ¿Hay un fade activo?                  */
 FXEXTERN int          * _fade_step ;             /* Si lo hay, posición (0=off)           */
 
-FXEXTERN int   (*_gr_read_pal           )(file * file) ;
-FXEXTERN void  (*_gr_refresh_palette    )() ;
-FXEXTERN void  (*_gr_fade_init          )(int r, int g, int b, int speed, int dir) ;
-FXEXTERN void  (*_gr_fade_step          )() ;
-FXEXTERN void  (*_gr_roll_palette       )(int color0, int num, int inc) ;
-FXEXTERN int   (*_gr_find_nearest_color )(int r, int g, int b) ;
-FXEXTERN void  (*_gr_set_rgb            )(int c, int r, int g, int b) ;
-FXEXTERN int   (*_gr_rgb                )(int r, int g, int b) ;
-FXEXTERN void  (*_gr_get_rgb            )(int color, int *r, int *g, int *b) ;
-FXEXTERN void  (*_gr_set_colors         )(int color, int num, Uint8 * pal) ;
-FXEXTERN void  (*_gr_get_colors         )(int color, int num, Uint8 * pal) ;
+FXEXTERN PALETTE *  (*_gr_read_pal           )(file * file) ;
+FXEXTERN PALETTE *  (*_gr_read_pal_with_gamma)(file * file) ;
+FXEXTERN void       (*_gr_refresh_palette    )() ;
+FXEXTERN void       (*_gr_fade_init          )(int r, int g, int b, int speed, int dir) ;
+FXEXTERN void       (*_gr_fade_step          )() ;
+FXEXTERN void       (*_gr_roll_palette       )(int color0, int num, int inc) ;
+FXEXTERN int        (*_gr_find_nearest_color )(int r, int g, int b) ;
+FXEXTERN void       (*_gr_set_rgb            )(int c, int r, int g, int b) ;
+FXEXTERN int        (*_gr_rgb                )(int r, int g, int b) ;
+FXEXTERN void       (*_gr_get_rgb            )(int color, int *r, int *g, int *b) ;
+FXEXTERN void       (*_gr_set_colors         )(int color, int num, Uint8 * pal) ;
+FXEXTERN void       (*_gr_get_colors         )(int color, int num, Uint8 * pal) ;
 
 #define gr_read_pal				(*_gr_read_pal)
+#define gr_read_pal_with_gamma  (*_gr_read_pal_with_gamma)
 #define gr_refresh_palette		(*_gr_refresh_palette)
 #define gr_fade_init			(*_gr_fade_init)
 #define gr_fade_step			(*_gr_fade_step)

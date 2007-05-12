@@ -144,19 +144,19 @@ extern PALETTE * pal_new2(unsigned char * datapal);
 extern void pal_destroy(PALETTE * pal);
 extern void pal_refresh(PALETTE * pal);
 
-extern int          gr_read_pal           (file * fp) ;
-extern PALETTE    * gr_read_pal2          (file * fp);
+extern PALETTE    * gr_read_pal             (file * fp) ;
+extern PALETTE    * gr_read_pal_with_gamma  (file * fp);
 
-extern void         gr_refresh_palette    () ;
-extern void         gr_fade_init          (int pr, int pg, int pb, int speed) ;
-extern void         gr_fade_step          () ;
-extern void         gr_roll_palette       (int color0, int num, int inc) ;
-extern int          gr_find_nearest_color (int r, int g, int b) ;
-extern void         gr_set_rgb            (int c, int r, int g, int b) ;
-extern int          gr_rgb                (int r, int g, int b) ;
-extern void         gr_get_rgb            (int color, int *r, int *g, int *b) ;
-extern void         gr_set_colors         (int color, int num, Uint8 * pal) ;
-extern void         gr_get_colors         (int color, int num, Uint8 * pal) ;
+extern void         gr_refresh_palette      () ;
+extern void         gr_fade_init            (int pr, int pg, int pb, int speed) ;
+extern void         gr_fade_step            () ;
+extern void         gr_roll_palette         (int color0, int num, int inc) ;
+extern int          gr_find_nearest_color   (int r, int g, int b) ;
+extern void         gr_set_rgb              (int c, int r, int g, int b) ;
+extern int          gr_rgb                  (int r, int g, int b) ;
+extern void         gr_get_rgb              (int color, int *r, int *g, int *b) ;
+extern void         gr_set_colors           (int color, int num, Uint8 * pal) ;
+extern void         gr_get_colors           (int color, int num, Uint8 * pal) ;
 
 /* Blend ops */
 /* --------- */

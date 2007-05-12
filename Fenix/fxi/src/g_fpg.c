@@ -350,7 +350,7 @@ static int gr_read_lib (file * fp)
 		return 0 ;
 
 	if (bpp == 8)
-        if (!(pal=gr_read_pal2 (fp))) return 0 ;
+        if (!(pal = gr_read_pal_with_gamma (fp))) return 0 ;
 
 	while (!file_eof(fp))
 	{

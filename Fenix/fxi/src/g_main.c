@@ -51,8 +51,6 @@
 #include "dcb.h"
 #include "grlib.h"
 
-#define ABS(x) (((x) < 0) ? -(x):(x))
-
 extern int force_debug;
 
 SDL_Surface * screen = NULL ;
@@ -296,9 +294,6 @@ extern int default_palette[];
 /* ---------------------------------------------------------------------- */
 
 REGION    regions[32] ;
-
-#define MAX(a, b)  (((a) > (b)) ? (a) : (b))
-#define MIN(a, b)  (((a) < (b)) ? (a) : (b))
 
 /*
  *  FUNCTION : region_define
@@ -620,8 +615,13 @@ static void do_events ()
         switch (e.type)
         {
             case SDL_MOUSEMOTION:
-                GLODWORD(MOUSEX) = e.motion.x ;
-                GLODWORD(MOUSEY) = e.motion.y ;
+                if (enable_scale || scale_mode != SCALE_NONE) {
+                    GLODWORD(MOUSEX) = e.motion.x / 2 ;
+                    GLODWORD(MOUSEY) = e.motion.y / 2 ;
+                } else {
+                    GLODWORD(MOUSEX) = e.motion.x ;
+                    GLODWORD(MOUSEY) = e.motion.y ;
+                }
                 break ;
 /*
             case SDL_JOYAXISMOTION:
@@ -1835,11 +1835,11 @@ void gr_draw_screen (GRAPH * dest, int restore_type, int dump_type)
         gr_mark_instances (dump_type == 0);
         n = updaterects_count = gr_mark_rects (updaterects);
 
-        for (a = 0 ; a < n ; a++)
+        for (a = 0; a < n; a++)
         {
-            if (background_is_black) {
-                gr_clear (scrbitmap) ;
-            } else if (enable_16bits && background_8bits_used)
+            if (background_is_black)
+                gr_clear_region (scrbitmap, &updaterects[a]);
+            else if (enable_16bits && background_8bits_used)
                 gr_blit (scrbitmap, &updaterects[a], 0, 0, B_NOCOLORKEY, background_8bits);
             else
                 gr_blit (scrbitmap, &updaterects[a], 0, 0, B_NOCOLORKEY, background);

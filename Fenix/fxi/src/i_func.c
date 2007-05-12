@@ -151,8 +151,8 @@ static int fxi_say (INSTANCE * my, int * params)
 
 static int fxi_rand (INSTANCE * my, int * params)
 {
-    int num1 = params[0] ;
-    int num2 = params[1] ;
+    int num1 = MIN(params[0], params[1]) ;
+    int num2 = MAX(params[0], params[1]) ;
 
     return num1 + (rand()%(num2-num1+1)) ;
 }

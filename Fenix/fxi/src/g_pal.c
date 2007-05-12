@@ -168,6 +168,18 @@ void pal_refresh(PALETTE * pal) {
 }
 
 
+void pal_use(PALETTE * pal)
+{
+    if (pal) pal->use++;
+}
+
+int pal_discard(PALETTE * pal)
+{
+    if (!pal) return 0;
+    if (pal->use) pal->use--;
+    return pal->use;
+}
+
 PALETTE * pal_new(PALETTE * basepal)
 {
     PALETTE * pal = malloc(sizeof(PALETTE));
@@ -231,8 +243,7 @@ void pal_destroy(PALETTE * pal)
 {
     if (!pal) return ;
 
-    pal->use--;
-    if (pal->use) return ;
+    if (pal_discard(pal)) return ;
 
     if (pal->next) pal->next->prev = pal->prev ;
     if (pal->prev) pal->prev->next = pal->next ;
@@ -277,7 +288,7 @@ int pal_map_assign (int libid, int mapcode, PALETTE * palid)
     if (!bmp || bmp->depth != 8 || !palid) return 0 ;
     oldpal = bmp->palette ;
     bmp->palette = palid ;
-    bmp->palette->use++ ;
+    pal_use(bmp->palette) ;
     if (oldpal) pal_destroy(oldpal) ;
     return 1 ;
 }
@@ -290,7 +301,6 @@ int pal_map_remove (int libid, int mapcode)
     bmp->palette = NULL ;
     return 1 ;
 }
-
 
 /* ---------------------------- */
 
@@ -424,6 +434,7 @@ void gr_fade_step()
 
 }
 
+#if 0
 int gr_read_pal (file * fp)
 {
     int i ;
@@ -445,16 +456,14 @@ int gr_read_pal (file * fp)
 
     return 1 ;
 }
+#endif
 
-PALETTE * gr_read_pal2 (file * fp)
+PALETTE * gr_read_pal (file * fp)
 {
     int i ;
     PALETTE * pal;
 
     if (!file_read (fp, colors, 3 * 256)) return NULL ;
-
-    /* Ignora definiciones de gama */
-    file_seek (fp, 576, SEEK_CUR) ;
 
     for (i = 0 ; i < 256 ; i++)
     {
@@ -472,6 +481,16 @@ PALETTE * gr_read_pal2 (file * fp)
 
     palette_loaded = 1 ;
     palette_changed = 1 ;
+
+    return pal ;
+}
+
+PALETTE * gr_read_pal_with_gamma (file * fp)
+{
+    PALETTE * pal = gr_read_pal (fp);
+
+    /* Ignora definiciones de gama */
+    if (pal) file_seek (fp, 576, SEEK_CUR) ;
 
     return pal ;
 }
@@ -524,18 +543,18 @@ int gr_load_pal (const char * filename)
     int r = 0 ;
     int i = 0 ;
 
-    if (!fp) return -1 ;
+    if (!fp) return 0 ;
     file_read (fp, header, 8) ;
     if (strcmp (header, "map\x1A\x0D\x0A") == 0)
     {
         file_seek (fp, 48, SEEK_SET) ;
-        r = gr_read_pal (fp) ;
+        r = gr_read_pal_with_gamma (fp) ;
     }
     else if (strcmp (header, "fpg\x1A\x0D\x0A") == 0 ||
         strcmp (header, "fnt\x1A\x0D\x0A") == 0 ||
         strcmp (header, "pal\x1A\x0D\x0A") == 0)
     {
-        r = gr_read_pal (fp) ;
+        r = gr_read_pal_with_gamma (fp) ;
     }
     else if (memcmp (header, "\x89PNG", 4) == 0)
     {
@@ -544,8 +563,11 @@ int gr_load_pal (const char * filename)
         file_close (fp);
         palette_loaded = 0;
         graph = gr_read_png(filename);
-        if (graph) bitmap_destroy(graph);
-        return 1;
+        if (graph) {
+            r = (int) graph->palette;
+            pal_use(graph->palette);
+            bitmap_destroy(graph);
+        }
     }
     else {
         // Soporte para FGC
@@ -557,7 +579,7 @@ int gr_load_pal (const char * filename)
             {
                 fgc_error = "Fichero FGC corrupto o truncado";
                 file_close(fp);
-                return -1;
+                return 0;
             }
             ARRANGE_DWORD(&fgcHeader.version);
             ARRANGE_DWORD(&fgcHeader.depth);
@@ -567,11 +589,13 @@ int gr_load_pal (const char * filename)
             if (fgcHeader.depth == 8) {
 
                 file_seek (fp, fgcHeader.palette, SEEK_SET) ;
+                r = gr_read_pal (fp);
 
+/*
                 if (file_read(fp, colors, 768) != 768) {
                     fgc_error = "PALETA - Fichero FGC truncado";
                     file_close(fp);
-                    return -1;
+                    return 0;
                 }
 
                 for (i = 0 ; i < 256 ; i++) {
@@ -583,10 +607,11 @@ int gr_load_pal (const char * filename)
                 palette_loaded = 1 ;
                 palette_changed = 1 ;
                 r = 1 ;
+*/
             } else {
                 fgc_error = "Fichero FGC no contiene información de paleta";
                 file_close(fp);
-                return -1;
+                return 0;
             }
         }
         else if (strcmp (header, FBM_MAGIC) == 0) {
@@ -597,7 +622,7 @@ int gr_load_pal (const char * filename)
             if (file_read(fp,&fbmHeader,sizeof(FBM_FILE_HEADER)!=sizeof(FBM_FILE_HEADER))) {
                 fbm_error = "Fichero FBM corrupto o truncado";
                 file_close(fp);
-                return -1;
+                return 0;
             }
 
             ARRANGE_DWORD(&fbmHeader.depth);
@@ -605,15 +630,17 @@ int gr_load_pal (const char * filename)
             if (fbmHeader.depth!=8) {
                 fbm_error = "Fichero FBM no contiene informarcion de paleta";
                 file_close(fp);
-                return -1;
+                return 0;
             }
 
             file_seek (fp, sizeof(FBM_FILE_HEADER)+sizeof(FBM_HEADER), SEEK_SET) ;
 
+            r = gr_read_pal (fp);
+/*
             if (file_read(fp, colors, 768) != 768) {
                 fbm_error = "PALETA - Fichero FGC truncado";
                 file_close(fp);
-                return -1;
+                return 0;
             }
 
             for (i = 0 ; i < 256 ; i++) {
@@ -625,7 +652,7 @@ int gr_load_pal (const char * filename)
             palette_loaded = 1 ;
             palette_changed = 1 ;
             r = 1 ;
-
+*/
         } else if (strcmp (header, FPL_MAGIC) == 0) {
 
             // FPL SUPPORT

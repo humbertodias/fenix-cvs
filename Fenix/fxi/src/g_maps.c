@@ -175,7 +175,7 @@ GRAPH * bitmap_clone (GRAPH * map)
     gr->info_flags = map->info_flags ;
     gr->modified = map->modified ;
     gr->palette = map->palette ;
-    if (map->palette) map->palette->use++;
+    pal_use(map->palette);
     memcpy (gr->name, map->name, sizeof(map->name)) ;
     return gr ;
 }
@@ -283,7 +283,7 @@ static GRAPH * gr_read_map (file * fp)
     else if (strcmp (header, M01_MAGIC) == 0)
         depth = 1 ;
     else
-        return 0 ;
+        return NULL ;
 
     file_readUint16 (fp, &w) ;
     file_readUint16 (fp, &h) ;
@@ -297,9 +297,9 @@ static GRAPH * gr_read_map (file * fp)
     /* Datos de paleta */
 
     if (gr->depth == 8)
-        if (!(pal=gr_read_pal2 (fp))) {
+        if (!(pal = gr_read_pal_with_gamma (fp))) {
             bitmap_destroy(gr);
-            return 0 ;
+            return NULL ;
         }
 
     /* Puntos de control */
@@ -313,7 +313,7 @@ static GRAPH * gr_read_map (file * fp)
         if (!gr->cpoints) {
             bitmap_destroy(gr);
             pal_destroy(pal);
-            return 0 ;
+            return NULL ;
         }
 
         for (c = 0 ; c < gr->ncpoints ; c++)
@@ -343,7 +343,7 @@ static GRAPH * gr_read_map (file * fp)
         {
             bitmap_destroy(gr);
             pal_destroy(pal);
-            return 0 ;
+            return NULL ;
         }
         if (gr->depth == 16)
         {

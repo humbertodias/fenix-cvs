@@ -1,4 +1,7 @@
 0.93
+- Se optimizan funciones de draw, incluido limpieza de dirty cuando no hay grafico de fondo.
+- Correccion en calculo de coordenadas del mouse en modo escalado.
+- Soporte de operaciones bitwise sobre datos unsigned.
 - Se corrige y normaliza comportamiento e implementacion de dirtyrects.
 - Soporte completo de primitivas de dibujo con profundidad de 1bbp.
 - Se corrige comportamiento circular en funciones GET_ID y COLLISION.
@@ -27,6 +30,11 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
 - Ahora cada grafico de 8 bits puede tener su paleta individual,
   en modo 16 bits se visualizan perfectamente aunque tengan paletas diferentes.
 - Se agregan las siguientes funciones para el manejo de paletas (solo graficos de 8 bits):
+    int LOAD_PAL(file);
+        Carga la paleta del sistema y devuelve un id de paleta.
+        Retorna 0, ante algun error.
+        NOTA: Cuando no se utilicen mas las paletas hay que liberalas usando el comando UNLOAD_PAL.
+
     int NEW_PAL();
     int PAL_NEW();
         Crea una nueva paleta. Retorna id de paleta.
@@ -64,7 +72,7 @@ REPEAT/UNTIL, FOR/END y FROM/END (viejo, viejo, muy viejo... :D)
         Esta no reemplaza a la ya existente, sino que se agrega.
 
 NOTA: Las funciones de carga de mapas(map, pcx, fbm, fgc, png, etc) crean paleta/s,
-que no son necesarias eliminar al eliminar el mapa, pero si se puede manipular o eliminar del mapa.
+que no son necesarias eliminar al eliminar el mapa, pero si se pueden manipular o eliminar del mapa.
 
 0.92a
 - Fix para evitar reentradas dentro de la funcion bitmap_16bits_conversion, llamada por gr_init (set_mode)
