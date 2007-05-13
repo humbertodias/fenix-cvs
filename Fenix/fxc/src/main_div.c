@@ -195,7 +195,7 @@ char * locals_def =
 "   alpha = 255 ; \n"
 "   size_x = 100 ; \n"
 "   size_y = 100 ; \n"
-"   blendop ; \n"
+"   blendop = 0; \n"
 "   STRUCT _saved_ \n"
 "       x ; \n"
 "       y ; \n"

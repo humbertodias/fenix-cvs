@@ -963,10 +963,10 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
     if (clip)
     {
-        min.x = MAX( clip->x, 0 );
-        min.y = MAX( clip->y, 0 );
-        max.x = MIN( clip->x2, (int)dest->width - 1 );
-        max.y = MIN( clip->y2, (int)dest->height - 1 );
+        min.x = MAX(clip->x, 0 );
+        min.y = MAX(clip->y, 0 );
+        max.x = MIN(clip->x2, (int)dest->width - 1);
+        max.y = MIN(clip->y2, (int)dest->height - 1);
     }
     else
     {
@@ -1323,10 +1323,10 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
     if (clip)
     {
-        min.x = MAX( clip->x, 0 );
-        min.y = MAX( clip->y, 0 );
-        max.x = MIN( clip->x2, (int)dest->width-1 );
-        max.y = MIN( clip->y2, (int)dest->height-1 );
+        min.x = MAX(clip->x, 0);
+        min.y = MAX(clip->y, 0);
+        max.x = MIN(clip->x2, (int)dest->width - 1);
+        max.y = MIN(clip->y2, (int)dest->height - 1);
     }
     else
     {
@@ -1338,11 +1338,9 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
     /* Analize the bitmap if needed (find if no color key used */
 
-    if (gr->modified)
-        bitmap_analize (gr) ;
+    if (gr->modified) bitmap_analize (gr) ;
 
-    if (gr->info_flags & GI_NOCOLORKEY)
-        flags |= B_NOCOLORKEY ;
+    if (gr->info_flags & GI_NOCOLORKEY) flags |= B_NOCOLORKEY ;
 
     /* Setup the 16 bits translucency tables if necessay */
 
@@ -1370,6 +1368,7 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
         ghost1 = ghost2 = colorghost ;
         ghost8 = (Uint8 *)trans_table ;
     }
+
 /*
     if ((flags & B_TRANSLUCENT) && !trans_table_updated) gr_make_trans_table() ;
 */
@@ -1471,8 +1470,9 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
             }else if(flags & B_SBLEND){
                 bt=1;
                 draw_hspan = draw_hspan_16to16_tablend;
-            }else
+            }else{
                 draw_hspan = draw_hspan_16to16_translucent;
+            }
         }
         else if(flags & B_ABLEND){
             bt=0;
@@ -1561,10 +1561,8 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
 
     /* Mirror the texture coordinates if needed */
 
-    if (flags & B_HMIRROR)
-        s = gr->width - 1 - s;
-    if (flags & B_VMIRROR)
-        t = gr->height - 1 - t;
+    if (flags & B_HMIRROR) s = gr->width - 1 - s;
+    if (flags & B_VMIRROR) t = gr->height - 1 - t;
 
     /* Calculate the initial pointers and advances */
 
@@ -1575,20 +1573,19 @@ void gr_blit (GRAPH * dest, REGION * clip, int scrx, int scry, int flags, GRAPH 
     tex_inc   = gr->pitch ;
     direction = 1;
 
-    if (flags & B_VMIRROR)
-        tex_inc = -tex_inc;
-    if (flags & B_HMIRROR)
-        direction = -1;
+    if (flags & B_VMIRROR) tex_inc = -tex_inc;
+    if (flags & B_HMIRROR) direction = -1;
 
     if (p > 0)
     {
-        for (i = 0 ; i < l ; i++)
+        for (i = 0; i < l; i++)
         {
             (*draw_hspan) (scr, tex, p, direction);
             scr = (Uint8 *)scr + scr_inc;
             tex = (Uint8 *)tex + tex_inc;
         }
     }
+
     dest->modified = 1 ;
 }
 

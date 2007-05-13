@@ -280,17 +280,21 @@ void gr_clear (GRAPH * dest)
 void gr_clear_as (GRAPH * dest, int color)
 {
     Uint32 y;
+
     dest->modified = 1 ;
 
     switch (dest->depth)
     {
         case 8:
         {
+            memset (dest->data, color, dest->pitch * dest->height) ;
+/*
             Uint8 * data = dest->data ;
             for (y = 0; y < dest->height; y++) {
-                memset (data, color, dest->width) ;
+                memset (data, color, dest->pitch) ;
                 data += dest->pitch ;
             }
+*/
             break;
         }
 
@@ -309,13 +313,16 @@ void gr_clear_as (GRAPH * dest, int color)
 
         case 1:
         {
+            int c = color ? 0xFF : 0 ;
+            memset (dest->data, c, dest->pitch * dest->height) ;
+/*
             Uint8 * data = dest->data ;
             int c = color ? 0xFF : 0 ;
-            int l = dest->width / 8 ;
             for (y = 0; y < dest->height; y++) {
-                memset (data, c, l) ;
+                memset (data, c, dest->pitch) ;
                 data += dest->pitch ;
             }
+*/
             break;
         }
 
@@ -345,6 +352,8 @@ void gr_clear_region (GRAPH * dest, REGION * region)
     REGION base_region ;
     int y, n, l ;
 
+    dest->modified = 1 ;
+
     if (!region)
     {
         region = &base_region ;
@@ -367,7 +376,7 @@ void gr_clear_region (GRAPH * dest, REGION * region)
     {
         case 8:
         {
-            Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x ;
+            Uint8 * data = ((Uint8 *)dest->data) + dest->pitch * region->y + region->x ;
             l = region->x2 - region->x + 1;
             for (y = region->y; y <= region->y2; y++) {
                 memset (data, 0, l) ;
@@ -379,7 +388,7 @@ void gr_clear_region (GRAPH * dest, REGION * region)
 
         case 16:
         {
-            Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x * 2;
+            Uint8 * data = ((Uint8 *)dest->data) + dest->pitch * region->y + region->x * 2;
             l = region->x2 - region->x + 1;
             for (y = region->y; y <= region->y2; y++) {
                 Uint16 * ptr = (Uint16 *)data ;
@@ -391,7 +400,7 @@ void gr_clear_region (GRAPH * dest, REGION * region)
 
         case 1:
         {
-            Uint8 * data = ((Uint8 *)data) + region->x / 8 ;
+            Uint8 * data = ((Uint8 *)dest->data) + region->x / 8 ;
             l = (region->x2 - region->x - 1) / 8 + 1 ;
             for (y = region->y; y <= region->y2; y++) {
                 /* Esta debe ser cambiada, por bits */
@@ -401,8 +410,6 @@ void gr_clear_region (GRAPH * dest, REGION * region)
             break ;
         }
     }
-
-    dest->modified = 1 ;
 
 }
 
@@ -1214,7 +1221,7 @@ int info_object (DRAWING_OBJECT * dr, REGION * clip)
         case DRAWOBJ_CURVE:
             newclip.x  = dr->x1;
             newclip.y  = dr->y1;
-            newclip.x2 = dr->x4;
+           newclip.x2 = dr->x4;
             newclip.y2 = dr->y4;
             break;
         default:

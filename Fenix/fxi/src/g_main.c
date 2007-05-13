@@ -1083,6 +1083,7 @@ void draw_instance (INSTANCE * proc_ptr, REGION * clip)
 
     map = instance_graph (i) ;
     if (!map) return ;
+
     if (map->frames > 1) bitmap_animate(map) ;
 
     r = LOCDWORD(i,REGIONID);

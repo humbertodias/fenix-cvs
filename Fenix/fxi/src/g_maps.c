@@ -290,7 +290,7 @@ static GRAPH * gr_read_map (file * fp)
     file_readSint32 (fp, &code) ;
 
     gr = bitmap_new (code, w, h, depth, 1) ;
-    if (!gr) return 0 ;
+    if (!gr) return NULL ;
     file_read (fp, gr->name, 32) ;
     gr->name[31] = 0 ;
 
@@ -329,7 +329,7 @@ static GRAPH * gr_read_map (file * fp)
             gr->cpoints[c].y = h ;
         }
     }
-    else
+   else
         gr->cpoints = 0 ;
 
     len = gr->widthb;
@@ -418,6 +418,7 @@ GRAPH * bitmap_new_syslib (int w, int h, int depth, int frames)
     GRAPH * gr ;
 
     gr = bitmap_new (0, w, h, depth, frames) ;
+    if (!gr) return NULL;
     gr->code = bitmap_next_code() ;
     assert (syslib) ;
     grlib_add_map (0, gr) ;
