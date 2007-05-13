@@ -368,7 +368,7 @@ void gr_clear_region (GRAPH * dest, REGION * region)
         case 8:
         {
             Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x ;
-            l = region->x2 - region->x ;
+            l = region->x2 - region->x + 1;
             for (y = region->y; y <= region->y2; y++) {
                 memset (data, 0, l) ;
                 data += dest->pitch ;
@@ -380,7 +380,7 @@ void gr_clear_region (GRAPH * dest, REGION * region)
         case 16:
         {
             Uint8 * data = (Uint8 *)dest->data + dest->pitch * region->y + region->x * 2;
-            l = region->x2 - region->x ;
+            l = region->x2 - region->x + 1;
             for (y = region->y; y <= region->y2; y++) {
                 Uint16 * ptr = (Uint16 *)data ;
                 for (n = 0; n < l; n++) *ptr++ = 0 ;
