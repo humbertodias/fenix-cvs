@@ -86,7 +86,7 @@ GRAPH * bitmap_new (int code, int w, int h, int depth, int frames)
     /* Calculate the row size (dword-aligned) */
 
     wb = w * depth / 8;
-    if (wb*8/depth < w) wb++;
+    if ((wb * 8 / depth) < w) wb++;
 
     bytesPerRow = wb;
     if (bytesPerRow & 0x03) bytesPerRow = (bytesPerRow & ~3) + 4;

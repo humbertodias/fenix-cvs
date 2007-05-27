@@ -583,12 +583,11 @@ void instance_update_bbox (INSTANCE * i)
 	scalex = LOCDWORD(i,GRAPHSIZEX);
 	scaley = LOCDWORD(i,GRAPHSIZEY);
 	if (scalex == 100 && scaley == 100)
-		scalex = scaley = LOCDWORD(i,GRAPHSIZE);
+	    scalex = scaley = LOCDWORD(i,GRAPHSIZE);
 
-	gr_get_bbox (&dest, r, x, y,
-                        		LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS),
-                        		(LOCDWORD(i,XGRAPH)) ? 0 : LOCDWORD(i,ANGLE),
-                        		scalex, scaley, gr) ;
+	gr_get_bbox (&dest, r, x, y, LOCDWORD(i,FLAGS) ^ LOCDWORD(i,XGRAPH_FLAGS),
+                        		 (LOCDWORD(i,XGRAPH)) ? 0 : LOCDWORD(i,ANGLE),
+                        		 scalex, scaley, gr) ;
 
 	if (LOCDWORD(i, CTYPE) == 1)	/* c_scroll */
 	{
@@ -628,8 +627,7 @@ int instance_visible (INSTANCE * i)
 	if ((LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_SLEEPING ||
 	    (LOCDWORD(i,STATUS) & ~STATUS_WAITING_MASK) == STATUS_RUNNING)
 	{
-		if (instance_graph(i))
-			return 1;
+		if (instance_graph(i)) return 1;
 	}
 
 	return 0;
@@ -683,26 +681,22 @@ int instance_poschanged (INSTANCE * i)
 {
 	GRAPH * graph = instance_graph(i);
 
-	if (graph && (graph->modified ||
-	              (graph->frames > 0 && graph->next_time < current_time)
-	              )
-	   )
+	if (graph && (graph->modified || (graph->frames > 1 && graph->next_time < current_time)))
 	    return 1;
 
-	return
-	    LOCDWORD(i,SAVED_X)       != LOCDWORD(i,COORDX)		||
-		LOCDWORD(i,SAVED_Y)       != LOCDWORD(i,COORDY)		||
-		LOCDWORD(i,SAVED_GRAPH)   != LOCDWORD(i,GRAPHID)	||
-		LOCDWORD(i,SAVED_ANGLE)   != LOCDWORD(i,ANGLE)		||
-		LOCDWORD(i,SAVED_ALPHA)   != LOCDWORD(i,ALPHA)		||
-		LOCDWORD(i,SAVED_BLENDOP) != LOCDWORD(i,BLENDOP)	||
-		LOCDWORD(i,SAVED_SIZE)    != LOCDWORD(i,GRAPHSIZE)	||
-		LOCDWORD(i,SAVED_SIZEX)   != LOCDWORD(i,GRAPHSIZEX) ||
-		LOCDWORD(i,SAVED_SIZEY)   != LOCDWORD(i,GRAPHSIZEY) ||
-		LOCDWORD(i,SAVED_FLAGS)   != LOCDWORD(i,FLAGS)		||
-		LOCDWORD(i,SAVED_FILE)	  != LOCDWORD(i,FILEID)		||
-		LOCDWORD(i,SAVED_XGRAPH)  != LOCDWORD(i,XGRAPH)		||
-		LOCDWORD(i,PREV_Z)        != LOCDWORD(i,COORDZ)		;
+	return  LOCDWORD(i,SAVED_X)       != LOCDWORD(i,COORDX)		||
+    		LOCDWORD(i,SAVED_Y)       != LOCDWORD(i,COORDY)		||
+    		LOCDWORD(i,SAVED_GRAPH)   != LOCDWORD(i,GRAPHID)	||
+    		LOCDWORD(i,SAVED_ANGLE)   != LOCDWORD(i,ANGLE)		||
+    		LOCDWORD(i,SAVED_ALPHA)   != LOCDWORD(i,ALPHA)		||
+    		LOCDWORD(i,SAVED_BLENDOP) != LOCDWORD(i,BLENDOP)	||
+    		LOCDWORD(i,SAVED_SIZE)    != LOCDWORD(i,GRAPHSIZE)	||
+    		LOCDWORD(i,SAVED_SIZEX)   != LOCDWORD(i,GRAPHSIZEX) ||
+    		LOCDWORD(i,SAVED_SIZEY)   != LOCDWORD(i,GRAPHSIZEY) ||
+    		LOCDWORD(i,SAVED_FLAGS)   != LOCDWORD(i,FLAGS)		||
+    		LOCDWORD(i,SAVED_FILE)	  != LOCDWORD(i,FILEID)		||
+    		LOCDWORD(i,SAVED_XGRAPH)  != LOCDWORD(i,XGRAPH)		||
+    		LOCDWORD(i,PREV_Z)        != LOCDWORD(i,COORDZ)		;
 }
 
 /*

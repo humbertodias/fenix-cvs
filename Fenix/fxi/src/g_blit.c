@@ -1015,12 +1015,9 @@ void gr_rotated_blit  (GRAPH * dest, REGION * clip,
 
     /* Analize the bitmap if needed (find if no color key used */
 
-    if (gr->modified)
-        bitmap_analize (gr) ;
+    if (gr->modified) bitmap_analize (gr) ;
 
-    if (gr->info_flags & GI_NOCOLORKEY) {
-        flags |= B_NOCOLORKEY ;
-    }
+    if (gr->info_flags & GI_NOCOLORKEY) flags |= B_NOCOLORKEY ;
 
     /* Setup the 16 bits translucency tables if necessay */
 

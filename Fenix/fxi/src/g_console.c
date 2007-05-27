@@ -46,9 +46,9 @@
 #define CHARHEIGHT 8
 
 #define CONSOLE_HISTORY 512
-#define CONSOLE_LINES   16
-#define CONSOLE_COLUMNS 52
-#define COMMAND_HISTORY 64
+#define CONSOLE_LINES   25
+#define CONSOLE_COLUMNS 80
+#define COMMAND_HISTORY 128
 
 #define HELPTXT \
             "¬02Process Info¬07\n"                                          \

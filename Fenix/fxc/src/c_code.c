@@ -1434,7 +1434,7 @@ expresion_result compile_factor ()
     {
         part = compile_factor() ;
         if (part.lvalue) codeblock_add (code, mntype(part.type, 0) | MN_PTR, 0) ;
-        codeblock_add (code, mntype(part.type, 0) | MN_NEG, 0) ;
+        codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? mntype(part.type, 0) : 0) | MN_NEG, 0) ;
         res.type = part.type ;
         if (typedef_is_integer(part.type) ||
             typedef_base(part.type) == TYPE_FLOAT)

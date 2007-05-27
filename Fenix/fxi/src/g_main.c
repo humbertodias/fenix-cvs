@@ -406,8 +406,8 @@ REGION * region_new (int x, int y, int width, int height)
 
     region->x = MAX (x, 0) ;
     region->y = MAX (y, 0) ;
-    region->x2 = MIN (scr_width,  x+width)  - 1 ;
-    region->y2 = MIN (scr_height, y+height) - 1 ;
+    region->x2 = MIN (scr_width,  x + width)  - 1 ;
+    region->y2 = MIN (scr_height, y + height) - 1 ;
     return region ;
 }
 
@@ -713,8 +713,7 @@ static void do_events ()
                     }
                     if (e.key.keysym.sym == SDLK_p)
                     {
-                        if (!show_console)
-                            show_profile = !show_profile;
+                        if (!show_console) show_profile = !show_profile;
                         background_dirty = 1;
                         break ;
                     }
@@ -1415,17 +1414,17 @@ void gr_mark_rect (int x, int y, int width, int height)
     w = scr_width / 16;
     h = scr_height / 8;
 
-    x = MIN(x,x+width);
-    y = MIN(y,y+height);
+    x = MIN(x, x + width);
+    y = MIN(y, y + height);
     width = ABS(width);
     height = ABS(height);
 
-    for (cx = x/w*w ; cx <= x+width ; cx += w)
+    for (cx = x / w * w ; cx <= x + width ; cx += w)
     {
-        for (cy = y/h*h ; cy <= y+height ; cy += h)
+        for (cy = y / h * h ; cy <= y + height ; cy += h)
         {
-            if (cx/w < 16 && cx/w >= 0)
-                zonearray[cx/w] |= (1 << (cy / h));
+            if (cx / w < 16 && cx / w >= 0)
+                zonearray[cx / w] |= (1 << (cy / h));
         }
     }
 }
@@ -1583,28 +1582,28 @@ int gr_mark_rects (REGION * rects)
             if (zonearray[x] & (1 << y))
             {
                 zonearray[x] &= ~(1 << y);
-                for (cw = 1 ; x+cw < 16 ; cw++)
+                for (cw = 1 ; x + cw < 16 ; cw++)
                 {
                     if (zonearray[x+cw] & (1 << y))
                         zonearray[x+cw] &= ~(1 << y);
                     else
                         break;
                 }
-                for (ch = 1 ; y+ch < 8 ; ch++)
+                for (ch = 1 ; y + ch < 8 ; ch++)
                 {
                     /* Si hay algun hueco, entonces corto aca, ahora vuelve a entrar y esto entra en otra recta */
-                    for (x2 = x ; x2 < x+cw ; x2++)
-                        if (!(zonearray[x2] & (1 << (y+ch)))) break;
+                    for (x2 = x ; x2 < x + cw ; x2++)
+                        if (!(zonearray[x2] & (1 << (y + ch)))) break;
 
                     if (x2 < x+cw) break;
 
                     for (x2 = x ; x2 < x+cw ; x2++)
                         zonearray[x2] &= ~(1 << (y+ch));
                 }
-                rects[count].x  = w*x;
-                rects[count].y  = h*y;
-                rects[count].x2 = w*cw + rects[count].x - 1 ;
-                rects[count].y2 = h*ch + rects[count].y - 1 ;
+                rects[count].x  = w * x;
+                rects[count].y  = h * y;
+                rects[count].x2 = w * cw + rects[count].x - 1 ;
+                rects[count].y2 = h * ch + rects[count].y - 1 ;
                 count++;
             }
         }
@@ -1916,7 +1915,7 @@ void gr_draw_frame ()
 
     if (gr_lock_screen() < 0) return ;
 
-    if ( !show_console ) {
+    if (!show_console) {
         /* Dibuja la pantalla */
 
         gr_draw_screen (scrbitmap, GLODWORD(RESTORETYPE), GLODWORD(DUMPTYPE));
@@ -1928,6 +1927,14 @@ void gr_draw_frame ()
             gr_fade_step() ;
             background_dirty = 1;
         }
+    } else {
+        /* Muestro consola, marco toda la pantalla */
+
+        updaterects_count = 1;
+        updaterects[0].x = 0;
+        updaterects[0].y = 0;
+        updaterects[0].x2 = scr_width-1;
+        updaterects[0].y2 = scr_height-1;
     }
 
     /* Visualiza la consola */
@@ -1945,7 +1952,7 @@ void gr_draw_frame ()
 
 }
 
-/* FUnción de inicialización de la librería gráfica */
+/* Función de inicialización de la librería gráfica */
 
 static int screen_locked = 0 ;
 
@@ -1958,10 +1965,7 @@ int gr_lock_screen()
 
     if ( (!enable_scale && scale_mode == SCALE_NONE) && !double_buffer)
     {
-        if (scrbitmap && !scrbitmap_is_fake)
-        {
-            free (scrbitmap->data) ;
-        }
+        if (scrbitmap && !scrbitmap_is_fake) free (scrbitmap->data) ;
 
         if (!scrbitmap)
         {
@@ -2014,6 +2018,7 @@ void gr_unlock_screen()
 {
     int     a ;
     GRAPH   * scr;
+    int     m = 1;
 
     if (!screen_locked) return ;
     screen_locked = 0 ;
@@ -2022,10 +2027,9 @@ void gr_unlock_screen()
     if (enable_scale || scale_mode != SCALE_NONE)
     {
         int aux_scale_mode;
+        m = 2;
 
-        if (enable_scale || GLODWORD(SCALE_MODE) != SCALE_NONE ) {
-            scale_mode     = GLODWORD(SCALE_MODE);
-        }
+        if (enable_scale || GLODWORD(SCALE_MODE) != SCALE_NONE ) scale_mode = GLODWORD(SCALE_MODE);
         aux_scale_mode = (scale_mode != SCALE_NONE) ? scale_mode : SCALE_SCALE2X;
 
         if (scrbitmap->depth == 8)
@@ -2051,68 +2055,59 @@ void gr_unlock_screen()
             while (length--)
                 *extra++ = colorequiv[*original++];
 
-            scr=scrbitmap_extra;
+            scr = scrbitmap_extra;
         } else {
-            scr=scrbitmap;
+            scr = scrbitmap;
         }
 
         /* Esto podria ir en un modulo aparte */
         switch ( aux_scale_mode ) {
             case    SCALE_SCALE2X:
-                    scale2x (scr->data, scr->pitch,
-                             screen->pixels, screen->pitch,
-                             scr->width, scr->height);
+                    scale2x (scr->data, scr->pitch, screen->pixels, screen->pitch, scr->width, scr->height);
                     break;
 
             case    SCALE_HQ2X:
-                    hq2x (scr->data, scr->pitch,
-                          screen->pixels, screen->pitch,
-                          scr->width, scr->height);
+                    hq2x (scr->data, scr->pitch, screen->pixels, screen->pitch, scr->width, scr->height);
                     break;
 
             case    SCALE_SCANLINE2X:
-                    scanline2x (scr->data, scr->pitch,
-                                screen->pixels, screen->pitch,
-                                scr->width, scr->height);
+                    scanline2x (scr->data, scr->pitch, screen->pixels, screen->pitch, scr->width, scr->height);
                     break;
 
             case    SCALE_NOFILTER:
-                    scale_normal2x (scr->data, scr->pitch,
-                                    screen->pixels, screen->pitch,
-                                    scr->width, scr->height);
+                    scale_normal2x (scr->data, scr->pitch, screen->pixels, screen->pitch, scr->width, scr->height);
                     break;
 
             case    SCALE_NONE:
                     /* No usado */
                     break;
         }
+
         SDL_UnlockSurface (screen) ;
-        SDL_UpdateRect (screen, 0, 0, 0, 0) ;
+        SDL_Flip(screen) ;
+
+/*        SDL_UpdateRect (screen, 0, 0, 0, 0) ; */
     }
     else if (scrbitmap_is_fake)
     {
-        scrbitmap->data = 0 ;
-        if (double_buffer) {
-            SDL_UnlockSurface (screen) ;
-            SDL_Flip(screen) ;
-        }
-        else
-        {
-            if (updaterects_count) {
-                SDL_Rect rects[128];
-                int i;
+        SDL_UnlockSurface (screen) ;
 
-                for (i = 0 ; i < updaterects_count ; i++)
-                {
-                    rects[i].x = updaterects[i].x;
-                    rects[i].y = updaterects[i].y;
-                    rects[i].w = updaterects[i].x2 - rects[i].x + 1;
-                    rects[i].h = updaterects[i].y2 - rects[i].y + 1;
-                }
-                SDL_UpdateRects (screen, updaterects_count, rects) ;
+/*        scrbitmap->data = 0 ;
+        if (double_buffer)
+            SDL_Flip(screen) ;
+        else */
+        if (updaterects_count) {
+            SDL_Rect rects[128];
+            int i;
+
+            for (i = 0 ; i < updaterects_count ; i++)
+            {
+                rects[i].x = updaterects[i].x;
+                rects[i].y = updaterects[i].y;
+                rects[i].w = (updaterects[i].x2 - rects[i].x + 1);
+                rects[i].h = (updaterects[i].y2 - rects[i].y + 1);
             }
-            SDL_UnlockSurface (screen) ;
-            SDL_UpdateRect (screen, 0, 0, 0, 0) ;
+            SDL_UpdateRects (screen, updaterects_count, rects) ;
         }
     }
     else
@@ -2166,7 +2161,8 @@ void gr_unlock_screen()
         }
 
         SDL_UnlockSurface (screen) ;
-        SDL_UpdateRect (screen, 0, 0, 0, 0) ;
+        SDL_Flip(screen) ;
+/*        SDL_UpdateRect (screen, 0, 0, 0, 0) ; */
     }
 }
 
@@ -2352,6 +2348,8 @@ void gr_init(int width, int height)
 
     scr_width = width ;
     scr_height = height ;
+
+    SDL_WarpMouse(scr_width / 2, scr_height / 2);
 
     /* Paleta de colores por defecto */
 

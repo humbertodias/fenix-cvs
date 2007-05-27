@@ -1,4 +1,10 @@
 0.93
+- Se corrige convesion a negativo de números unsigned.
+- Ahora no es necesario declarar las privadas en el declare, se pueden declarar junto a la funcion.
+- Posicionamiento del mouse en mitad de pantalla al hacer set_mode.
+- Se mejora la performance en el uso de dirty. En algunos casos hasta un 800%.
+- Se corrije soporte de VSYNC, solo si no se usa dirty, y si el hardware lo soporta.
+Se requiere para esto especificar MODE_DOUBLEBUFFER | MODE_HARDWARE, en los flags del modo de video.
 - Se optimizan funciones de draw, incluido limpieza de dirty cuando no hay grafico de fondo.
 - Correccion en calculo de coordenadas del mouse en modo escalado.
 - Soporte de operaciones bitwise sobre datos unsigned.
