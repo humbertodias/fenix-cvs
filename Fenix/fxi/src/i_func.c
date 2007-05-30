@@ -1198,7 +1198,11 @@ static int fxi_pal_get (INSTANCE * my, int * params)
 static int fxi_load_fpl (INSTANCE * my, int * params)
 {
     const char * palname = string_get (params[0]) ;
-    int r = palname ? fpl_load(palname) : 0 ;
+    int r ;
+    int old_palette_loaded = palette_loaded ;
+    palette_loaded = 0 ;
+    r = palname ? fpl_load(palname) : 0 ;
+    if (!r) palette_loaded = old_palette_loaded ;
     string_discard (params[0]) ;
     return r ;
 }
@@ -1214,7 +1218,11 @@ static int fxi_save_fpl (INSTANCE * my, int * params)
 static int fxi_load_pal (INSTANCE * my, int * params)
 {
     const char * palname = string_get (params[0]) ;
-    int r = palname ? gr_load_pal(palname) : 0 ;
+    int r ;
+    int old_palette_loaded = palette_loaded ;
+    palette_loaded = 0 ;
+    r = palname ? gr_load_pal(palname) : 0 ;
+    if (!r) palette_loaded = old_palette_loaded ;
     string_discard (params[0]) ;
     return r ;
 }
@@ -2427,10 +2435,10 @@ static int fxi_filelength (INSTANCE * my, int * params)
 
 static int fxi_fputs (INSTANCE * my, int * params)
 {
-/*    char *str = string_get(params[1]);
+    char *str = string_get(params[1]);
     int r = file_puts ((file *)params[0], str) ;
-    if (str[strlen(str)-1] != '\n') file_puts ((file *)params[0], "\n") ; */
-    int r = file_puts ((file *)params[0], string_get(params[1])) ;
+    if (str[strlen(str)-1] != '\n') file_puts ((file *)params[0], "\r\n") ;
+/*    int r = file_puts ((file *)params[0], string_get(params[1])) ; */
     string_discard(params[1]) ;
     return r ;
 }
@@ -2449,11 +2457,11 @@ static int fxi_fgets (INSTANCE * my, int * params)
         else {
             if (buffer[len-1] == '\n')
             {
-/*                len-- ;
-                buffer[len] = '\0' ;*/
+                len-- ;
+                buffer[len] = '\0' ;
                 sigue = 0 ;
             }
-//            if (buffer[len-1] == '\r') buffer[len-1] = '\0' ;
+            if (buffer[len-1] == '\r') buffer[len-1] = '\0' ;
         }
         str = string_new (buffer) ;
         if (str2)

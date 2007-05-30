@@ -371,6 +371,14 @@ void gr_con_draw()
     if (!console_initialized)
         return ;
 
+    if (console_columns > scrbitmap->width / CHARWIDTH) {
+        console_columns = scrbitmap->width / CHARWIDTH ;
+    }
+
+    if (console_lines > ( scrbitmap->height - CHARHEIGHT * 2 ) / CHARHEIGHT) {
+        console_lines = ( scrbitmap->height - CHARHEIGHT * 2 ) / CHARHEIGHT ;
+    }
+
     if (console_showing)
     {
         if (con_y < console_lines*CHARHEIGHT)
@@ -388,14 +396,6 @@ void gr_con_draw()
             background_dirty = 1;
         }
         if (con_y < 0) { con_y = 0 ; vy = CHARHEIGHT ; return ; }
-    }
-
-    if ( scrbitmap->width < console_columns * CHARWIDTH ) {
-        console_columns = scrbitmap->width / CHARWIDTH ;
-    }
-
-    if ( scrbitmap->height < console_lines * CHARHEIGHT ) {
-        console_lines = ( scrbitmap->height - CHARHEIGHT * 2 ) / CHARHEIGHT ;
     }
 
     x = (scrbitmap->width - console_columns*CHARWIDTH)/2 ;

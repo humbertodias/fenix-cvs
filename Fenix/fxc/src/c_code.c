@@ -58,7 +58,7 @@ static int check_integer_type (expresion_result *exp)
 {
     if (typedef_is_pointer(exp->type))
     {
-        codeblock_add (code, MN_POINTER2BOL, 0) ;
+//        codeblock_add (code, MN_POINTER2BOL, 0) ;
         exp->type = typedef_new(TYPE_DWORD) ;
     }
 
@@ -79,13 +79,13 @@ static int check_integer_types (expresion_result *left, expresion_result *right)
 {
     if (typedef_is_pointer(left->type))
     {
-        codeblock_add (code, MN_POINTER2BOL, 1) ;
+//        codeblock_add (code, MN_POINTER2BOL, 1) ;
         left->type = typedef_new(TYPE_DWORD) ;
     }
 
     if (typedef_is_pointer(right->type))
     {
-        codeblock_add (code, MN_POINTER2BOL, 0) ;
+//        codeblock_add (code, MN_POINTER2BOL, 0) ;
         right->type = typedef_new(TYPE_DWORD) ;
     }
 
@@ -1434,7 +1434,7 @@ expresion_result compile_factor ()
     {
         part = compile_factor() ;
         if (part.lvalue) codeblock_add (code, mntype(part.type, 0) | MN_PTR, 0) ;
-        codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? mntype(part.type, 0) : 0) | MN_NEG, 0) ;
+        codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? MN_FLOAT : 0) | MN_NEG, 0) ;
         res.type = part.type ;
         if (typedef_is_integer(part.type) ||
             typedef_base(part.type) == TYPE_FLOAT)
@@ -1449,13 +1449,13 @@ expresion_result compile_factor ()
     else if (token.type == IDENTIFIER && token.code == identifier_not) /* "NOT" or "!" */
     {
         part = compile_factor() ;
-        if (part.lvalue) codeblock_add (code, mntype(part.type, 0) | MN_PTR, 0) ;
+        if (part.lvalue) codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? MN_FLOAT : 0) | MN_PTR, 0) ;
         if (typedef_is_pointer(part.type))
         {
-            codeblock_add (code, mntype(part.type, 0) | MN_POINTER2BOL, 0) ;
+//            codeblock_add (code, mntype(part.type, 0) | MN_POINTER2BOL, 0) ;
             part.type = typedef_new(TYPE_DWORD) ;
         }
-        codeblock_add (code, mntype(part.type, 0) | MN_NOT, 0) ;
+        codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? MN_FLOAT : 0) | MN_NOT, 0) ;
         if (typedef_is_integer(part.type) ||
             typedef_is_pointer(part.type) ||
             typedef_base(part.type) == TYPE_FLOAT)
@@ -1472,13 +1472,13 @@ expresion_result compile_factor ()
     else if (token.type == IDENTIFIER && token.code == identifier_bnot) /* "BNOT" or "~" */
     {
         part = compile_factor() ;
-        if (part.lvalue) codeblock_add (code, mntype(part.type, 0) | MN_PTR, 0) ;
+        if (part.lvalue) codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? MN_FLOAT : 0) | MN_PTR, 0) ;
         if (typedef_is_pointer(part.type))
         {
-            codeblock_add (code, mntype(part.type, 0) | MN_POINTER2BOL, 0) ;
+//            codeblock_add (code, mntype(part.type, 0) | MN_POINTER2BOL, 0) ;
             part.type = typedef_new(TYPE_DWORD) ;
         }
-        codeblock_add (code, mntype(part.type, 0) | MN_BNOT, 0) ;
+        codeblock_add (code, (mntype(part.type, 0) == MN_FLOAT ? MN_FLOAT : 0) | MN_BNOT, 0) ;
         if (typedef_is_integer(part.type))
         {
             res.constant = part.constant ;
@@ -1998,6 +1998,7 @@ expresion_result compile_compseq ()
 {
     expresion_result left = compile_comparison (), right, res ;
     int et1;
+    int et2;
 
     token_next() ;
     if (token.type == IDENTIFIER && token.code == identifier_and) /* "AND" or "&&" */
@@ -2032,17 +2033,24 @@ expresion_result compile_compseq ()
     if (token.type == IDENTIFIER && token.code == identifier_or) /* "OR" or "||" */
     {
         et1 = codeblock_label_add(code);
+        et2 = codeblock_label_add(code);
 
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         check_integer_type (&left) ;
-        codeblock_add (code, MN_JTTRUE, et1) ;
+        codeblock_add (code, MN_JTFALSE, et1) ;
+
+        codeblock_add (code, MN_POP, 0);
+        codeblock_add (code, MN_PUSH, 1);
+        codeblock_add (code, MN_JUMP, et2);
+
+        codeblock_label_set (code, et1, code->current) ;
         right = compile_compseq() ;
         if (right.lvalue) codeblock_add (code, MN_PTR, 0) ;
         check_integer_type (&right) ;
 
         codeblock_add (code, MN_OR, 0) ;
 
-        codeblock_label_set (code, et1, code->current) ;
+        codeblock_label_set (code, et2, code->current) ;
 /*
         if (left.lvalue) codeblock_add (code, MN_PTR, 0) ;
         right = compile_compseq() ;
@@ -2569,7 +2577,7 @@ expresion_result convert_result_type (expresion_result res, BASETYPE t)
     }
     if (typedef_base(res.type) == TYPE_POINTER && t < 8)
     {
-        codeblock_add (code, MN_POINTER2BOL, 0) ;
+/*        codeblock_add (code, MN_POINTER2BOL, 0) ; */
         res.type = typedef_new(t) ; /* Pointer 2 Int */
     }
     if (typedef_base(res.type) == TYPE_FLOAT && t < 8)
